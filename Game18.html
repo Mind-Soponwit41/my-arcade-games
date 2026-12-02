@@ -1,0 +1,2777 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>นักสืบตรรกะ 3D: หมู่บ้านเพื่อนสัตว์ (Logic Detective 3D) • ว 4.2 ป.4/1</title>
+  <!-- Google Fonts: Prompt อ่านง่าย คมชัดสำหรับนักเรียน ป.4 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* ล็อกหน้าจอ 100vw x 100vh แบบ Zero-Scroll */
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #dbeafe 100%);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    canvas#threeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+    }
+
+    /* แอนิเมชันเปิดหน้าต่าง Modal */
+    @keyframes modalPop {
+      0% { transform: scale(0.9) translateY(10px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-modal {
+      animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* แอนิเมชันสั่นเบาๆ เมื่อเงื่อนไขขัดแย้ง (❌) */
+    @keyframes clueShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .clue-shake {
+      animation: clueShake 0.42s ease-in-out;
+    }
+
+    /* ไฮไลต์เงื่อนไขตั้งต้น (Anchor Clue) */
+    @keyframes anchorPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.18); }
+    }
+    .clue-anchor-highlight {
+      border-color: #f59e0b !important;
+      background-color: #fffbeb !important;
+      animation: anchorPulse 1.3s ease-in-out infinite;
+    }
+
+    /* ปุ่มเกมสไตล์ 3 มิติ */
+    .btn-game {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .btn-primary-3d {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      box-shadow: 0 4px 0 #1d4ed8, 0 8px 16px rgba(37, 99, 235, 0.28);
+    }
+    .btn-primary-3d:hover:not(:disabled) {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+    }
+    .btn-primary-3d:active:not(:disabled) {
+      box-shadow: 0 1px 0 #1d4ed8;
+    }
+    .btn-success-3d {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      box-shadow: 0 4px 0 #15803d, 0 8px 16px rgba(22, 163, 74, 0.28);
+    }
+    .btn-success-3d:hover:not(:disabled) {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    }
+    .btn-success-3d:active:not(:disabled) {
+      box-shadow: 0 1px 0 #15803d;
+    }
+    .btn-amber-3d {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      box-shadow: 0 4px 0 #b45309, 0 6px 14px rgba(245, 158, 11, 0.28);
+    }
+    .btn-amber-3d:hover:not(:disabled) {
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+    }
+    .btn-amber-3d:active:not(:disabled) {
+      box-shadow: 0 1px 0 #b45309;
+    }
+    .btn-purple-3d {
+      background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+      box-shadow: 0 4px 0 #581c87, 0 6px 14px rgba(126, 34, 206, 0.28);
+    }
+    .btn-purple-3d:hover:not(:disabled) {
+      background: linear-gradient(180deg, #c084fc 0%, #7e22ce 100%);
+    }
+
+    /* Scrollbar ขนาดเล็ก */
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #93c5fd;
+      border-radius: 999px;
+    }
+
+    /* Toast แจ้งเตือนเหรียญตรา */
+    @keyframes toastSlide {
+      0% { transform: translate(-50%, -24px); opacity: 0; }
+      12% { transform: translate(-50%, 0); opacity: 1; }
+      88% { transform: translate(-50%, 0); opacity: 1; }
+      100% { transform: translate(-50%, -24px); opacity: 0; }
+    }
+    .toast-anim {
+      animation: toastSlide 3.2s ease forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- ==================== 1. MAIN GAME SHELL (100vw x 100vh) ==================== -->
+  <div id="app" class="w-screen h-screen flex flex-col overflow-hidden relative">
+
+    <!-- Achievement Toast Notification -->
+    <div id="badgeToast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[80] bg-gradient-to-r from-amber-500 to-orange-500 text-white px-5 py-2.5 rounded-2xl shadow-xl border-2 border-amber-200 flex items-center gap-2.5 pointer-events-none">
+      <span id="badgeToastIcon" class="text-2xl">🏅</span>
+      <div class="text-left">
+        <div class="text-[11px] font-bold text-amber-100 leading-none">ปลดล็อกเหรียญตราใหม่!</div>
+        <div id="badgeToastName" class="text-sm font-extrabold leading-tight">นักสืบหน้าใหม่</div>
+      </div>
+    </div>
+
+    <!-- TOP HEADER BAR (56px) -->
+    <header class="h-[56px] shrink-0 bg-white/95 backdrop-blur border-b-2 border-sky-200 px-2.5 sm:px-4 flex items-center justify-between gap-2 shadow-sm z-20">
+      <!-- Left: Logo & Current Stage -->
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="btnHome" type="button" title="กลับหน้าแรก" class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-md hover:scale-105 transition shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8.5 11.5 11 9l2.5 2.5"/><path d="M9.5 11.5v2h3v-2"/>
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-xs sm:text-sm font-extrabold text-blue-900 truncate">นักสืบตรรกะ 3D</h1>
+            <span id="headerLevelBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700 border border-blue-200 whitespace-nowrap">ด่าน 1/18</span>
+          </div>
+          <p id="headerModeText" class="text-[10px] sm:text-xs font-medium text-sky-700 truncate">โซน 1: หมู่บ้านเริ่มต้น</p>
+        </div>
+      </div>
+
+      <!-- Center: Stars / Score / Timer -->
+      <div class="hidden lg:flex items-center gap-2.5 bg-sky-50 border border-sky-200 rounded-2xl px-3.5 py-1 shadow-inner">
+        <div class="flex items-center gap-1" title="ดาวสะสม">
+          <span class="text-amber-400 text-base leading-none">★</span>
+          <span id="headerStars" class="text-xs font-bold text-slate-700">0/54</span>
+        </div>
+        <div class="w-px h-3.5 bg-sky-200"></div>
+        <div class="flex items-center gap-1" title="คะแนนรวม">
+          <span class="text-blue-600 text-[11px] font-bold">คะแนน</span>
+          <span id="headerScore" class="text-xs font-extrabold text-blue-700">0</span>
+        </div>
+        <div id="headerComboWrap" class="hidden flex items-center gap-1 pl-1 border-l border-sky-200">
+          <span class="text-orange-500 text-xs font-extrabold">🔥 <span id="headerCombo">x1</span></span>
+        </div>
+      </div>
+
+      <!-- Right: Theme Switcher + Controls -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <!-- 3D Theme Switcher -->
+        <div class="flex items-center bg-sky-50 border border-sky-200 rounded-xl p-0.5" title="สลับบรรยากาศฉาก 3D">
+          <button id="btnThemeDay" type="button" data-theme="day" title="กลางวันสดใส" class="theme-btn px-2 py-1 rounded-lg text-sm transition bg-white shadow-sm">☀️</button>
+          <button id="btnThemeSunset" type="button" data-theme="sunset" title="ยามเย็นสีทอง" class="theme-btn px-2 py-1 rounded-lg text-sm transition opacity-65 hover:opacity-100">🌅</button>
+          <button id="btnThemeSnow" type="button" data-theme="snow" title="ฤดูหนาวหิมะโปรย" class="theme-btn px-2 py-1 rounded-lg text-sm transition opacity-65 hover:opacity-100">❄️</button>
+        </div>
+
+        <button id="btnLevels" type="button" class="btn-game px-2 sm:px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-blue-800 border border-sky-200 text-xs font-bold flex items-center gap-1">
+          <span>📋</span><span class="hidden sm:inline">ด่าน</span>
+        </button>
+        <button id="btnBadges" type="button" title="เหรียญตราความสำเร็จ" class="btn-game px-2 sm:px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold flex items-center gap-1">
+          <span>🏅</span><span class="hidden md:inline">เหรียญตรา</span>
+        </button>
+        <button id="btnHint" type="button" class="btn-game px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold flex items-center gap-1">
+          <span>💡</span><span class="hidden sm:inline">เพื่อนคู่คิด</span>
+        </button>
+        <button id="btnSound" type="button" title="เปิด/ปิดเสียง" class="btn-game w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center text-sm">
+          🔊
+        </button>
+        <button id="btnFullscreen" type="button" title="เต็มหน้าจอ" class="btn-game w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center text-sm">
+          ⛶
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE (Left 30% Clues + Right 70% 3D Stage & Dock) -->
+    <main class="flex-1 min-h-0 flex gap-2.5 p-2.5 overflow-hidden">
+
+      <!-- LEFT PANEL: แผงเบาะแส/เงื่อนไข (~30%) -->
+      <aside class="w-[31%] min-w-[250px] max-w-[390px] h-full bg-white/95 rounded-3xl border-2 border-sky-200 shadow-md flex flex-col overflow-hidden shrink-0 z-10">
+        <div class="bg-gradient-to-r from-blue-600 to-sky-500 px-3.5 py-2.5 text-white flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🔎</span>
+            <div>
+              <h2 class="text-sm font-bold leading-tight">เบาะแส / เงื่อนไข</h2>
+              <p class="text-[11px] text-sky-100 leading-tight">คลิก 📌 เพื่อติ๊กโน้ตช่วยคิดได้</p>
+            </div>
+          </div>
+          <span id="clueCountBadge" class="text-[11px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">0 ข้อ</span>
+        </div>
+
+        <!-- Endless / Speed Mode Sub-Bar -->
+        <div id="specialModeBar" class="hidden px-3 py-2 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2 shrink-0">
+          <!-- Endless Difficulty Selector -->
+          <div id="endlessControls" class="hidden w-full flex items-center justify-between gap-1.5">
+            <span class="text-[11px] font-extrabold text-amber-900">ระดับ:</span>
+            <div class="flex gap-1">
+              <button type="button" data-endless-diff="3" class="endless-diff-btn px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-500 text-white">3 หลัง</button>
+              <button type="button" data-endless-diff="4" class="endless-diff-btn px-2 py-0.5 rounded-lg text-[11px] font-bold bg-white text-amber-800 border border-amber-300">4 หลัง</button>
+              <button type="button" data-endless-diff="5" class="endless-diff-btn px-2 py-0.5 rounded-lg text-[11px] font-bold bg-white text-amber-800 border border-amber-300">5 หลัง</button>
+            </div>
+          </div>
+          <!-- Speed Timer Bar -->
+          <div id="speedControls" class="hidden w-full flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-lg">⏱️</span>
+              <span id="speedTimerText" class="text-lg font-extrabold text-rose-600 tabular-nums">90s</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-extrabold">
+              <span class="px-2 py-0.5 rounded-lg bg-orange-100 text-orange-700">คอมโบ <span id="speedComboText">x1</span></span>
+              <span class="px-2 py-0.5 rounded-lg bg-blue-100 text-blue-700">ผ่าน <span id="speedSolvedText">0</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clue Cards List -->
+        <div id="clueListContainer" class="flex-1 min-h-0 p-2.5 flex flex-col gap-2 overflow-y-auto thin-scroll">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Status Legend -->
+        <div class="px-3.5 py-2 bg-sky-50 border-t border-sky-100 text-[11px] font-semibold text-slate-600 flex items-center justify-between shrink-0">
+          <span>⬜ รอตรวจ</span>
+          <span class="text-emerald-700">✅ ผ่าน</span>
+          <span class="text-rose-600">❌ ขัดแย้ง</span>
+        </div>
+      </aside>
+
+      <!-- RIGHT PANEL: เวที 3D Canvas + ถาดตัวละคร (~70%) -->
+      <section class="flex-1 min-w-0 h-full flex flex-col gap-2.5 overflow-hidden">
+
+        <!-- 3D DIORAMA STAGE CONTAINER -->
+        <div id="threeContainer" class="flex-1 min-h-0 rounded-3xl border-2 border-sky-200 shadow-md relative overflow-hidden bg-sky-100">
+          <canvas id="threeCanvas"></canvas>
+
+          <!-- Floating Instruction / Feedback Banner -->
+          <div id="stageFeedback" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-2xl shadow-lg border-2 text-xs sm:text-sm font-bold flex items-center gap-2 max-w-[90%] animate-modal pointer-events-none">
+            <span id="stageFeedbackIcon">💡</span>
+            <span id="stageFeedbackText">ข้อความแจ้งเตือน</span>
+          </div>
+
+          <!-- Top-Left Mode Pill (Endless Streak / Current Selection Indicator) -->
+          <div class="absolute top-3 left-3 z-10 flex flex-col gap-1.5 pointer-events-none">
+            <div id="selectionPill" class="hidden bg-blue-600/95 text-white px-3 py-1.5 rounded-2xl shadow-md text-xs font-bold flex items-center gap-1.5 border border-blue-300">
+              <span id="selectionPillIcon">🐶</span>
+              <span id="selectionPillText">กำลังเลือก: หมา — คลิกที่บ้าน 3D เพื่อวาง</span>
+            </div>
+            <div id="endlessBadge" class="hidden bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1.5 rounded-2xl shadow-md text-xs font-bold flex items-center gap-2">
+              <span>🔥 ต่อเนื่อง: <strong id="endlessStreak">0</strong></span>
+              <span class="opacity-70">|</span>
+              <span>🏆 สูงสุด: <strong id="endlessBest">0</strong></span>
+            </div>
+          </div>
+
+          <!-- Top-Right 3D Camera Controls -->
+          <div class="absolute top-3 right-3 z-10 flex items-center gap-1 bg-white/85 backdrop-blur-md border border-sky-200 rounded-2xl p-1 shadow-md">
+            <button id="btnCamLeft" type="button" title="หมุนซ้าย" class="w-8 h-8 rounded-xl hover:bg-sky-100 text-blue-800 font-bold text-sm flex items-center justify-center transition">⟲</button>
+            <button id="btnCamRight" type="button" title="หมุนขวา" class="w-8 h-8 rounded-xl hover:bg-sky-100 text-blue-800 font-bold text-sm flex items-center justify-center transition">⟳</button>
+            <div class="w-px h-4 bg-sky-200"></div>
+            <button id="btnCamZoomIn" type="button" title="ซูมเข้า" class="w-8 h-8 rounded-xl hover:bg-sky-100 text-blue-800 font-bold text-sm flex items-center justify-center transition">➕</button>
+            <button id="btnCamZoomOut" type="button" title="ซูมออก" class="w-8 h-8 rounded-xl hover:bg-sky-100 text-blue-800 font-bold text-sm flex items-center justify-center transition">➖</button>
+            <button id="btnCamReset" type="button" title="รีเซ็ตมุมกล้อง" class="w-8 h-8 rounded-xl hover:bg-sky-100 text-blue-800 font-bold text-sm flex items-center justify-center transition">🎯</button>
+          </div>
+
+          <!-- Bottom-Left Subtle Camera Tip -->
+          <div class="hidden sm:flex absolute bottom-2.5 left-3 z-10 bg-white/75 backdrop-blur px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-600 pointer-events-none border border-white/60">
+            🖱️ คลิกเลือกสัตว์ด้านล่าง แล้วคลิกบ้าน 3D เพื่อวาง • ลากพื้นที่ว่างเพื่อหมุนฉาก
+          </div>
+        </div>
+
+        <!-- BOTTOM DOCK: Character/Food Tray + Action Buttons -->
+        <div class="shrink-0 bg-white/95 backdrop-blur rounded-3xl border-2 border-sky-200 shadow-md px-3 py-2.5 flex items-center justify-between gap-2.5 z-10">
+          <!-- Left/Center: Tabs (for Food levels) + Token Tray -->
+          <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+            <!-- Tabs for Mode with Foods -->
+            <div id="trayTabs" class="hidden flex items-center gap-1.5">
+              <button id="tabAnimals" type="button" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-sm transition">🐾 เพื่อนสัตว์</button>
+              <button id="tabFoods" type="button" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-sky-100 text-blue-800 hover:bg-sky-200 transition">🍎 ของโปรด</button>
+              <span class="text-[11px] text-slate-500 font-medium ml-1 hidden md:inline">สลับแท็บเพื่อวางทั้งสัตว์และของโปรดให้ครบทุกบ้าน!</span>
+            </div>
+            <!-- Scrollable Token Buttons -->
+            <div id="trayTokens" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto thin-scroll pb-0.5">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Right: Reset & Check Buttons -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btnClearBoard" type="button" title="ล้างตำแหน่งทั้งหมด" class="btn-game px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-200 font-bold text-xs sm:text-sm flex items-center gap-1">
+              <span>↺</span><span class="hidden md:inline">ล้าง</span>
+            </button>
+            <button id="btnCheckAnswer" type="button" class="btn-game btn-success-3d text-white font-extrabold text-sm sm:text-base px-4 sm:px-6 py-2.5 rounded-2xl flex items-center gap-1.5 whitespace-nowrap">
+              <span>✔</span><span>ตรวจคำตอบ</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== 2. START SCREEN OVERLAY (3D Background Rotating Live!) ==================== -->
+  <div id="startOverlay" class="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white/95 backdrop-blur-md rounded-[2rem] shadow-2xl border-4 border-sky-200 max-w-2xl w-full p-5 sm:p-7 text-center animate-modal relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r from-blue-500 via-sky-400 to-emerald-400"></div>
+
+      <span class="inline-block px-3.5 py-1 rounded-full bg-sky-100 text-blue-700 text-xs font-extrabold mb-2 border border-sky-200">
+        วิทยาการคำนวณ ป.4 • มฐ. ว 4.2 ป.4/1 • 3D Diorama
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-blue-950 tracking-tight mb-1.5">
+        🕵️ นักสืบตรรกะ 3D: หมู่บ้านเพื่อนสัตว์
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-600 font-medium mb-4 max-w-lg mx-auto leading-relaxed">
+        ฝึกใช้เหตุผลเชิงตรรกะ วิเคราะห์เงื่อนไขครอบคลุมทุกกรณี และจัดบ้าน 3 มิติให้เพื่อนสัตว์ทั้ง 6 โซนความท้าทาย!
+      </p>
+
+      <!-- 6 Zones Preview Chips -->
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 mb-5 text-center">
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-1.5">
+          <div class="text-base">🏡</div>
+          <div class="text-[10px] font-extrabold text-sky-800">โซน 1</div>
+          <div class="text-[9px] text-slate-500">3 หลัง</div>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-1.5">
+          <div class="text-base">🌈</div>
+          <div class="text-[10px] font-extrabold text-indigo-800">โซน 2</div>
+          <div class="text-[9px] text-slate-500">4 หลัง</div>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-1.5">
+          <div class="text-base">🏢</div>
+          <div class="text-[10px] font-extrabold text-blue-800">โซน 3</div>
+          <div class="text-[9px] text-slate-500">2 ชั้น 3D</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-1.5">
+          <div class="text-base">🍎</div>
+          <div class="text-[10px] font-extrabold text-emerald-800">โซน 4</div>
+          <div class="text-[9px] text-slate-500">ของโปรด</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-1.5">
+          <div class="text-base">🔀</div>
+          <div class="text-[10px] font-extrabold text-amber-800">โซน 5</div>
+          <div class="text-[9px] text-slate-500">5 หลัง/ถ้า-แล้ว</div>
+        </div>
+        <div class="bg-purple-50 border border-purple-200 rounded-xl p-1.5">
+          <div class="text-base">👑</div>
+          <div class="text-[10px] font-extrabold text-purple-800">โซน 6</div>
+          <div class="text-[9px] text-slate-500">ปรมาจารย์</div>
+        </div>
+      </div>
+
+      <!-- Primary Mode Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 mb-3">
+        <button id="btnStartCampaign" type="button" class="btn-game btn-primary-3d w-full sm:w-auto text-white font-extrabold text-base sm:text-lg px-7 py-3 rounded-2xl flex items-center justify-center gap-2">
+          <span>▶</span><span>ตะลุยด่าน (18 ด่าน)</span>
+        </button>
+        <button id="btnStartLevels" type="button" class="btn-game w-full sm:w-auto bg-sky-100 hover:bg-sky-200 text-blue-800 border-2 border-sky-300 font-bold text-sm sm:text-base px-5 py-3 rounded-2xl flex items-center justify-center gap-1.5">
+          <span>📋</span><span>เลือกด่าน</span>
+        </button>
+        <button id="btnStartBadges" type="button" class="btn-game w-full sm:w-auto bg-purple-100 hover:bg-purple-200 text-purple-800 border-2 border-purple-300 font-bold text-sm sm:text-base px-4 py-3 rounded-2xl flex items-center justify-center gap-1.5">
+          <span>🏅</span><span>เหรียญตรา</span>
+        </button>
+      </div>
+
+      <!-- Special Modes for Gifted Students -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+        <button id="btnStartEndless" type="button" class="btn-game px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border-2 transition">
+          <span>♾️</span><span id="btnEndlessLabel">สุ่มโจทย์ไม่รู้จบ (ปลดล็อกด่าน 6)</span>
+        </button>
+        <button id="btnStartSpeed" type="button" class="btn-game px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border-2 transition">
+          <span>⚡</span><span id="btnSpeedLabel">จับเวลาสายฟ้า 90 วิ (ปลดล็อกด่าน 6)</span>
+        </button>
+      </div>
+
+      <!-- Teacher Demo Switch -->
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-center">
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer hover:text-blue-700 bg-sky-50 px-3.5 py-2 rounded-xl border border-sky-200">
+          <input type="checkbox" id="chkTeacherDemo" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer" />
+          <span>👩‍🏫 โหมดครู (ปลดล็อกครบทั้ง 18 ด่าน และทุกโหมดพิเศษทันที)</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. LEVEL SELECT MODAL (18 LEVELS) ==================== -->
+  <div id="levelSelectModal" data-modal="true" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-sky-200 max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-modal">
+      <div class="bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-3.5 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-lg font-extrabold">📋 เลือกด่านนักสืบ 3D (18 ด่าน • 6 โซน)</h2>
+          <p class="text-xs text-sky-100">ผ่านด่าน 6 เพื่อปลดล็อกโหมดสุ่มโจทย์ไม่รู้จบและโหมดจับเวลาสายฟ้า!</p>
+        </div>
+        <button type="button" data-close-modal="levelSelectModal" aria-label="ปิด" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/35 flex items-center justify-center font-bold text-lg cursor-pointer">✕</button>
+      </div>
+      <div id="levelGrid" class="p-4 grid grid-cols-3 sm:grid-cols-6 gap-2.5 overflow-y-auto thin-scroll"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="text-xs text-slate-600 font-medium">
+          ดาวสะสม: <strong id="modalTotalStars" class="text-amber-600">0/54</strong> • สถิติสุ่ม: <strong id="modalEndlessBest" class="text-blue-600">0</strong> • สายฟ้าสูงสุด: <strong id="modalSpeedBest" class="text-purple-600">0</strong>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnResetProgress" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200">🗑 ล้างสถิติ</button>
+          <button type="button" data-close-modal="levelSelectModal" class="px-4 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-200 hover:bg-slate-300">ปิด</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. HINT MODAL (เพื่อนคู่คิด + 3D Spotlight) ==================== -->
+  <div id="hintModal" data-modal="true" class="hidden fixed inset-0 z-[65] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-amber-300 max-w-md w-full p-6 text-center animate-modal relative">
+      <button type="button" data-close-modal="hintModal" aria-label="ปิด" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-lg flex items-center justify-center cursor-pointer">✕</button>
+      <div class="w-16 h-16 mx-auto mb-2 rounded-2xl bg-amber-100 text-4xl flex items-center justify-center shadow-inner">💡</div>
+      <h3 class="text-xl font-extrabold text-amber-800 mb-1">คำใบ้จากเพื่อนคู่คิด</h3>
+      <p class="text-xs font-bold text-amber-600 mb-3">เราไฮไลต์เบาะแสตั้งต้น + เปิดไฟสปอตไลต์สีทองบนบ้าน 3D ให้แล้วนะ!</p>
+      <p id="hintBody" class="text-sm sm:text-base text-slate-700 leading-relaxed bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5 font-medium text-left"></p>
+      <button type="button" data-close-modal="hintModal" class="btn-game btn-amber-300 text-white font-extrabold px-7 py-2.5 rounded-2xl text-base cursor-pointer">เข้าใจแล้ว ปิดหน้าต่าง</button>
+    </div>
+  </div>
+
+  <!-- ==================== 5. LEVEL CLEAR MODAL ==================== -->
+  <div id="resultModal" data-modal="true" class="hidden fixed inset-0 z-[65] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-emerald-300 max-w-lg w-full p-5 sm:p-6 text-center animate-modal max-h-[92vh] flex flex-col relative">
+      <button type="button" data-close-modal="resultModal" aria-label="ปิด" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-lg flex items-center justify-center cursor-pointer">✕</button>
+      <div id="resultStarsDisplay" class="text-4xl sm:text-5xl tracking-widest mb-1">⭐⭐⭐</div>
+      <h2 id="resultHeading" class="text-2xl font-extrabold text-emerald-700 mb-1">ไขปริศนาสำเร็จ!</h2>
+      <p id="resultSubtext" class="text-xs sm:text-sm text-slate-500 font-medium mb-3">ตอบถูกตั้งแต่ครั้งแรก รับไปเลย 3 ดาวเต็ม!</p>
+
+      <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 text-left mb-3 overflow-y-auto thin-scroll max-h-[26vh]">
+        <div class="text-xs font-extrabold text-emerald-800 mb-1.5">✅ เงื่อนไขทั้งหมดเป็นจริงครบทุกข้อ:</div>
+        <div id="resultClueSummary" class="space-y-1 text-xs sm:text-sm text-emerald-900 font-medium"></div>
+      </div>
+
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-left mb-4">
+        <div class="text-xs font-extrabold text-blue-800 mb-1">💬 คำถามชวนคิดและแลกเปลี่ยนเรียนรู้:</div>
+        <p id="resultReflection" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed"></p>
+      </div>
+
+      <div class="flex items-center justify-center gap-3 shrink-0">
+        <button id="btnReplayLevel" type="button" class="btn-game px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">↺ เล่นซ้ำ</button>
+        <button id="btnNextLevel" type="button" class="btn-game btn-primary-3d text-white font-extrabold px-7 py-2.5 rounded-2xl text-base flex items-center gap-2">
+          <span id="btnNextText">ด่านถัดไป</span><span>➔</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. ACHIEVEMENTS / BADGES MODAL ==================== -->
+  <div id="badgesModal" data-modal="true" class="hidden fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-purple-200 max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-modal">
+      <div class="bg-gradient-to-r from-purple-600 to-indigo-500 px-5 py-3.5 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-lg font-extrabold">🏅 เหรียญตราความสำเร็จนักสืบ</h2>
+          <p class="text-xs text-purple-100">พิชิตภารกิจพิเศษเพื่อสะสมเหรียญตราให้ครบทุกดวง!</p>
+        </div>
+        <button type="button" data-close-modal="badgesModal" aria-label="ปิด" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/35 flex items-center justify-center font-bold text-lg cursor-pointer">✕</button>
+      </div>
+      <div id="badgesGrid" class="p-4 grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto thin-scroll"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+        <button type="button" data-close-modal="badgesModal" class="px-5 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-200 hover:bg-slate-300">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. SPEED CHALLENGE SUMMARY MODAL ==================== -->
+  <div id="speedResultModal" data-modal="true" class="hidden fixed inset-0 z-[70] bg-slate-900/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-[2rem] shadow-2xl border-4 border-purple-300 max-w-md w-full p-6 text-center animate-modal relative">
+      <button type="button" data-close-modal="speedResultModal" aria-label="ปิด" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <div class="text-5xl mb-2">⚡</div>
+      <h2 class="text-2xl font-extrabold text-purple-900 mb-1">หมดเวลา! นักสืบสายฟ้า</h2>
+      <p class="text-xs text-slate-500 font-medium mb-4">สุดยอดความเร็วและการคิดวิเคราะห์เชิงตรรกะ!</p>
+      <div class="grid grid-cols-3 gap-2 mb-5">
+        <div class="bg-purple-50 border border-purple-200 rounded-2xl p-2.5">
+          <div class="text-[11px] font-bold text-purple-700">แก้ได้</div>
+          <div id="spdFinalSolved" class="text-2xl font-extrabold text-purple-800">0</div>
+        </div>
+        <div class="bg-orange-50 border border-orange-200 rounded-2xl p-2.5">
+          <div class="text-[11px] font-bold text-orange-700">คอมโบสูงสุด</div>
+          <div id="spdFinalCombo" class="text-2xl font-extrabold text-orange-600">x1</div>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-2.5">
+          <div class="text-[11px] font-bold text-blue-700">คะแนนรอบนี้</div>
+          <div id="spdFinalScore" class="text-2xl font-extrabold text-blue-700">0</div>
+        </div>
+      </div>
+      <div class="flex justify-center gap-2.5">
+        <button id="btnSpeedHome" type="button" class="btn-game px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">หน้าแรก</button>
+        <button id="btnSpeedRetry" type="button" class="btn-game btn-purple-3d text-white font-extrabold px-6 py-2.5 rounded-2xl text-sm">⚡ เล่นใหม่อีกครั้ง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. MISSION COMPLETE MODAL (จบด่าน 18) ==================== -->
+  <div id="completeModal" data-modal="true" class="hidden fixed inset-0 z-[70] bg-blue-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-[2rem] shadow-2xl border-4 border-amber-300 max-w-xl w-full p-6 text-center animate-modal relative">
+      <button type="button" data-close-modal="completeModal" aria-label="ปิด" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-lg flex items-center justify-center cursor-pointer">✕</button>
+      <div class="text-5xl mb-2">👑</div>
+      <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mb-1">พิชิตครบทั้ง 18 ด่าน (6 โซน)!</span>
+      <h2 id="completeTitleBadge" class="text-2xl sm:text-3xl font-extrabold text-blue-900 mb-3">ปรมาจารย์นักสืบตรรกะ 3D</h2>
+      <div class="grid grid-cols-3 gap-2.5 mb-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+          <div class="text-xs text-amber-700 font-bold">ดาวสะสม</div>
+          <div id="completeStars" class="text-2xl font-extrabold text-amber-600">54/54</div>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3">
+          <div class="text-xs text-blue-700 font-bold">คะแนนรวม</div>
+          <div id="completeScore" class="text-2xl font-extrabold text-blue-700">5400</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+          <div class="text-xs text-emerald-700 font-bold">ถูกครั้งแรก</div>
+          <div id="completeFirstTry" class="text-2xl font-extrabold text-emerald-600">18/18</div>
+        </div>
+      </div>
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 text-left text-xs sm:text-sm text-slate-700 mb-5">
+        <div class="font-extrabold text-blue-800 mb-1">📌 สรุปความรู้ (มฐ. ว 4.2 ป.4/1):</div>
+        <p>นักเรียนได้ฝึกการใช้เหตุผลเชิงตรรกะ พิจารณาเงื่อนไขที่ครอบคลุมทุกกรณี ทั้งตำแหน่ง 2 มิติ/3 มิติ การเชื่อมโยงหลายคุณสมบัติ และตรรกะเงื่อนไข "ถ้า...แล้ว..." อย่างเป็นระบบ!</p>
+      </div>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+        <button id="btnCompleteEndless" type="button" class="btn-game btn-amber-300 w-full sm:w-auto text-white font-extrabold px-5 py-2.5 rounded-2xl text-sm">♾️ โหมดสุ่มโจทย์ไม่รู้จบ</button>
+        <button id="btnCompleteSpeed" type="button" class="btn-game btn-purple-3d w-full sm:w-auto text-white font-extrabold px-5 py-2.5 rounded-2xl text-sm">⚡ โหมดจับเวลาสายฟ้า</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 9. CONFIRM RESET MODAL ==================== -->
+  <div id="confirmResetModal" data-modal="true" class="hidden fixed inset-0 z-[75] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-rose-200 max-w-sm w-full p-5 text-center animate-modal relative">
+      <button type="button" data-close-modal="confirmResetModal" aria-label="ปิด" class="absolute top-3 right-3 w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <div class="text-4xl mb-2">⚠️</div>
+      <h3 class="text-lg font-extrabold text-slate-800 mb-1">ยืนยันการล้างสถิติ?</h3>
+      <p class="text-sm text-slate-600 mb-4">ดาว คะแนน และเหรียญตราที่สะสมไว้จะถูกรีเซ็ตทั้งหมด</p>
+      <div class="flex justify-center gap-2.5">
+        <button type="button" data-close-modal="confirmResetModal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">ยกเลิก</button>
+        <button id="btnDoReset" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">ยืนยันล้างสถิติ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT: 3D ENGINE + GAME LOGIC ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================================
+       * 1. WEB AUDIO API SYNTHESIZER (เสียงสังเคราะห์ในตัว 100%)
+       * ========================================================================= */
+      const SoundFX = {
+        ctx: null,
+        muted: false,
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        },
+        playTone(freq, dur = 0.12, type = 'sine', vol = 0.13, delay = 0) {
+          if (this.muted) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+          } catch (_) {}
+        },
+        click()  { this.playTone(580, 0.06, 'triangle', 0.1); },
+        place()  { this.playTone(480, 0.07, 'sine', 0.12, 0); this.playTone(720, 0.1, 'sine', 0.12, 0.045); },
+        remove() { this.playTone(350, 0.07, 'triangle', 0.09, 0); },
+        fail()   { this.playTone(230, 0.14, 'sawtooth', 0.07, 0); this.playTone(190, 0.16, 'sawtooth', 0.06, 0.09); },
+        badge()  { [587.3, 783.9, 1046.5].forEach((n, i) => this.playTone(n, 0.16, 'triangle', 0.13, i * 0.08)); },
+        victory(){ [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.playTone(n, 0.2, 'triangle', 0.14, i * 0.085)); }
+      };
+
+      /* =========================================================================
+       * 2. MODAL MANAGER (ปิดได้ 100% ทุกวิธี: ✕, ปุ่มปิด, Backdrop, ESC)
+       * ========================================================================= */
+      const ModalManager = {
+        open(id) { const el = document.getElementById(id); if (el) el.classList.remove('hidden'); },
+        close(id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); },
+        closeAll() { document.querySelectorAll('[data-modal="true"]').forEach(m => m.classList.add('hidden')); },
+        init() {
+          document.querySelectorAll('[data-close-modal]').forEach(btn => {
+            btn.addEventListener('click', e => {
+              e.stopPropagation();
+              SoundFX.click();
+              this.close(btn.getAttribute('data-close-modal'));
+            });
+          });
+          document.querySelectorAll('[data-modal="true"]').forEach(overlay => {
+            overlay.addEventListener('click', e => {
+              if (e.target === overlay) {
+                SoundFX.click();
+                overlay.classList.add('hidden');
+              }
+            });
+          });
+          document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+              const opens = Array.from(document.querySelectorAll('[data-modal="true"]')).filter(m => !m.classList.contains('hidden'));
+              if (opens.length > 0) {
+                SoundFX.click();
+                opens[opens.length - 1].classList.add('hidden');
+              }
+            }
+          });
+        }
+      };
+
+      /* =========================================================================
+       * 3. GAME METADATA: ANIMALS, FOODS, HOUSE COLORS, BADGES
+       * ========================================================================= */
+      const ANIMALS = {
+        dog:    { emoji: '🐶', name: 'หมา',     color: 0xb47b47 },
+        cat:    { emoji: '🐱', name: 'แมว',     color: 0xf59e0b },
+        rabbit: { emoji: '🐰', name: 'กระต่าย', color: 0xf8fafc },
+        bear:   { emoji: '🐻', name: 'หมี',     color: 0x784421 },
+        fox:    { emoji: '🦊', name: 'จิ้งจอก', color: 0xea580c },
+        panda:  { emoji: '🐼', name: 'แพนด้า',  color: 0xffffff },
+        frog:   { emoji: '🐸', name: 'กบ',      color: 0x22c55e },
+        owl:    { emoji: '🦉', name: 'นกฮูก',   color: 0x7c3aed }
+      };
+
+      const FOODS = {
+        bone:   { emoji: '🦴', name: 'กระดูก' },
+        fish:   { emoji: '🐟', name: 'ปลา' },
+        carrot: { emoji: '🥕', name: 'แครอท' },
+        honey:  { emoji: '🍯', name: 'น้ำผึ้ง' }
+      };
+
+      const HOUSE_COLORS = [
+        { name: 'สีแดง',    wall: 0xfee2e2, roof: 0xef4444, trim: 0xb91c1c, hex: '#ef4444' },
+        { name: 'สีเหลือง', wall: 0xfef3c7, roof: 0xf59e0b, trim: 0xb45309, hex: '#f59e0b' },
+        { name: 'สีฟ้า',    wall: 0xe0f2fe, roof: 0x0ea5e9, trim: 0x0369a1, hex: '#0ea5e9' },
+        { name: 'สีเขียว',  wall: 0xdcfce7, roof: 0x22c55e, trim: 0x15803d, hex: '#22c55e' },
+        { name: 'สีม่วง',   wall: 0xf3e8ff, roof: 0xa855f7, trim: 0x7e22ce, hex: '#a855f7' }
+      ];
+
+      const BADGES_DEF = [
+        { id: 'rookie',           icon: '🕵️', name: 'นักสืบหน้าใหม่',    desc: 'ผ่านด่านแรกสำเร็จ' },
+        { id: 'apartment_master', icon: '🏢', name: 'เจ้าแห่งอพาร์ตเมนต์', desc: 'ผ่านโซน 3 (ด่าน 7–9) ครบทุกด่าน' },
+        { id: 'food_party',       icon: '🍎', name: 'นักจัดปาร์ตี้',      desc: 'ผ่านโซน 4 (ด่าน 10–12) ครบทุกด่าน' },
+        { id: 'flawless',         icon: '🌟', name: 'ไร้ที่ติ 3 ดาวรวด',   desc: 'ได้ 3 ดาวเต็มอย่างน้อย 5 ด่าน' },
+        { id: 'speed_flash',      icon: '⚡', name: 'สายฟ้าแลบ',         desc: 'แก้โจทย์ในโหมดจับเวลาได้ 3 ข้อขึ้นไป' },
+        { id: 'grand_master',     icon: '👑', name: 'ปรมาจารย์ตรรกะ',    desc: 'พิชิตครบทั้ง 18 ด่าน!' }
+      ];
+
+      /* =========================================================================
+       * 4. 18-LEVEL CURRICULUM (6 ZONES — 100% UNIQUE SOLUTIONS VERIFIED)
+       * ========================================================================= */
+      const LEVELS = [
+        // --- โซน 1: หมู่บ้านเริ่มต้น (ด่าน 1–3) บ้าน 3 หลัง ---
+        {
+          id: 1, zone: 'โซน 1: หมู่บ้านเริ่มต้น', layout: 'row3',
+          animals: ['dog', 'cat', 'rabbit'], foods: [],
+          anchorClueIdx: 0, anchorSlotIdx: 0,
+          clues: [
+            { text: '🐶 หมา อยู่บ้านริมซ้ายสุด (บ้าน 1 สีแดง)', check: b => b.animals[0] === 'dog' },
+            { text: '🐱 แมว อยู่บ้านริมขวาสุด (บ้าน 3 สีฟ้า)', check: b => b.animals[2] === 'cat' }
+          ],
+          hint: 'เริ่มจากเบาะแสข้อ 1 ที่บอกตำแหน่งชัดเจนที่สุด: วาง 🐶 ที่บ้าน 1 สีแดง (มีไฟสีทองส่องอยู่) แล้ววาง 🐱 ที่บ้าน 3 สีฟ้า บ้านที่เหลือจะเป็นของใครนะ?',
+          reflection: 'เงื่อนไขข้อไหนช่วยให้หนูวางตัวแรกได้ทันที และทำไมเราจึงมั่นใจว่า 🐰 ต้องอยู่บ้าน 2?'
+        },
+        {
+          id: 2, zone: 'โซน 1: หมู่บ้านเริ่มต้น', layout: 'row3',
+          animals: ['dog', 'cat', 'rabbit'], foods: [],
+          anchorClueIdx: 0, anchorSlotIdx: 1,
+          clues: [
+            { text: '🐰 กระต่าย อยู่บ้านตรงกลาง (บ้าน 2 สีเหลือง)', check: b => b.animals[1] === 'rabbit' },
+            { text: '🐶 หมา ไม่ได้อยู่บ้านสีแดง (บ้าน 1)', check: b => b.animals[0] !== 'dog' }
+          ],
+          hint: 'วาง 🐰 ที่บ้าน 2 ตรงกลางก่อนนะ จากนั้นเหลือบ้าน 1 กับบ้าน 3 ถ้า 🐶 "ไม่ได้อยู่บ้าน 1" แสดงว่า 🐶 ต้องอยู่บ้านไหน?',
+          reflection: 'เงื่อนไขปฏิเสธ ("ไม่ได้อยู่...") ช่วยให้เราตัดตัวเลือกที่เป็นไปไม่ได้ออกได้อย่างไร?'
+        },
+        {
+          id: 3, zone: 'โซน 1: หมู่บ้านเริ่มต้น', layout: 'row3',
+          animals: ['panda', 'cat', 'dog'], foods: [],
+          anchorClueIdx: 0, anchorSlotIdx: 0,
+          clues: [
+            { text: '🐼 แพนด้า อยู่บ้านสีแดง (บ้าน 1)', check: b => b.animals[0] === 'panda' },
+            { text: '🐱 แมว อยู่ติดกับ 🐼 แพนด้า', check: b => Math.abs(b.animals.indexOf('cat') - b.animals.indexOf('panda')) === 1 },
+            { text: '🐶 หมา ไม่ได้อยู่บ้านสีเหลือง (บ้าน 2)', check: b => b.animals[1] !== 'dog' }
+          ],
+          hint: 'วาง 🐼 ที่บ้าน 1 สีแดงก่อน แล้วดูว่าบ้านหลังไหนที่อยู่ติดกับบ้าน 1 เพื่อวาง 🐱 ครับ!',
+          reflection: 'เมื่อเรารู้ตำแหน่งของ 🐼 แล้ว เงื่อนไข "อยู่ติดกับ" ช่วยให้หาบ้านของ 🐱 ได้อย่างไร?'
+        },
+
+        // --- โซน 2: ถนนสายรุ้ง (ด่าน 4–6) บ้าน 4 หลัง ---
+        {
+          id: 4, zone: 'โซน 2: ถนนสายรุ้ง', layout: 'row4',
+          animals: ['dog', 'rabbit', 'cat', 'owl'], foods: [],
+          anchorClueIdx: 0, anchorSlotIdx: 0,
+          clues: [
+            { text: '🐶 หมา อยู่บ้านริมซ้ายสุด (บ้าน 1)', check: b => b.animals[0] === 'dog' },
+            { text: '🦉 นกฮูก อยู่บ้านสีเขียว (บ้าน 4)', check: b => b.animals[3] === 'owl' },
+            { text: '🐰 กระต่าย อยู่ติดกับ 🐶 หมา', check: b => Math.abs(b.animals.indexOf('rabbit') - b.animals.indexOf('dog')) === 1 }
+          ],
+          hint: 'วางตัวที่รู้ตำแหน่งแน่นอนก่อนเลย คือ 🐶 (บ้าน 1) และ 🦉 (บ้าน 4) จากนั้นดูว่า 🐰 ที่ต้องอยู่ติดกับ 🐶 จะต้องอยู่บ้านไหน?',
+          reflection: 'การเริ่มจากเงื่อนไขที่ระบุตำแหน่งชัดเจน (ข้อ 1 และข้อ 2) ช่วยลดความสับสนได้อย่างไร?'
+        },
+        {
+          id: 5, zone: 'โซน 2: ถนนสายรุ้ง', layout: 'row4',
+          animals: ['rabbit', 'cat', 'panda', 'dog'], foods: [],
+          anchorClueIdx: 0, anchorSlotIdx: 1,
+          clues: [
+            { text: '🐱 แมว อยู่บ้านสีเหลือง (บ้าน 2)', check: b => b.animals[1] === 'cat' },
+            {
+              text: '🐼 แพนด้า อยู่ระหว่าง 🐱 แมว กับ 🐶 หมา',
+              check: b => {
+                const ic = b.animals.indexOf('cat'), ip = b.animals.indexOf('panda'), id = b.animals.indexOf('dog');
+                return (ic < ip && ip < id) || (id < ip && ip < ic);
+              }
+            },
+            { text: '🐰 กระต่าย อยู่ทางซ้ายของ 🐱 แมว', check: b => b.animals.indexOf('rabbit') < b.animals.indexOf('cat') }
+          ],
+          hint: 'วาง 🐱 ที่บ้าน 2 สีเหลืองก่อน! ทางซ้ายของบ้าน 2 มีเพียงบ้าน 1 หลังเดียว แปลว่า 🐰 ต้องอยู่บ้าน 1 แล้ว 🐼 กับ 🐶 จะวางเรียงกันอย่างไร?',
+          reflection: 'ทำไม 🐼 จึงต้องอยู่บ้าน 3 และ 🐶 อยู่บ้าน 4 ลองอธิบายตามลำดับขั้นตอนดูสิ!'
+        },
+        {
+          id: 6, zone: 'โซน 2: ถนนสายรุ้ง', layout: 'row4',
+          animals: ['bear', 'fox', 'frog', 'owl'], foods: [],
+          anchorClueIdx: 2, anchorSlotIdx: 3,
+          clues: [
+            { text: '🦊 จิ้งจอก ไม่ได้อยู่ริมสุด (ไม่ใช่บ้าน 1 และ 4)', check: b => { const i = b.animals.indexOf('fox'); return i !== 0 && i !== 3; } },
+            { text: '🐻 หมี อยู่ทางซ้ายของ 🦊 จิ้งจอก และอยู่ติดกัน', check: b => b.animals.indexOf('bear') === b.animals.indexOf('fox') - 1 },
+            { text: '🐸 กบ อยู่บ้านสีเขียว (บ้าน 4)', check: b => b.animals[3] === 'frog' },
+            { text: '🦉 นกฮูก ไม่ได้อยู่ติดกับ 🐻 หมี', check: b => Math.abs(b.animals.indexOf('owl') - b.animals.indexOf('bear')) !== 1 }
+          ],
+          hint: 'เริ่มจากข้อ 3: วาง 🐸 ที่บ้าน 4 ก่อน! จากนั้นลองวางคู่ (🐻-🦊) ที่บ้าน 1-2 หรือบ้าน 2-3 แล้วเช็กข้อ 4 ว่าแบบไหนที่ 🦉 ไม่ได้อยู่ติดกับ 🐻!',
+          reflection: 'เมื่อมีทางเลือกที่เป็นไปได้ 2 แบบ เราใช้เงื่อนไขข้อ 4 มาตัดทางเลือกที่ผิดออกได้อย่างไร?'
+        },
+
+        // --- โซน 3: อพาร์ตเมนต์ 2 ชั้น 3D (ด่าน 7–9) ---
+        {
+          id: 7, zone: 'โซน 3: อพาร์ตเมนต์ 2 ชั้น', layout: 'grid2x2',
+          animals: ['cat', 'owl', 'dog', 'rabbit'], foods: [],
+          anchorClueIdx: 0, anchorSlotIdx: 1,
+          clues: [
+            { text: '🦉 นกฮูก อยู่ชั้น 2 ฝั่งขวา', check: b => b.animals[1] === 'owl' },
+            { text: '🐶 หมา อยู่ชั้น 1 ฝั่งซ้าย', check: b => b.animals[2] === 'dog' },
+            { text: '🐱 แมว อยู่ชั้นเดียวกับ 🦉 นกฮูก', check: b => (b.animals.indexOf('cat') < 2) === (b.animals.indexOf('owl') < 2) }
+          ],
+          hint: 'วาง 🦉 ที่ชั้น 2 ขวา และ 🐶 ที่ชั้น 1 ซ้ายก่อน จากนั้นดูข้อ 3 ว่าห้องไหนที่อยู่ชั้น 2 เหมือน 🦉 เพื่อวาง 🐱 ครับ!',
+          reflection: 'การจัดห้องในตึก 2 ชั้น ต่างจากการจัดบ้านแถวเดียวอย่างไรบ้าง?'
+        },
+        {
+          id: 8, zone: 'โซน 3: อพาร์ตเมนต์ 2 ชั้น', layout: 'grid2x2',
+          animals: ['panda', 'fox', 'bear', 'frog'], foods: [],
+          anchorClueIdx: 2, anchorSlotIdx: 0,
+          clues: [
+            { text: '🐸 กบ อยู่ชั้นล่าง (ชั้น 1)', check: b => b.animals.indexOf('frog') >= 2 },
+            { text: '🦊 จิ้งจอก อยู่ห้องเหนือ 🐸 กบ (ฝั่งเดียวกัน)', check: b => b.animals.indexOf('fox') === b.animals.indexOf('frog') - 2 },
+            { text: '🐼 แพนด้า อยู่ชั้น 2 ฝั่งซ้าย', check: b => b.animals[0] === 'panda' },
+            { text: '🐻 หมี อยู่ฝั่งซ้าย', check: b => b.animals.indexOf('bear') % 2 === 0 }
+          ],
+          hint: 'วาง 🐼 ที่ชั้น 2 ซ้ายก่อน! แล้วดูข้อ 2: 🦊 ต้องอยู่ห้องเหนือ 🐸 แปลว่าฝั่งไหนที่ยังว่างทั้งชั้นบนและชั้นล่าง?',
+          reflection: 'ทำไม 🦊 และ 🐸 จึงต้องอยู่ฝั่งขวาทั้งคู่ ลองเชื่อมโยงกับตำแหน่งของ 🐼 ดูสิ!'
+        },
+        {
+          id: 9, zone: 'โซน 3: อพาร์ตเมนต์ 2 ชั้น', layout: 'grid2x3',
+          animals: ['owl', 'cat', 'fox', 'dog', 'rabbit', 'frog'], foods: [],
+          anchorClueIdx: 0, anchorSlotIdx: 0,
+          clues: [
+            { text: '🦉 นกฮูก อยู่ชั้น 2 ซ้าย', check: b => b.animals[0] === 'owl' },
+            { text: '🐶 หมา อยู่ห้องใต้ 🦉 นกฮูก (แนวตั้งเดียวกัน)', check: b => b.animals.indexOf('dog') === b.animals.indexOf('owl') + 3 },
+            { text: '🐸 กบ อยู่ชั้น 1 ขวา', check: b => b.animals[5] === 'frog' },
+            { text: '🦊 จิ้งจอก อยู่ห้องเหนือ 🐸 กบ', check: b => b.animals.indexOf('fox') === b.animals.indexOf('frog') - 3 },
+            { text: '🐱 แมว อยู่ชั้น 2 ตรงกลาง', check: b => b.animals[1] === 'cat' }
+          ],
+          hint: 'ตึก 6 ห้องไม่ยากเลย! เริ่มวาง 🦉 (ชั้น 2 ซ้าย) -> วาง 🐶 ใต้ 🦉 -> วาง 🐸 (ชั้น 1 ขวา) -> วาง 🦊 เหนือ 🐸 -> วาง 🐱 ที่ชั้น 2 กลาง!',
+          reflection: 'การจับคู่เงื่อนไขที่เชื่อมโยงกันทีละคู่ (🦉-🐶 และ 🐸-🦊) ช่วยให้แก้โจทย์ 6 ห้องได้เร็วขึ้นอย่างไร?'
+        },
+
+        // --- โซน 4: ปาร์ตี้บ้านและของโปรด (ด่าน 10–12) ---
+        {
+          id: 10, zone: 'โซน 4: ปาร์ตี้บ้านและของโปรด', layout: 'row3food',
+          animals: ['dog', 'cat', 'rabbit'], foods: ['bone', 'fish', 'carrot'],
+          anchorClueIdx: 0, anchorSlotIdx: 0,
+          clues: [
+            { text: '🐶 หมา อยู่บ้านสีแดง (บ้าน 1) และชอบ 🦴 กระดูก', check: b => b.animals[0] === 'dog' && b.foods[0] === 'bone' },
+            { text: '🐰 กระต่าย อยู่บ้านสีฟ้า (บ้าน 3)', check: b => b.animals[2] === 'rabbit' },
+            { text: '🐱 แมว ชอบกิน 🐟 ปลา', check: b => { const i = b.animals.indexOf('cat'); return i !== -1 && b.foods[i] === 'fish'; } },
+            { text: 'บ้านสีฟ้า (บ้าน 3) มี 🥕 แครอท', check: b => b.foods[2] === 'carrot' }
+          ],
+          hint: 'อย่าลืมสลับแท็บ [🐾 เพื่อนสัตว์] และ [🍎 ของโปรด] ด้านล่างนะ! เริ่มวาง 🐶+🦴 ที่บ้าน 1 แล้ววาง 🐰+🥕 ที่บ้าน 3 เลย!',
+          reflection: 'เมื่อมีข้อมูล 2 อย่าง (สัตว์และของโปรด) หนูวางแผนจัดวางอย่างไรไม่ให้สับสน?'
+        },
+        {
+          id: 11, zone: 'โซน 4: ปาร์ตี้บ้านและของโปรด', layout: 'row3food',
+          animals: ['bear', 'cat', 'rabbit'], foods: ['honey', 'fish', 'carrot'],
+          anchorClueIdx: 0, anchorSlotIdx: 0,
+          clues: [
+            { text: 'สัตว์ที่อยู่บ้านสีแดง (บ้าน 1) ชอบกิน 🐟 ปลา', check: b => b.foods[0] === 'fish' },
+            { text: '🐱 แมว ชอบกิน 🐟 ปลา', check: b => { const i = b.animals.indexOf('cat'); return i !== -1 && b.foods[i] === 'fish'; } },
+            { text: '🐻 หมี อยู่บ้านตรงกลาง (บ้าน 2)', check: b => b.animals[1] === 'bear' },
+            { text: '🐰 กระต่าย ชอบกิน 🥕 แครอท', check: b => { const i = b.animals.indexOf('rabbit'); return i !== -1 && b.foods[i] === 'carrot'; } }
+          ],
+          hint: 'ดูข้อ 1 กับข้อ 2 คู่กันสิครับ! บ้าน 1 มี 🐟 ปลา และ 🐱 แมวชอบ 🐟 ปลา แปลว่า 🐱 ต้องอยู่บ้าน 1 นั่นเอง!',
+          reflection: 'การเชื่อมโยงข้อ 1 และข้อ 2 เข้าด้วยกัน ทำให้เราสรุปข้อมูลใหม่เรื่องบ้านของ 🐱 ได้อย่างไร?'
+        },
+        {
+          id: 12, zone: 'โซน 4: ปาร์ตี้บ้านและของโปรด', layout: 'row4food',
+          animals: ['dog', 'cat', 'rabbit', 'bear'], foods: ['bone', 'fish', 'carrot', 'honey'],
+          anchorClueIdx: 0, anchorSlotIdx: 0,
+          clues: [
+            { text: '🐶 หมา อยู่บ้านสีแดง (บ้าน 1) และมี 🦴 กระดูก', check: b => b.animals[0] === 'dog' && b.foods[0] === 'bone' },
+            { text: '🐰 กระต่าย อยู่ติดกับบ้านที่มี 🦴 กระดูก', check: b => Math.abs(b.animals.indexOf('rabbit') - b.foods.indexOf('bone')) === 1 },
+            { text: 'บ้านสีเขียว (บ้าน 4) มี 🐻 หมี และ 🍯 น้ำผึ้ง', check: b => b.animals[3] === 'bear' && b.foods[3] === 'honey' },
+            { text: '🐱 แมว ชอบกิน 🐟 ปลา', check: b => { const i = b.animals.indexOf('cat'); return i !== -1 && b.foods[i] === 'fish'; } }
+          ],
+          hint: 'วาง 🐶+🦴 ที่บ้าน 1 และ 🐻+🍯 ที่บ้าน 4 ก่อนเลย! จากนั้นดูข้อ 2 ว่า 🐰 ต้องอยู่ติดกับบ้านที่มี 🦴 กระดูก (คือบ้าน 2) นะครับ!',
+          reflection: 'เงื่อนไขข้อ 2 เชื่อมโยง "สัตว์" เข้ากับ "ของโปรดของบ้านข้างๆ" ได้อย่างไร?'
+        },
+
+        // --- โซน 5: ถนนใหญ่ 5 หลัง & ตรรกะ ถ้า...แล้ว... (ด่าน 13–15) ---
+        {
+          id: 13, zone: 'โซน 5: ถนนใหญ่ 5 หลัง', layout: 'row5',
+          animals: ['dog', 'cat', 'rabbit', 'panda', 'fox'], foods: [],
+          anchorClueIdx: 0, anchorSlotIdx: 0,
+          clues: [
+            { text: '🐶 หมา อยู่บ้านริมซ้ายสุด (บ้าน 1 สีแดง)', check: b => b.animals[0] === 'dog' },
+            { text: '🦊 จิ้งจอก อยู่บ้านสีม่วง (บ้าน 5)', check: b => b.animals[4] === 'fox' },
+            { text: '🐰 กระต่าย อยู่บ้านตรงกลาง (บ้าน 3 สีฟ้า)', check: b => b.animals[2] === 'rabbit' },
+            { text: '🐱 แมว อยู่ติดกับ 🐶 หมา', check: b => Math.abs(b.animals.indexOf('cat') - b.animals.indexOf('dog')) === 1 }
+          ],
+          hint: 'ถนน 5 หลัง! วางตัวที่รู้ตำแหน่งแน่นอนทั้ง 3 ตัวก่อน (🐶 บ้าน 1, 🐰 บ้าน 3, 🦊 บ้าน 5) แล้วค่อยวาง 🐱 ให้ติดกับ 🐶 ครับ',
+          reflection: 'เมื่อจำนวนบ้านเพิ่มเป็น 5 หลัง กลยุทธ์การวางตัวที่ระบุตำแหน่งตายตัวก่อนยังช่วยได้อย่างไร?'
+        },
+        {
+          id: 14, zone: 'โซน 5: ถนนใหญ่ 5 หลัง', layout: 'row5',
+          animals: ['bear', 'owl', 'frog', 'panda', 'cat'], foods: [],
+          anchorClueIdx: 0, anchorSlotIdx: 2,
+          clues: [
+            { text: '🐼 แพนด้า อยู่บ้านสีฟ้า (บ้าน 3)', check: b => b.animals[2] === 'panda' },
+            { text: '🐱 แมว อยู่บ้านริมขวาสุด (บ้าน 5 สีม่วง)', check: b => b.animals[4] === 'cat' },
+            {
+              text: '🐸 กบ อยู่ระหว่าง 🐼 แพนด้า กับ 🐱 แมว',
+              check: b => {
+                const ip = b.animals.indexOf('panda'), ifr = b.animals.indexOf('frog'), ic = b.animals.indexOf('cat');
+                return (ip < ifr && ifr < ic) || (ic < ifr && ifr < ip);
+              }
+            },
+            { text: '🦉 นกฮูก อยู่ทางซ้ายของ 🐻 หมี', check: b => b.animals.indexOf('owl') < b.animals.indexOf('bear') }
+          ],
+          hint: 'วาง 🐼 บ้าน 3 และ 🐱 บ้าน 5 ก่อน บ้านที่อยู่ระหว่างกลางคือบ้าน 4 สำหรับ 🐸 กบ ส่วนบ้าน 1-2 ใช้ข้อ 4 วาง 🦉 ทางซ้ายของ 🐻!',
+          reflection: 'เงื่อนไข "อยู่ทางซ้ายของ" ช่วยกำหนดลำดับของ 🦉 และ 🐻 ใน 2 ช่องที่เหลือได้อย่างไร?'
+        },
+        {
+          id: 15, zone: 'โซน 5: ตรรกะ ถ้า...แล้ว...', layout: 'row4',
+          animals: ['dog', 'cat', 'rabbit', 'fox'], foods: [],
+          anchorClueIdx: 0, anchorSlotIdx: 0,
+          clues: [
+            { text: '🐶 หมา อยู่บ้านริมซ้ายสุด (บ้าน 1 สีแดง)', check: b => b.animals[0] === 'dog' },
+            { text: '🔀 ถ้า 🐶 หมา อยู่บ้านริมซ้ายสุด แล้ว 🐱 แมว จะอยู่บ้านสีฟ้า (บ้าน 3)', check: b => (b.animals[0] !== 'dog') || (b.animals[2] === 'cat') },
+            { text: '🔀 ถ้า 🐱 แมว อยู่บ้านสีฟ้า แล้ว 🦊 จิ้งจอก จะอยู่บ้านสีเขียว (บ้าน 4)', check: b => (b.animals[2] !== 'cat') || (b.animals[3] === 'fox') },
+            { text: '🐰 กระต่าย ไม่ได้อยู่ริมสุด', check: b => { const i = b.animals.indexOf('rabbit'); return i !== 0 && i !== 3; } }
+          ],
+          hint: 'ไล่ตามโดมิโนเงื่อนไข "ถ้า...แล้ว..." เลยครับ! ข้อ 1 บอกว่า 🐶 อยู่บ้าน 1 (จริง!) -> ข้อ 2 จึงบังคับให้ 🐱 อยู่บ้าน 3 -> ข้อ 3 จึงบังคับให้ 🦊 อยู่บ้าน 4!',
+          reflection: 'ตรรกะ "ถ้า...แล้ว..." ทำงานคล้ายลูกโซ่โดมิโนอย่างไร เมื่อเงื่อนไขแรกเป็นจริง?'
+        },
+
+        // --- โซน 6: บททดสอบปรมาจารย์นักสืบ (ด่าน 16–18) ---
+        {
+          id: 16, zone: 'โซน 6: ปรมาจารย์นักสืบ', layout: 'grid2x3',
+          animals: ['bear', 'panda', 'owl', 'dog', 'cat', 'frog'], foods: [],
+          anchorClueIdx: 0, anchorSlotIdx: 1,
+          clues: [
+            { text: '🐼 แพนด้า อยู่ชั้น 2 ตรงกลาง', check: b => b.animals[1] === 'panda' },
+            { text: '🐱 แมว อยู่ห้องใต้ 🐼 แพนด้า', check: b => b.animals.indexOf('cat') === b.animals.indexOf('panda') + 3 },
+            { text: '🦉 นกฮูก อยู่ทางซ้ายของ 🐼 แพนด้า (ชั้นเดียวกัน)', check: b => b.animals.indexOf('owl') === b.animals.indexOf('panda') - 1 },
+            { text: '🐻 หมี อยู่ชั้นบน (ชั้น 2)', check: b => b.animals.indexOf('bear') < 3 },
+            { text: '🐶 หมา อยู่ห้องใต้ 🐻 หมี', check: b => b.animals.indexOf('dog') === b.animals.indexOf('bear') + 3 },
+            { text: '🐸 กบ ไม่ได้อยู่ฝั่งขวา', check: b => b.animals.indexOf('frog') % 3 !== 2 }
+          ],
+          hint: 'เริ่มที่จุดศูนย์กลาง: วาง 🐼 ชั้น 2 กลาง -> 🐱 ใต้ 🐼 -> 🦉 ซ้ายของ 🐼 -> ชั้น 2 จะเหลือห้องขวาให้ 🐻 หมี แล้ววาง 🐶 ใต้ 🐻 ครับ!',
+          reflection: 'การค่อยๆ เติมห้องชั้นบนให้ครบก่อน ช่วยให้เราหาตำแหน่งของห้องชั้นล่างได้ง่ายขึ้นอย่างไร?'
+        },
+        {
+          id: 17, zone: 'โซน 6: ปรมาจารย์นักสืบ', layout: 'row5',
+          animals: ['dog', 'cat', 'rabbit', 'fox', 'owl'], foods: [],
+          anchorClueIdx: 0, anchorSlotIdx: 4,
+          clues: [
+            { text: '🐱 แมว อยู่บ้านสีม่วง (บ้าน 5)', check: b => b.animals[4] === 'cat' },
+            { text: '📏 🐶 หมา อยู่ห่างจาก 🐱 แมว 2 หลัง (นับระยะห่าง = 2)', check: b => Math.abs(b.animals.indexOf('dog') - b.animals.indexOf('cat')) === 2 },
+            { text: '🔀 ถ้า 🐶 หมา อยู่บ้านสีฟ้า (บ้าน 3) แล้ว 🦊 จิ้งจอก อยู่บ้านริมซ้ายสุด (บ้าน 1)', check: b => (b.animals[2] !== 'dog') || (b.animals[0] === 'fox') },
+            {
+              text: '🦉 นกฮูก อยู่ระหว่าง 🐶 หมา กับ 🐱 แมว',
+              check: b => {
+                const id = b.animals.indexOf('dog'), io = b.animals.indexOf('owl'), ic = b.animals.indexOf('cat');
+                return (id < io && io < ic) || (ic < io && io < id);
+              }
+            }
+          ],
+          hint: 'วาง 🐱 ที่บ้าน 5 ก่อน! จากบ้าน 5 ถอยไป 2 หลัง (5 - 2 = 3) แปลว่า 🐶 อยู่บ้าน 3! แล้วข้อ 3 (ถ้า...แล้ว...) จะบอกบ้านของ 🦊 ทันที!',
+          reflection: 'การนำความรู้คณิตศาสตร์ (ระยะห่าง = 2) มาใช้ร่วมกับเหตุผลเชิงตรรกะ ช่วยแก้ปัญหาข้อนี้ได้อย่างไร?'
+        },
+        {
+          id: 18, zone: 'โซน 6: ด่านบอสใหญ่', layout: 'row4food',
+          animals: ['dog', 'cat', 'rabbit', 'bear'], foods: ['bone', 'fish', 'carrot', 'honey'],
+          anchorClueIdx: 0, anchorSlotIdx: 0,
+          clues: [
+            { text: '🐻 หมี อยู่บ้านสีแดง (บ้าน 1) และชอบ 🍯 น้ำผึ้ง', check: b => b.animals[0] === 'bear' && b.foods[0] === 'honey' },
+            { text: '🐱 แมว อยู่บ้านริมขวาสุด (บ้าน 4 สีเขียว)', check: b => b.animals[3] === 'cat' },
+            { text: '🔀 ถ้า 🐱 แมว อยู่บ้านสีเขียว แล้วบ้านสีเขียวจะมี 🐟 ปลา', check: b => (b.animals[3] !== 'cat') || (b.foods[3] === 'fish') },
+            { text: '🐶 หมา อยู่ติดกับ 🐻 หมี', check: b => Math.abs(b.animals.indexOf('dog') - b.animals.indexOf('bear')) === 1 },
+            { text: '🐰 กระต่าย ชอบ 🥕 แครอท', check: b => { const i = b.animals.indexOf('rabbit'); return i !== -1 && b.foods[i] === 'carrot'; } },
+            { text: 'บ้านที่มี 🦴 กระดูก อยู่ติดกับบ้านสีแดง (บ้าน 1)', check: b => Math.abs(b.foods.indexOf('bone') - 0) === 1 }
+          ],
+          hint: 'ด่านบอส! วาง 🐻+🍯 ที่บ้าน 1 และ 🐱+🐟 ที่บ้าน 4 ก่อน จากนั้นวาง 🐶+🦴 ที่บ้าน 2 (ติดบ้าน 1) บ้าน 3 ก็จะเหลือให้ 🐰+🥕 พอดี!',
+          reflection: 'ขอแสดงความยินดีปรมาจารย์นักสืบ! หนูได้ใช้ทักษะตรรกะแบบไหนบ้างเพื่อพิชิตด่านบอสสุดท้ายนี้?'
+        }
+      ];
+
+      /* =========================================================================
+       * 5. BRUTE-FORCE UNIQUE-SOLUTION GENERATOR (3 / 4 / 5 HOUSES)
+       * ========================================================================= */
+      function getPermutations(arr) {
+        if (arr.length <= 1) return [arr.slice()];
+        const res = [];
+        for (let i = 0; i < arr.length; i++) {
+          const rest = arr.slice(0, i).concat(arr.slice(i + 1));
+          for (const p of getPermutations(rest)) res.push([arr[i], ...p]);
+        }
+        return res;
+      }
+
+      function generateRandomPuzzle(houseCount = 4, modeLabel = 'สุ่มโจทย์ไม่รู้จบ') {
+        const allKeys = Object.keys(ANIMALS);
+        const shuffle = a => a.slice().sort(() => Math.random() - 0.5);
+        const n = Math.max(3, Math.min(5, houseCount));
+        const layout = n === 3 ? 'row3' : (n === 4 ? 'row4' : 'row5');
+
+        for (let attempt = 0; attempt < 35; attempt++) {
+          const chosen = shuffle(allKeys).slice(0, n);
+          const target = shuffle(chosen);
+          const allPerms = getPermutations(chosen);
+          const lbl = k => `${ANIMALS[k].emoji} ${ANIMALS[k].name}`;
+          const hLbl = idx => `บ้าน ${idx + 1} (${HOUSE_COLORS[idx].name})`;
+
+          const anchorPool = [];
+          const relPool = [];
+
+          for (let i = 0; i < n; i++) {
+            const a = target[i];
+            let pText = `${lbl(a)} อยู่${hLbl(i)}`;
+            if (i === 0 && Math.random() < 0.5) pText = `${lbl(a)} อยู่บ้านริมซ้ายสุด (บ้าน 1)`;
+            else if (i === n - 1 && Math.random() < 0.5) pText = `${lbl(a)} อยู่บ้านริมขวาสุด (บ้าน ${n})`;
+            else if (n % 2 === 1 && i === Math.floor(n / 2)) pText = `${lbl(a)} อยู่บ้านตรงกลาง (บ้าน ${i + 1})`;
+            anchorPool.push({ slotIdx: i, text: pText, check: b => b.animals[i] === a });
+
+            for (let j = 0; j < n; j++) {
+              if (j !== i) {
+                relPool.push({ text: `${lbl(a)} ไม่ได้อยู่${hLbl(j)}`, check: b => b.animals[j] !== a });
+              }
+            }
+          }
+
+          for (let i = 0; i < n - 1; i++) {
+            const L = target[i], R = target[i + 1];
+            relPool.push({ text: `${lbl(R)} อยู่ติดกับ ${lbl(L)}`, check: b => Math.abs(b.animals.indexOf(R) - b.animals.indexOf(L)) === 1 });
+            relPool.push({ text: `${lbl(L)} อยู่ทางซ้ายของ ${lbl(R)} และติดกัน`, check: b => b.animals.indexOf(L) === b.animals.indexOf(R) - 1 });
+          }
+
+          if (n >= 3) {
+            for (let i = 0; i < n - 2; i++) {
+              const A = target[i], M = target[i + 1], C = target[i + 2];
+              relPool.push({
+                text: `${lbl(M)} อยู่ระหว่าง ${lbl(A)} กับ ${lbl(C)}`,
+                check: b => {
+                  const ia = b.animals.indexOf(A), im = b.animals.indexOf(M), ic = b.animals.indexOf(C);
+                  return (ia < im && im < ic) || (ic < im && im < ia);
+                }
+              });
+            }
+          }
+
+          const firstAnchor = shuffle(anchorPool)[0];
+          const selected = [firstAnchor];
+          const countSol = list => allPerms.filter(perm => list.every(cl => cl.check({ animals: perm, foods: [] }))).length;
+
+          let curCount = countSol(selected);
+          for (const cl of shuffle(relPool)) {
+            if (curCount <= 1) break;
+            const nextC = countSol([...selected, cl]);
+            if (nextC < curCount) { selected.push(cl); curCount = nextC; }
+          }
+          if (curCount > 1) {
+            for (const anc of shuffle(anchorPool)) {
+              if (curCount <= 1) break;
+              if (selected.includes(anc)) continue;
+              const nextC = countSol([...selected, anc]);
+              if (nextC < curCount) { selected.push(anc); curCount = nextC; }
+            }
+          }
+
+          if (curCount === 1) {
+            for (let idx = selected.length - 1; idx >= 1; idx--) {
+              const pruned = selected.filter((_, j) => j !== idx);
+              if (countSol(pruned) === 1) selected.splice(idx, 1);
+            }
+            return {
+              id: 'random',
+              zone: `${modeLabel} (${n} หลัง)`,
+              layout,
+              animals: chosen,
+              foods: [],
+              anchorClueIdx: 0,
+              anchorSlotIdx: firstAnchor.slotIdx,
+              clues: selected,
+              hint: `เริ่มจากเบาะแสข้อ 1 (${firstAnchor.text}) ก่อน จากนั้นค่อยๆ ตัดตัวเลือกตามเบาะแสข้ออื่นครับ!`,
+              reflection: '⚡ ยอดเยี่ยม! โจทย์สุ่มนี้ตรวจสอบแล้วว่ามีคำตอบเดียว หนูใช้เบาะแสข้อไหนปิดเกม?'
+            };
+          }
+        }
+        return LEVELS[3];
+      }
+
+      /* =========================================================================
+       * 6. THREE.JS 3D VILLAGE DIORAMA ENGINE
+       * ========================================================================= */
+      const Scene3D = {
+        scene: null,
+        camera: null,
+        renderer: null,
+        raycaster: null,
+        mouse: new THREE.Vector2(),
+        clock: new THREE.Clock(),
+
+        // Lights & Environment
+        hemiLight: null,
+        dirLight: null,
+        groundMesh: null,
+        treeFoliageMats: [],
+        clouds: [],
+        snowSystem: null,
+        currentTheme: 'day',
+
+        // Dynamic Level Objects
+        levelGroup: null,
+        slotMeshes: [],       // clickable targets with userData.slotIdx
+        slotAnchors: [],      // { pos: Vector3, foodPos: Vector3, baseY: number, group: Group, ring: Mesh }
+        animalMeshes: [],     // { group, baseY, phase, jumpTime, celebrate }
+        foodMeshes: [],
+        particles: [],        // 3D sparkles / confetti
+        hintSpotlight: null,
+        hintRing: null,
+        hoveredSlotIdx: -1,
+
+        // Camera Orbit State
+        camTheta: 0,
+        targetTheta: 0,
+        camPhi: 0.44,
+        camRadius: 15.5,
+        targetRadius: 15.5,
+        camTarget: new THREE.Vector3(0, 1.3, 0),
+        isDragging: false,
+        dragMoved: false,
+        prevPointer: { x: 0, y: 0 },
+        isStartScreenAutoRotate: true,
+
+        init() {
+          const canvas = document.getElementById('threeCanvas');
+          const container = document.getElementById('threeContainer');
+
+          this.scene = new THREE.Scene();
+          this.scene.background = new THREE.Color(0xbfe9ff);
+          this.scene.fog = new THREE.Fog(0xd8f3ff, 22, 52);
+
+          const w = container.clientWidth || window.innerWidth * 0.7;
+          const h = container.clientHeight || window.innerHeight * 0.7;
+          this.camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+
+          this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+          this.renderer.setSize(w, h, false);
+          this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          this.renderer.shadowMap.enabled = true;
+          this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          this.renderer.outputEncoding = THREE.sRGBEncoding;
+
+          this.raycaster = new THREE.Raycaster();
+
+          // Lights
+          this.hemiLight = new THREE.HemisphereLight(0xffffff, 0x86efac, 0.78);
+          this.scene.add(this.hemiLight);
+
+          this.dirLight = new THREE.DirectionalLight(0xfff8e7, 0.95);
+          this.dirLight.position.set(10, 18, 12);
+          this.dirLight.castShadow = true;
+          this.dirLight.shadow.mapSize.width = 1024;
+          this.dirLight.shadow.mapSize.height = 1024;
+          this.dirLight.shadow.camera.near = 2;
+          this.dirLight.shadow.camera.far = 45;
+          const d = 14;
+          this.dirLight.shadow.camera.left = -d;
+          this.dirLight.shadow.camera.right = d;
+          this.dirLight.shadow.camera.top = d;
+          this.dirLight.shadow.camera.bottom = -d;
+          this.dirLight.shadow.bias = -0.001;
+          this.scene.add(this.dirLight);
+
+          // Static Diorama Base, Trees, Fences, Clouds, Snow
+          this.buildDioramaBase();
+          this.buildClouds();
+          this.buildSnowSystem();
+
+          // Hint Spotlight Cone + Ring
+          const coneGeo = new THREE.ConeGeometry(1.4, 7.5, 24, 1, true);
+          const coneMat = new THREE.MeshBasicMaterial({
+            color: 0xfacc15, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false
+          });
+          this.hintSpotlight = new THREE.Mesh(coneGeo, coneMat);
+          this.hintSpotlight.visible = false;
+          this.scene.add(this.hintSpotlight);
+
+          const hRingGeo = new THREE.RingGeometry(1.05, 1.38, 32);
+          const hRingMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
+          this.hintRing = new THREE.Mesh(hRingGeo, hRingMat);
+          this.hintRing.rotation.x = -Math.PI / 2;
+          this.hintRing.visible = false;
+          this.scene.add(this.hintRing);
+
+          this.levelGroup = new THREE.Group();
+          this.scene.add(this.levelGroup);
+
+          this.bindPointerEvents(canvas);
+          this.setupResizeObserver(container);
+        },
+
+        buildDioramaBase() {
+          // Floating Island Meadow
+          const grassGeo = new THREE.CylinderGeometry(13.5, 13.0, 0.7, 48);
+          const grassMat = new THREE.MeshStandardMaterial({ color: 0x76c859, roughness: 0.88 });
+          this.groundMesh = new THREE.Mesh(grassGeo, grassMat);
+          this.groundMesh.position.y = -0.35;
+          this.groundMesh.receiveShadow = true;
+          this.scene.add(this.groundMesh);
+
+          const dirtGeo = new THREE.CylinderGeometry(13.0, 10.5, 1.4, 48);
+          const dirtMat = new THREE.MeshStandardMaterial({ color: 0x9a6b43, roughness: 0.95 });
+          const dirt = new THREE.Mesh(dirtGeo, dirtMat);
+          dirt.position.y = -1.4;
+          this.scene.add(dirt);
+
+          // Stone Path in front
+          const pathGeo = new THREE.BoxGeometry(15.5, 0.08, 2.2);
+          const pathMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.9 });
+          const path = new THREE.Mesh(pathGeo, pathMat);
+          path.position.set(0, 0.02, 2.9);
+          path.receiveShadow = true;
+          this.scene.add(path);
+
+          // Low-Poly Trees around perimeter
+          const treePositions = [
+            [-9.5, -3.5, 1.1], [-7.5, -5.5, 0.9], [-4.0, -6.5, 1.15],
+            [0.5, -6.8, 0.95], [4.8, -6.2, 1.2], [8.2, -4.8, 1.0], [9.8, -2.2, 0.85],
+            [-9.8, 1.5, 0.85], [9.8, 1.8, 0.9]
+          ];
+          const trunkMat = new THREE.MeshStandardMaterial({ color: 0x7c4a2d, roughness: 0.9 });
+          const foliageMat1 = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 });
+          const foliageMat2 = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 });
+          this.treeFoliageMats.push(foliageMat1, foliageMat2);
+
+          treePositions.forEach(([x, z, sc], idx) => {
+            const tree = new THREE.Group();
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.2, 8), trunkMat);
+            trunk.position.y = 0.6;
+            trunk.castShadow = true;
+            tree.add(trunk);
+
+            const mat = idx % 2 === 0 ? foliageMat1 : foliageMat2;
+            const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.15, 1.7, 7), mat);
+            c1.position.y = 1.6;
+            c1.castShadow = true;
+            tree.add(c1);
+
+            const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.4, 7), mat);
+            c2.position.y = 2.55;
+            c2.castShadow = true;
+            tree.add(c2);
+
+            tree.position.set(x, 0, z);
+            tree.scale.setScalar(sc);
+            this.scene.add(tree);
+          });
+
+          // Cute White Picket Fence along the back
+          const fenceMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+          for (let x = -8.5; x <= 8.5; x += 1.0) {
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.85, 0.12), fenceMat);
+            post.position.set(x, 0.42, -4.2);
+            post.castShadow = true;
+            this.scene.add(post);
+          }
+          const rail1 = new THREE.Mesh(new THREE.BoxGeometry(17.2, 0.12, 0.08), fenceMat);
+          rail1.position.set(0, 0.62, -4.2);
+          const rail2 = new THREE.Mesh(new THREE.BoxGeometry(17.2, 0.12, 0.08), fenceMat);
+          rail2.position.set(0, 0.28, -4.2);
+          this.scene.add(rail1, rail2);
+        },
+
+        buildClouds() {
+          const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true });
+          const positions = [
+            [-9, 8.2, -9], [-1, 9.2, -11], [8, 8.5, -8], [13, 7.6, -12]
+          ];
+          positions.forEach(([x, y, z], i) => {
+            const g = new THREE.Group();
+            const s1 = new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 8), cloudMat);
+            const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.85, 8, 8), cloudMat);
+            s2.position.set(0.95, -0.15, 0);
+            const s3 = new THREE.Mesh(new THREE.SphereGeometry(0.8, 8, 8), cloudMat);
+            s3.position.set(-0.9, -0.2, 0.1);
+            g.add(s1, s2, s3);
+            g.position.set(x, y, z);
+            g.scale.set(1.2, 0.75, 0.85);
+            this.scene.add(g);
+            this.clouds.push({ group: g, speed: 0.22 + i * 0.06 });
+          });
+        },
+
+        buildSnowSystem() {
+          const count = 200;
+          const positions = new Float32Array(count * 3);
+          for (let i = 0; i < count; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 26;
+            positions[i * 3 + 1] = Math.random() * 14;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 22;
+          }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          const mat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.22, transparent: true, opacity: 0.9 });
+          this.snowSystem = new THREE.Points(geo, mat);
+          this.snowSystem.visible = false;
+          this.scene.add(this.snowSystem);
+        },
+
+        setTheme(theme) {
+          this.currentTheme = theme;
+          if (theme === 'day') {
+            this.scene.background.setHex(0xbfe9ff);
+            this.scene.fog.color.setHex(0xd8f3ff);
+            this.hemiLight.color.setHex(0xffffff);
+            this.hemiLight.groundColor.setHex(0x86efac);
+            this.dirLight.color.setHex(0xfff8e7);
+            this.dirLight.intensity = 0.95;
+            this.groundMesh.material.color.setHex(0x76c859);
+            this.treeFoliageMats[0].color.setHex(0x22c55e);
+            this.treeFoliageMats[1].color.setHex(0x16a34a);
+            this.snowSystem.visible = false;
+          } else if (theme === 'sunset') {
+            this.scene.background.setHex(0xffb88c);
+            this.scene.fog.color.setHex(0xffd3b6);
+            this.hemiLight.color.setHex(0xffe4c4);
+            this.hemiLight.groundColor.setHex(0xa16207);
+            this.dirLight.color.setHex(0xff9e5e);
+            this.dirLight.intensity = 1.05;
+            this.groundMesh.material.color.setHex(0x8fb347);
+            this.treeFoliageMats[0].color.setHex(0xd97706);
+            this.treeFoliageMats[1].color.setHex(0xb45309);
+            this.snowSystem.visible = false;
+          } else if (theme === 'snow') {
+            this.scene.background.setHex(0xcfe4f7);
+            this.scene.fog.color.setHex(0xe2f0fb);
+            this.hemiLight.color.setHex(0xf0f9ff);
+            this.hemiLight.groundColor.setHex(0x94a3b8);
+            this.dirLight.color.setHex(0xeef7ff);
+            this.dirLight.intensity = 0.9;
+            this.groundMesh.material.color.setHex(0xf1f5f9);
+            this.treeFoliageMats[0].color.setHex(0x64748b);
+            this.treeFoliageMats[1].color.setHex(0x94a3b8);
+            this.snowSystem.visible = true;
+          }
+        },
+
+        /* สร้างป้ายข้อความภาษาไทยคมชัดด้วย CanvasTexture */
+        createTextSprite(text, bgColor = '#ffffff', borderColor = '#2563eb', textColor = '#0f172a', scaleW = 2.6, scaleH = 0.72) {
+          const c = document.createElement('canvas');
+          c.width = 512;
+          c.height = 140;
+          const ctx = c.getContext('2d');
+
+          // Rounded pill
+          const r = 36, pad = 10;
+          ctx.fillStyle = bgColor;
+          ctx.strokeStyle = borderColor;
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(pad + r, pad);
+          ctx.lineTo(c.width - pad - r, pad);
+          ctx.quadraticCurveTo(c.width - pad, pad, c.width - pad, pad + r);
+          ctx.lineTo(c.width - pad, c.height - pad - r);
+          ctx.quadraticCurveTo(c.width - pad, c.height - pad, c.width - pad - r, c.height - pad);
+          ctx.lineTo(pad + r, c.height - pad);
+          ctx.quadraticCurveTo(pad, c.height - pad, pad, c.height - pad - r);
+          ctx.lineTo(pad, pad + r);
+          ctx.quadraticCurveTo(pad, pad, pad + r, pad);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = textColor;
+          ctx.font = '800 50px Prompt, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, c.width / 2, c.height / 2 + 3);
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.encoding = THREE.sRGBEncoding;
+          const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+          const sprite = new THREE.Sprite(mat);
+          sprite.scale.set(scaleW, scaleH, 1);
+          return sprite;
+        },
+
+        /* สร้างบ้าน 3D หลังเดี่ยว */
+        createHouseMesh(colorIdx, labelText, slotIdx) {
+          const pal = HOUSE_COLORS[colorIdx % HOUSE_COLORS.length];
+          const group = new THREE.Group();
+
+          // Walls
+          const wallGeo = new THREE.BoxGeometry(2.1, 1.85, 1.9);
+          const wallMat = new THREE.MeshStandardMaterial({ color: pal.wall, roughness: 0.7 });
+          const wall = new THREE.Mesh(wallGeo, wallMat);
+          wall.position.y = 0.95;
+          wall.castShadow = true;
+          wall.receiveShadow = true;
+          group.add(wall);
+
+          // Gable Roof (Extruded triangle)
+          const roofShape = new THREE.Shape();
+          roofShape.moveTo(-1.28, 0);
+          roofShape.lineTo(1.28, 0);
+          roofShape.lineTo(0, 1.15);
+          roofShape.closePath();
+          const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 2.15, bevelEnabled: false });
+          roofGeo.translate(0, 0, -1.075);
+          const roofMat = new THREE.MeshStandardMaterial({ color: pal.roof, roughness: 0.6 });
+          const roof = new THREE.Mesh(roofGeo, roofMat);
+          roof.position.y = 1.85;
+          roof.castShadow = true;
+          group.add(roof);
+
+          // Chimney
+          const chim = new THREE.Mesh(
+            new THREE.BoxGeometry(0.32, 0.7, 0.32),
+            new THREE.MeshStandardMaterial({ color: pal.trim, roughness: 0.8 })
+          );
+          chim.position.set(0.6, 2.55, -0.35);
+          chim.castShadow = true;
+          group.add(chim);
+
+          // Door
+          const door = new THREE.Mesh(
+            new THREE.BoxGeometry(0.55, 0.9, 0.08),
+            new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.8 })
+          );
+          door.position.set(0, 0.48, 0.96);
+          group.add(door);
+
+          // Windows
+          const winMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, emissive: 0x38bdf8, emissiveIntensity: 0.2, roughness: 0.2 });
+          [-0.62, 0.62].forEach(wx => {
+            const win = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.08), winMat);
+            win.position.set(wx, 1.25, 0.96);
+            group.add(win);
+          });
+
+          // Front Porch Pad (where animal stands)
+          const porch = new THREE.Mesh(
+            new THREE.CylinderGeometry(1.05, 1.12, 0.16, 24),
+            new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 })
+          );
+          porch.position.set(0, 0.08, 1.85);
+          porch.receiveShadow = true;
+          group.add(porch);
+
+          // Highlight Ring (hidden until hover)
+          const ring = new THREE.Mesh(
+            new THREE.RingGeometry(1.12, 1.38, 32),
+            new THREE.MeshBasicMaterial({ color: 0x0ea5e9, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+          );
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.set(0, 0.05, 1.85);
+          ring.visible = false;
+          group.add(ring);
+
+          // Floating Label Signboard
+          const label = this.createTextSprite(labelText, '#ffffff', pal.hex, '#0f172a', 2.4, 0.65);
+          label.position.set(0, 3.65, 0);
+          group.add(label);
+
+          // Invisible Hitbox for easy clicking
+          const hitbox = new THREE.Mesh(
+            new THREE.BoxGeometry(2.5, 3.8, 4.2),
+            new THREE.MeshBasicMaterial({ visible: false })
+          );
+          hitbox.position.set(0, 1.8, 0.85);
+          hitbox.userData.slotIdx = slotIdx;
+          group.add(hitbox);
+
+          return { group, hitbox, ring };
+        },
+
+        /* สร้างตึกอพาร์ตเมนต์ 2 ชั้น 3D (2x2 หรือ 2x3) */
+        buildApartmentLayout(cols) {
+          const roomW = 2.65, roomH = 2.25, gapX = 0.25;
+          const totalW = cols * roomW + (cols - 1) * gapX;
+          const startX = -totalW / 2 + roomW / 2;
+
+          // Building Outer Frame & Big Roof
+          const basePad = new THREE.Mesh(
+            new THREE.BoxGeometry(totalW + 0.9, 0.28, 3.1),
+            new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 })
+          );
+          basePad.position.set(0, 0.14, 0);
+          basePad.receiveShadow = true;
+          this.levelGroup.add(basePad);
+
+          const roofShape = new THREE.Shape();
+          roofShape.moveTo(-(totalW / 2 + 0.65), 0);
+          roofShape.lineTo(totalW / 2 + 0.65, 0);
+          roofShape.lineTo(0, 1.45);
+          roofShape.closePath();
+          const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 3.1, bevelEnabled: false });
+          roofGeo.translate(0, 0, -1.55);
+          const roof = new THREE.Mesh(roofGeo, new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.55 }));
+          roof.position.set(0, 0.28 + roomH * 2 + 0.15, 0);
+          roof.castShadow = true;
+          this.levelGroup.add(roof);
+
+          const titleSprite = this.createTextSprite(`🏢 อพาร์ตเมนต์ 2 ชั้น (${cols * 2} ห้อง)`, '#eff6ff', '#1d4ed8', '#1e3a8a', 4.4, 0.85);
+          titleSprite.position.set(0, 0.28 + roomH * 2 + 2.15, 0);
+          this.levelGroup.add(titleSprite);
+
+          const colNames = cols === 2 ? ['ซ้าย', 'ขวา'] : ['ซ้าย', 'กลาง', 'ขวา'];
+          const roomColors = [0xdbeafe, 0xe0f2fe, 0xf3e8ff, 0xfef3c7, 0xdcfce7, 0xfee2e2];
+
+          // Floor 2 (indices 0..cols-1), Floor 1 (indices cols..2*cols-1)
+          for (let row = 0; row < 2; row++) {
+            const yBase = row === 0 ? (0.28 + roomH + 0.12) : 0.28;
+            const floorNum = row === 0 ? 2 : 1;
+
+            for (let c = 0; c < cols; c++) {
+              const slotIdx = row * cols + c;
+              const x = startX + c * (roomW + gapX);
+              const g = new THREE.Group();
+              g.position.set(x, yBase, 0);
+
+              // Room Box (Open front balcony)
+              const backWall = new THREE.Mesh(
+                new THREE.BoxGeometry(roomW, roomH, 0.2),
+                new THREE.MeshStandardMaterial({ color: roomColors[slotIdx % roomColors.length], roughness: 0.7 })
+              );
+              backWall.position.set(0, roomH / 2, -1.1);
+              backWall.receiveShadow = true;
+              g.add(backWall);
+
+              const floorSlab = new THREE.Mesh(
+                new THREE.BoxGeometry(roomW, 0.18, 2.5),
+                new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65 })
+              );
+              floorSlab.position.set(0, 0.09, 0.05);
+              floorSlab.receiveShadow = true;
+              g.add(floorSlab);
+
+              const sideMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.75 });
+              [-roomW / 2 + 0.08, roomW / 2 - 0.08].forEach(sx => {
+                const side = new THREE.Mesh(new THREE.BoxGeometry(0.16, roomH, 2.3), sideMat);
+                side.position.set(sx, roomH / 2, 0);
+                side.castShadow = true;
+                g.add(side);
+              });
+
+              // Balcony Railing
+              const rail = new THREE.Mesh(
+                new THREE.BoxGeometry(roomW - 0.1, 0.35, 0.08),
+                new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.5 })
+              );
+              rail.position.set(0, 0.3, 1.24);
+              g.add(rail);
+
+              // Highlight Ring on room floor
+              const ring = new THREE.Mesh(
+                new THREE.RingGeometry(0.72, 0.96, 28),
+                new THREE.MeshBasicMaterial({ color: 0x0ea5e9, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+              );
+              ring.rotation.x = -Math.PI / 2;
+              ring.position.set(0, 0.2, 0.2);
+              ring.visible = false;
+              g.add(ring);
+
+              // Room Label
+              const lbl = this.createTextSprite(`ชั้น ${floorNum} ${colNames[c]}`, '#ffffff', '#2563eb', '#1e3a8a', 1.85, 0.48);
+              lbl.position.set(0, roomH - 0.25, 1.25);
+              g.add(lbl);
+
+              // Hitbox
+              const hitbox = new THREE.Mesh(
+                new THREE.BoxGeometry(roomW, roomH, 2.6),
+                new THREE.MeshBasicMaterial({ visible: false })
+              );
+              hitbox.position.set(0, roomH / 2, 0.1);
+              hitbox.userData.slotIdx = slotIdx;
+              g.add(hitbox);
+
+              this.levelGroup.add(g);
+              this.slotMeshes.push(hitbox);
+              this.slotAnchors.push({
+                pos: new THREE.Vector3(x, yBase + 0.18, 0.2),
+                foodPos: new THREE.Vector3(x + 0.72, yBase + 0.2, 0.6),
+                baseY: yBase,
+                group: g,
+                ring,
+                isApartment: true
+              });
+            }
+          }
+        },
+
+        /* สร้างฉาก 3D ตาม Layout ของด่าน */
+        buildLevelScene(puzzle) {
+          // Clear previous level objects
+          while (this.levelGroup.children.length > 0) {
+            this.levelGroup.remove(this.levelGroup.children[0]);
+          }
+          this.slotMeshes = [];
+          this.slotAnchors = [];
+          this.animalMeshes = [];
+          this.foodMeshes = [];
+          this.hoveredSlotIdx = -1;
+          this.hideHintSpotlight();
+
+          const layout = puzzle.layout;
+          if (layout === 'grid2x2' || layout === 'grid2x3') {
+            const cols = layout === 'grid2x2' ? 2 : 3;
+            this.buildApartmentLayout(cols);
+            this.camTarget.set(0, 2.35, 0);
+            this.targetRadius = cols === 2 ? 12.8 : 15.2;
+          } else {
+            const count = (layout === 'row5') ? 5 : ((layout === 'row4' || layout === 'row4food') ? 4 : 3);
+            const spacing = count === 5 ? 2.85 : (count === 4 ? 3.2 : 3.55);
+            const startX = -((count - 1) * spacing) / 2;
+
+            for (let i = 0; i < count; i++) {
+              const x = startX + i * spacing;
+              const lbl = `บ้าน ${i + 1} • ${HOUSE_COLORS[i].name}`;
+              const { group, hitbox, ring } = this.createHouseMesh(i, lbl, i);
+              group.position.set(x, 0, -0.35);
+              this.levelGroup.add(group);
+              this.slotMeshes.push(hitbox);
+              this.slotAnchors.push({
+                pos: new THREE.Vector3(x, 0.16, 1.5),
+                foodPos: new THREE.Vector3(x + 0.78, 0.18, 1.85),
+                baseY: 0,
+                group,
+                ring,
+                isApartment: false
+              });
+            }
+            this.camTarget.set(0, 1.45, 0.4);
+            this.targetRadius = count === 5 ? 16.5 : (count === 4 ? 14.5 : 12.5);
+          }
+
+          this.syncTokensToScene();
+        },
+
+        /* สร้างโมเดลสัตว์ 3D น่ารัก (Procedural Low-Poly) */
+        createAnimal3D(key) {
+          const info = ANIMALS[key];
+          const g = new THREE.Group();
+          const bodyMat = new THREE.MeshStandardMaterial({ color: info.color, roughness: 0.65 });
+          const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+          const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+          const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.6 });
+
+          // Body
+          const body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 14), bodyMat);
+          body.scale.set(1, 1.05, 0.92);
+          body.position.y = 0.45;
+          body.castShadow = true;
+          g.add(body);
+
+          // Head
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 14), bodyMat);
+          head.position.set(0, 0.98, 0.08);
+          head.castShadow = true;
+          g.add(head);
+
+          // Eyes
+          const eyeGeo = new THREE.SphereGeometry(0.06, 10, 10);
+          const eyeL = new THREE.Mesh(eyeGeo, darkMat);
+          const eyeR = new THREE.Mesh(eyeGeo, darkMat);
+          eyeL.position.set(-0.15, 1.03, 0.41);
+          eyeR.position.set(0.15, 1.03, 0.41);
+          g.add(eyeL, eyeR);
+
+          // Cute Feet
+          [-0.18, 0.18].forEach(fx => {
+            const foot = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), key === 'panda' ? darkMat : bodyMat);
+            foot.position.set(fx, 0.1, 0.12);
+            g.add(foot);
+          });
+
+          // Species-specific features
+          if (key === 'dog') {
+            // Floppy ears + dark nose
+            [-0.36, 0.36].forEach(ex => {
+              const ear = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.36, 0.2), new THREE.MeshStandardMaterial({ color: 0x7c4a2d }));
+              ear.position.set(ex, 0.96, 0.08);
+              ear.rotation.z = ex < 0 ? 0.25 : -0.25;
+              g.add(ear);
+            });
+            const snout = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
+            snout.position.set(0, 0.9, 0.42);
+            const nose = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), darkMat);
+            nose.position.set(0, 0.94, 0.54);
+            g.add(snout, nose);
+          } else if (key === 'cat') {
+            // Pointy ears + pink nose
+            [-0.22, 0.22].forEach(ex => {
+              const ear = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.32, 4), bodyMat);
+              ear.position.set(ex, 1.36, 0.08);
+              ear.rotation.z = ex < 0 ? 0.2 : -0.2;
+              g.add(ear);
+            });
+            const nose = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), pinkMat);
+            nose.position.set(0, 0.94, 0.46);
+            g.add(nose);
+          } else if (key === 'rabbit') {
+            // Tall bunny ears
+            [-0.15, 0.15].forEach(ex => {
+              const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.56, 10), whiteMat);
+              ear.position.set(ex, 1.5, 0.06);
+              ear.rotation.z = ex < 0 ? 0.14 : -0.14;
+              g.add(ear);
+              const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.44, 8), pinkMat);
+              inner.position.set(ex, 1.48, 0.12);
+              inner.rotation.z = ear.rotation.z;
+              g.add(inner);
+            });
+            const nose = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), pinkMat);
+            nose.position.set(0, 0.94, 0.45);
+            g.add(nose);
+          } else if (key === 'bear') {
+            // Round ears + light muzzle
+            [-0.28, 0.28].forEach(ex => {
+              const ear = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), bodyMat);
+              ear.position.set(ex, 1.3, 0.06);
+              g.add(ear);
+            });
+            const snout = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), new THREE.MeshStandardMaterial({ color: 0xd6b48e }));
+            snout.position.set(0, 0.9, 0.42);
+            const nose = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), darkMat);
+            nose.position.set(0, 0.95, 0.54);
+            g.add(snout, nose);
+          } else if (key === 'fox') {
+            // Sharp ears + pointed white muzzle
+            [-0.24, 0.24].forEach(ex => {
+              const ear = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.36, 4), bodyMat);
+              ear.position.set(ex, 1.38, 0.08);
+              ear.rotation.z = ex < 0 ? 0.22 : -0.22;
+              g.add(ear);
+            });
+            const snout = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 8), whiteMat);
+            snout.rotation.x = Math.PI / 2;
+            snout.position.set(0, 0.9, 0.5);
+            const nose = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), darkMat);
+            nose.position.set(0, 0.9, 0.65);
+            g.add(snout, nose);
+          } else if (key === 'panda') {
+            // Black ears + eye patches
+            [-0.27, 0.27].forEach(ex => {
+              const ear = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), darkMat);
+              ear.position.set(ex, 1.3, 0.06);
+              g.add(ear);
+            });
+            [-0.15, 0.15].forEach(ex => {
+              const patch = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), darkMat);
+              patch.scale.set(1.1, 0.9, 0.4);
+              patch.position.set(ex, 1.02, 0.38);
+              g.add(patch);
+            });
+          } else if (key === 'frog') {
+            // Big bulging eyes on top
+            eyeL.visible = false;
+            eyeR.visible = false;
+            [-0.18, 0.18].forEach(ex => {
+              const bulge = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 12), whiteMat);
+              bulge.position.set(ex, 1.32, 0.18);
+              const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), darkMat);
+              pupil.position.set(ex, 1.33, 0.31);
+              g.add(bulge, pupil);
+            });
+          } else if (key === 'owl') {
+            // Big golden eyes + yellow beak + tufts
+            [-0.15, 0.15].forEach(ex => {
+              const ring = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfef08a }));
+              ring.scale.set(1, 1, 0.4);
+              ring.position.set(ex, 1.03, 0.39);
+              g.add(ring);
+            });
+            const beak = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.2, 4), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+            beak.rotation.x = Math.PI / 2;
+            beak.position.set(0, 0.93, 0.48);
+            g.add(beak);
+          }
+
+          // Floating Emoji + Name Label above head
+          const tag = this.createTextSprite(`${info.emoji} ${info.name}`, '#ffffff', '#3b82f6', '#0f172a', 1.65, 0.46);
+          tag.position.set(0, key === 'rabbit' ? 2.15 : 1.82, 0);
+          g.add(tag);
+
+          return g;
+        },
+
+        /* สร้างโมเดลของโปรด 3D */
+        createFood3D(key) {
+          const info = FOODS[key];
+          const g = new THREE.Group();
+
+          if (key === 'bone') {
+            const mat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.5, 8), mat);
+            shaft.rotation.z = Math.PI / 2;
+            shaft.position.y = 0.28;
+            g.add(shaft);
+            [[-0.25, 0.34], [-0.25, 0.22], [0.25, 0.34], [0.25, 0.22]].forEach(([x, y]) => {
+              const knob = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), mat);
+              knob.position.set(x, y, 0);
+              g.add(knob);
+            });
+          } else if (key === 'fish') {
+            const mat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.4 });
+            const body = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), mat);
+            body.scale.set(1.3, 0.75, 0.5);
+            body.position.y = 0.32;
+            const tail = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.25, 4), mat);
+            tail.rotation.z = -Math.PI / 2;
+            tail.position.set(-0.34, 0.32, 0);
+            g.add(body, tail);
+          } else if (key === 'carrot') {
+            const c = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.55, 8), new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.6 }));
+            c.rotation.z = Math.PI;
+            c.position.y = 0.32;
+            const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.22, 6), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
+            leaf.position.y = 0.64;
+            g.add(c, leaf);
+          } else if (key === 'honey') {
+            const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.42, 12), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3 }));
+            jar.position.y = 0.22;
+            const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.1, 12), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+            lid.position.y = 0.46;
+            g.add(jar, lid);
+          }
+
+          const tag = this.createTextSprite(`${info.emoji} ${info.name}`, '#fffbeb', '#f59e0b', '#92400e', 1.35, 0.38);
+          tag.position.set(0, 0.98, 0);
+          g.add(tag);
+
+          return g;
+        },
+
+        /* ซิงค์ตัวละครและของโปรดบนกระดานเข้าสู่ฉาก 3D */
+        syncTokensToScene(justPlacedSlotIdx = -1) {
+          this.animalMeshes.forEach(a => this.levelGroup.remove(a.group));
+          this.foodMeshes.forEach(f => this.levelGroup.remove(f));
+          this.animalMeshes = [];
+          this.foodMeshes = [];
+
+          const hasFood = state.currentPuzzle && state.currentPuzzle.foods && state.currentPuzzle.foods.length > 0;
+
+          state.board.animals.forEach((aKey, idx) => {
+            if (!aKey || !this.slotAnchors[idx]) return;
+            const anchor = this.slotAnchors[idx];
+            const mesh = this.createAnimal3D(aKey);
+            const offsetX = hasFood ? -0.35 : 0;
+            mesh.position.set(anchor.pos.x + offsetX, anchor.pos.y, anchor.pos.z);
+            if (anchor.isApartment) mesh.scale.setScalar(0.84);
+            this.levelGroup.add(mesh);
+            this.animalMeshes.push({
+              group: mesh,
+              baseY: anchor.pos.y,
+              phase: idx * 1.1,
+              jumpTime: idx === justPlacedSlotIdx ? 0.55 : 0,
+              celebrate: false
+            });
+          });
+
+          if (hasFood) {
+            state.board.foods.forEach((fKey, idx) => {
+              if (!fKey || !this.slotAnchors[idx]) return;
+              const anchor = this.slotAnchors[idx];
+              const fMesh = this.createFood3D(fKey);
+              fMesh.position.copy(anchor.foodPos);
+              this.levelGroup.add(fMesh);
+              this.foodMeshes.push(fMesh);
+            });
+          }
+
+          if (justPlacedSlotIdx !== -1 && this.slotAnchors[justPlacedSlotIdx]) {
+            const p = this.slotAnchors[justPlacedSlotIdx].pos;
+            this.spawnParticles(p.x, p.y + 0.9, p.z, 18, false);
+          }
+        },
+
+        celebrateAll() {
+          this.animalMeshes.forEach(a => { a.celebrate = true; });
+          this.spawnParticles(0, 3.2, 0.5, 65, true);
+        },
+
+        showHintSpotlight(slotIdx) {
+          const anchor = this.slotAnchors[slotIdx];
+          if (!anchor) return;
+          this.hintSpotlight.position.set(anchor.pos.x, anchor.pos.y + 3.6, anchor.pos.z);
+          this.hintSpotlight.visible = true;
+          this.hintRing.position.set(anchor.pos.x, anchor.pos.y + 0.04, anchor.pos.z);
+          this.hintRing.visible = true;
+        },
+
+        hideHintSpotlight() {
+          if (this.hintSpotlight) this.hintSpotlight.visible = false;
+          if (this.hintRing) this.hintRing.visible = false;
+        },
+
+        /* 3D Sparkles & Confetti Particles */
+        spawnParticles(x, y, z, count = 20, isConfetti = false) {
+          const palette = [0x3b82f6, 0x0ea5e9, 0x22c55e, 0xfacc15, 0xf43f5e, 0xa855f7];
+          for (let i = 0; i < count; i++) {
+            const geo = isConfetti ? new THREE.BoxGeometry(0.18, 0.12, 0.04) : new THREE.OctahedronGeometry(0.11);
+            const mat = new THREE.MeshBasicMaterial({ color: palette[i % palette.length] });
+            const m = new THREE.Mesh(geo, mat);
+            m.position.set(x + (Math.random() - 0.5) * (isConfetti ? 6 : 0.8), y, z + (Math.random() - 0.5) * 1.2);
+            this.scene.add(m);
+            this.particles.push({
+              mesh: m,
+              vx: (Math.random() - 0.5) * (isConfetti ? 6.5 : 3.2),
+              vy: Math.random() * (isConfetti ? 5.5 : 3.5) + 1.5,
+              vz: (Math.random() - 0.5) * (isConfetti ? 4.5 : 2.5),
+              life: isConfetti ? 2.2 : 0.9
+            });
+          }
+        },
+
+        /* Raycasting & Pointer Controls */
+        bindPointerEvents(canvas) {
+          const getNDC = (clientX, clientY) => {
+            const rect = canvas.getBoundingClientRect();
+            this.mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+            this.mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+          };
+
+          const pickSlot = (clientX, clientY) => {
+            getNDC(clientX, clientY);
+            this.raycaster.setFromCamera(this.mouse, this.camera);
+            const hits = this.raycaster.intersectObjects(this.slotMeshes, false);
+            return hits.length > 0 ? hits[0].object.userData.slotIdx : -1;
+          };
+
+          canvas.addEventListener('pointerdown', e => {
+            this.isDragging = true;
+            this.dragMoved = false;
+            this.prevPointer = { x: e.clientX, y: e.clientY };
+          });
+
+          window.addEventListener('pointermove', e => {
+            if (this.isDragging) {
+              const dx = e.clientX - this.prevPointer.x;
+              if (Math.abs(dx) > 4) this.dragMoved = true;
+              this.targetTheta -= dx * 0.0065;
+              this.targetTheta = Math.max(-0.85, Math.min(0.85, this.targetTheta));
+              this.prevPointer = { x: e.clientX, y: e.clientY };
+              return;
+            }
+            // Hover highlight
+            const rect = canvas.getBoundingClientRect();
+            if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+              const idx = pickSlot(e.clientX, e.clientY);
+              this.hoveredSlotIdx = idx;
+              canvas.style.cursor = idx !== -1 ? 'pointer' : 'grab';
+            }
+          });
+
+          window.addEventListener('pointerup', e => {
+            if (!this.isDragging) return;
+            this.isDragging = false;
+            if (!this.dragMoved) {
+              const idx = pickSlot(e.clientX, e.clientY);
+              if (idx !== -1) handleSlotClick(idx);
+            }
+          });
+
+          canvas.addEventListener('wheel', e => {
+            e.preventDefault();
+            this.targetRadius = Math.max(9.5, Math.min(21, this.targetRadius + e.deltaY * 0.008));
+          }, { passive: false });
+        },
+
+        setupResizeObserver(container) {
+          const updateSize = () => {
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            if (w <= 0 || h <= 0) return;
+            this.camera.aspect = w / h;
+            this.camera.updateProjectionMatrix();
+            this.renderer.setSize(w, h, false);
+          };
+          if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(updateSize).observe(container);
+          }
+          window.addEventListener('resize', updateSize);
+        },
+
+        animate() {
+          requestAnimationFrame(() => this.animate());
+          const dt = Math.min(0.05, this.clock.getDelta());
+          const t = this.clock.elapsedTime;
+
+          // Auto-rotate gently on Start Screen
+          if (this.isStartScreenAutoRotate) {
+            this.targetTheta = Math.sin(t * 0.35) * 0.42;
+          }
+
+          // Smooth Camera Orbit
+          this.camTheta += (this.targetTheta - this.camTheta) * 0.1;
+          this.camRadius += (this.targetRadius - this.camRadius) * 0.1;
+          const cx = this.camTarget.x + this.camRadius * Math.sin(this.camTheta) * Math.cos(this.camPhi);
+          const cy = this.camTarget.y + this.camRadius * Math.sin(this.camPhi);
+          const cz = this.camTarget.z + this.camRadius * Math.cos(this.camTheta) * Math.cos(this.camPhi);
+          this.camera.position.set(cx, cy, cz);
+          this.camera.lookAt(this.camTarget);
+
+          // Clouds drift
+          this.clouds.forEach(c => {
+            c.group.position.x += c.speed * dt;
+            if (c.group.position.x > 16) c.group.position.x = -16;
+          });
+
+          // Snowfall
+          if (this.snowSystem && this.snowSystem.visible) {
+            const pos = this.snowSystem.geometry.attributes.position.array;
+            for (let i = 0; i < pos.length; i += 3) {
+              pos[i + 1] -= 2.4 * dt;
+              pos[i] += Math.sin(t + i) * 0.25 * dt;
+              if (pos[i + 1] < 0) pos[i + 1] = 14;
+            }
+            this.snowSystem.geometry.attributes.position.needsUpdate = true;
+          }
+
+          // Hover House Lift & Ring
+          this.slotAnchors.forEach((a, idx) => {
+            const isHover = idx === this.hoveredSlotIdx;
+            a.ring.visible = isHover || (!!state.selectedToken && !a.isApartment);
+            if (a.ring.visible) {
+              a.ring.material.color.setHex(isHover ? 0x22c55e : 0x38bdf8);
+              a.ring.material.opacity = isHover ? 0.95 : 0.45;
+            }
+            if (!a.isApartment) {
+              const targetY = isHover ? a.baseY + 0.16 : a.baseY;
+              a.group.position.y += (targetY - a.group.position.y) * 0.16;
+            }
+          });
+
+          // Animals Idle Bounce, Placement Jump, Victory Spin
+          this.animalMeshes.forEach(a => {
+            let yOff = Math.sin(t * 3.2 + a.phase) * 0.04;
+            if (a.jumpTime > 0) {
+              a.jumpTime = Math.max(0, a.jumpTime - dt);
+              yOff += Math.sin((a.jumpTime / 0.55) * Math.PI) * 0.75;
+            }
+            if (a.celebrate) {
+              a.group.rotation.y += 5.2 * dt;
+              yOff += Math.abs(Math.sin(t * 7 + a.phase)) * 0.42;
+            }
+            a.group.position.y = a.baseY + yOff;
+          });
+
+          // Foods gentle bobbing
+          this.foodMeshes.forEach((f, idx) => {
+            f.rotation.y = Math.sin(t * 2 + idx) * 0.35;
+          });
+
+          // Hint Spotlight Pulse
+          if (this.hintSpotlight && this.hintSpotlight.visible) {
+            this.hintSpotlight.material.opacity = 0.16 + Math.sin(t * 5) * 0.08;
+            this.hintRing.scale.setScalar(1 + Math.sin(t * 5) * 0.08);
+          }
+
+          // 3D Particles Physics
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.life -= dt;
+            if (p.life <= 0) {
+              this.scene.remove(p.mesh);
+              this.particles.splice(i, 1);
+            } else {
+              p.vy -= 9.2 * dt;
+              p.mesh.position.x += p.vx * dt;
+              p.mesh.position.y += p.vy * dt;
+              p.mesh.position.z += p.vz * dt;
+              p.mesh.rotation.x += 6 * dt;
+              p.mesh.rotation.y += 5 * dt;
+            }
+          }
+
+          this.renderer.render(this.scene, this.camera);
+        }
+      };
+
+      /* =========================================================================
+       * 7. STATE, STORAGE & ACHIEVEMENTS
+       * ========================================================================= */
+      const STORAGE_KEY = 'logic_detective_3d_save_v1';
+
+      const state = {
+        mode: 'campaign', // 'campaign' | 'endless' | 'speed'
+        currentLevelIdx: 0,
+        currentPuzzle: null,
+        board: { animals: [], foods: [] },
+        activeTab: 'animal', // 'animal' | 'food'
+        selectedToken: null, // { type: 'animal'|'food', key: string }
+        clueStatuses: [],
+        clueNotes: [],
+        highlightAnchor: false,
+        attempts: 0,
+        teacherDemo: false,
+
+        // Endless & Speed state
+        endlessDiff: 4,
+        endlessStreak: 0,
+        speedTimer: 90,
+        speedInterval: null,
+        speedSolved: 0,
+        speedCombo: 1,
+        speedBestCombo: 1,
+        speedScore: 0,
+
+        save: {
+          stars: {},
+          firstTry: {},
+          endlessBest: 0,
+          speedBest: 0,
+          badges: {}
+        }
+      };
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            state.save.stars = p.stars || {};
+            state.save.firstTry = p.firstTry || {};
+            state.save.endlessBest = p.endlessBest || 0;
+            state.save.speedBest = p.speedBest || 0;
+            state.save.badges = p.badges || {};
+          }
+        } catch (_) {}
+      }
+
+      function persistSave() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.save)); } catch (_) {}
+      }
+
+      const getTotalStars = () => Object.values(state.save.stars).reduce((a, b) => a + b, 0);
+      const getTotalScore = () => getTotalStars() * 100 + state.save.endlessBest * 50 + state.save.speedBest;
+      const isSpecialUnlocked = () => state.teacherDemo || (state.save.stars[6] >= 1);
+      function getMaxUnlockedLevel() {
+        if (state.teacherDemo) return 18;
+        let max = 1;
+        for (let i = 1; i <= 18; i++) {
+          if (state.save.stars[i] >= 1) max = Math.min(18, i + 1);
+        }
+        return max;
+      }
+
+      function unlockBadge(badgeId) {
+        if (state.save.badges[badgeId]) return;
+        state.save.badges[badgeId] = true;
+        persistSave();
+        const def = BADGES_DEF.find(b => b.id === badgeId);
+        if (!def) return;
+        SoundFX.badge();
+        const toast = document.getElementById('badgeToast');
+        document.getElementById('badgeToastIcon').textContent = def.icon;
+        document.getElementById('badgeToastName').textContent = def.name;
+        toast.classList.remove('hidden', 'toast-anim');
+        void toast.offsetWidth;
+        toast.classList.add('toast-anim');
+        setTimeout(() => toast.classList.add('hidden'), 3300);
+      }
+
+      function evaluateBadges() {
+        const s = state.save.stars;
+        if (s[1] >= 1) unlockBadge('rookie');
+        if (s[7] >= 1 && s[8] >= 1 && s[9] >= 1) unlockBadge('apartment_master');
+        if (s[10] >= 1 && s[11] >= 1 && s[12] >= 1) unlockBadge('food_party');
+        const threeStarsCount = Object.values(s).filter(v => v === 3).length;
+        if (threeStarsCount >= 5) unlockBadge('flawless');
+        if (state.speedSolved >= 3) unlockBadge('speed_flash');
+        let all18 = true;
+        for (let i = 1; i <= 18; i++) if (!s[i]) all18 = false;
+        if (all18) unlockBadge('grand_master');
+      }
+
+      /* =========================================================================
+       * 8. INTERACTION: CLICKING 3D HOUSES & TRAY
+       * ========================================================================= */
+      function handleSlotClick(slotIdx) {
+        if (!state.currentPuzzle) return;
+        const hasFood = state.currentPuzzle.foods && state.currentPuzzle.foods.length > 0;
+
+        if (state.selectedToken) {
+          const { type, key } = state.selectedToken;
+          const arr = type === 'animal' ? state.board.animals : state.board.foods;
+          const prevIdx = arr.indexOf(key);
+          const existing = arr[slotIdx];
+          if (prevIdx !== -1) {
+            arr[prevIdx] = existing || null;
+            arr[slotIdx] = key;
+          } else {
+            arr[slotIdx] = key;
+          }
+          SoundFX.place();
+          state.selectedToken = null;
+          state.clueStatuses = state.currentPuzzle.clues.map(() => 'pending');
+          hideFeedback();
+          Scene3D.syncTokensToScene(slotIdx);
+          renderUI();
+        } else {
+          // Click house with nothing selected => remove animal (or food if on food tab)
+          const type = (hasFood && state.activeTab === 'food') ? 'food' : 'animal';
+          const arr = type === 'animal' ? state.board.animals : state.board.foods;
+          if (arr[slotIdx]) {
+            arr[slotIdx] = null;
+            SoundFX.remove();
+            state.clueStatuses = state.currentPuzzle.clues.map(() => 'pending');
+            hideFeedback();
+            Scene3D.syncTokensToScene(-1);
+            renderUI();
+          } else {
+            showFeedback('info', 'คลิกเลือกตัวละครจากถาดด้านล่างก่อน แล้วค่อยคลิกที่บ้าน 3D เพื่อวางนะ!');
+          }
+        }
+      }
+
+      /* =========================================================================
+       * 9. UI RENDERERS
+       * ========================================================================= */
+      const $ = id => document.getElementById(id);
+
+      function showFeedback(type, msg) {
+        const el = $('stageFeedback');
+        el.classList.remove('hidden', 'bg-rose-50', 'border-rose-300', 'text-rose-800', 'bg-amber-50', 'border-amber-300', 'text-amber-800', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
+        if (type === 'error') {
+          el.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-800');
+          $('stageFeedbackIcon').textContent = '❌';
+        } else if (type === 'success') {
+          el.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
+          $('stageFeedbackIcon').textContent = '⚡';
+        } else {
+          el.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-800');
+          $('stageFeedbackIcon').textContent = '💡';
+        }
+        $('stageFeedbackText').textContent = msg;
+      }
+
+      function hideFeedback() { $('stageFeedback').classList.add('hidden'); }
+
+      function renderUI() {
+        const p = state.currentPuzzle;
+        if (!p) return;
+
+        // Header
+        if (state.mode === 'campaign') {
+          $('headerLevelBadge').textContent = `ด่าน ${p.id}/18`;
+          $('headerModeText').textContent = p.zone;
+          $('specialModeBar').classList.add('hidden');
+          $('endlessBadge').classList.add('hidden');
+          $('headerComboWrap').classList.add('hidden');
+        } else if (state.mode === 'endless') {
+          $('headerLevelBadge').textContent = `สุ่ม #${state.endlessStreak + 1}`;
+          $('headerModeText').textContent = p.zone;
+          $('specialModeBar').classList.remove('hidden');
+          $('endlessControls').classList.remove('hidden');
+          $('speedControls').classList.add('hidden');
+          $('endlessBadge').classList.remove('hidden');
+          $('endlessStreak').textContent = state.endlessStreak;
+          $('endlessBest').textContent = state.save.endlessBest;
+          $('headerComboWrap').classList.add('hidden');
+        } else if (state.mode === 'speed') {
+          $('headerLevelBadge').textContent = `สายฟ้า #${state.speedSolved + 1}`;
+          $('headerModeText').textContent = 'โหมดจับเวลานักสืบสายฟ้า';
+          $('specialModeBar').classList.remove('hidden');
+          $('endlessControls').classList.add('hidden');
+          $('speedControls').classList.remove('hidden');
+          $('endlessBadge').classList.add('hidden');
+          $('headerComboWrap').classList.remove('hidden');
+          $('headerCombo').textContent = `x${state.speedCombo}`;
+          $('speedComboText').textContent = `x${state.speedCombo}`;
+          $('speedSolvedText').textContent = state.speedSolved;
+        }
+
+        $('headerStars').textContent = `${getTotalStars()}/54`;
+        $('headerScore').textContent = state.mode === 'speed' ? state.speedScore : getTotalScore();
+
+        // Selection Pill
+        if (state.selectedToken) {
+          const map = state.selectedToken.type === 'animal' ? ANIMALS : FOODS;
+          const info = map[state.selectedToken.key];
+          $('selectionPillIcon').textContent = info.emoji;
+          $('selectionPillText').textContent = `กำลังเลือก: ${info.name} — คลิกบ้าน 3D เพื่อวาง`;
+          $('selectionPill').classList.remove('hidden');
+        } else {
+          $('selectionPill').classList.add('hidden');
+        }
+
+        // Clues Panel
+        $('clueCountBadge').textContent = `${p.clues.length} ข้อ`;
+        const cWrap = $('clueListContainer');
+        cWrap.innerHTML = '';
+        p.clues.forEach((clue, idx) => {
+          const st = state.clueStatuses[idx] || 'pending';
+          const isNote = state.clueNotes[idx];
+          const isAnchor = state.highlightAnchor && idx === p.anchorClueIdx;
+
+          let cardCls = 'bg-slate-50 border-slate-200 text-slate-700';
+          let icon = '⬜';
+          if (st === 'pass') { cardCls = 'bg-emerald-50 border-emerald-400 text-emerald-900'; icon = '✅'; }
+          else if (st === 'fail') { cardCls = 'bg-rose-50 border-rose-400 text-rose-900 clue-shake'; icon = '❌'; }
+
+          const card = document.createElement('div');
+          card.className = `rounded-2xl border-2 px-3 py-2.5 flex items-start gap-2 transition shadow-sm ${cardCls} ${isAnchor ? 'clue-anchor-highlight' : ''} ${isNote && st === 'pending' ? 'opacity-65' : ''}`;
+          card.innerHTML = `
+            <span class="text-base leading-tight shrink-0 mt-0.5">${icon}</span>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1 mb-0.5">
+                <span class="text-[10px] font-extrabold opacity-70">เบาะแสที่ ${idx + 1} ${isAnchor ? '<span class="ml-1 px-1.5 py-0.2 rounded bg-amber-400 text-white">เริ่มข้อนี้!</span>' : ''}</span>
+                <button type="button" data-note-idx="${idx}" title="ติ๊กโน้ตว่าอ่าน/คิดข้อนี้แล้ว" class="px-1.5 py-0.5 rounded-lg text-[10px] font-bold border transition ${isNote ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-500 border-slate-300 hover:bg-sky-50'}">
+                  ${isNote ? '☑ โน้ตแล้ว' : '📌 โน้ต'}
+                </button>
+              </div>
+              <div class="text-xs sm:text-sm font-bold leading-snug ${isNote && st === 'pending' ? 'line-through decoration-blue-400' : ''}">${clue.text}</div>
+            </div>
+          `;
+          card.querySelector('[data-note-idx]').addEventListener('click', e => {
+            e.stopPropagation();
+            SoundFX.click();
+            state.clueNotes[idx] = !state.clueNotes[idx];
+            renderUI();
+          });
+          cWrap.appendChild(card);
+        });
+
+        // Tray Tabs & Tokens
+        const hasFood = p.foods && p.foods.length > 0;
+        if (hasFood) {
+          $('trayTabs').classList.remove('hidden');
+          $('tabAnimals').className = state.activeTab === 'animal'
+            ? 'px-3 py-1 rounded-xl text-xs font-extrabold bg-blue-600 text-white shadow-sm transition'
+            : 'px-3 py-1 rounded-xl text-xs font-extrabold bg-sky-100 text-blue-800 hover:bg-sky-200 transition';
+          $('tabFoods').className = state.activeTab === 'food'
+            ? 'px-3 py-1 rounded-xl text-xs font-extrabold bg-amber-500 text-white shadow-sm transition'
+            : 'px-3 py-1 rounded-xl text-xs font-extrabold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition';
+        } else {
+          $('trayTabs').classList.add('hidden');
+          state.activeTab = 'animal';
+        }
+
+        const tray = $('trayTokens');
+        tray.innerHTML = '';
+        const type = state.activeTab;
+        const keys = type === 'animal' ? p.animals : p.foods;
+        const placedArr = type === 'animal' ? state.board.animals : state.board.foods;
+        const metaMap = type === 'animal' ? ANIMALS : FOODS;
+
+        keys.forEach(key => {
+          const isPlaced = placedArr.includes(key);
+          const isSel = state.selectedToken && state.selectedToken.type === type && state.selectedToken.key === key;
+          const info = metaMap[key];
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `btn-game px-3 py-1.5 rounded-2xl border-2 flex items-center gap-1.5 font-bold text-xs sm:text-sm shrink-0 transition ${
+            isSel
+              ? 'bg-blue-600 border-blue-700 text-white ring-4 ring-blue-200 shadow-md scale-105'
+              : isPlaced
+                ? 'bg-slate-100 border-slate-200 text-slate-400 opacity-55 hover:opacity-85'
+                : 'bg-white hover:bg-sky-50 border-sky-300 text-slate-800 shadow-sm'
+          }`;
+          btn.innerHTML = `<span class="text-xl sm:text-2xl leading-none">${info.emoji}</span><span>${info.name}</span>${isPlaced ? '<span class="text-[10px] text-emerald-600">✓</span>' : ''}`;
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            if (isSel) state.selectedToken = null;
+            else state.selectedToken = { type, key };
+            hideFeedback();
+            renderUI();
+          });
+          tray.appendChild(btn);
+        });
+      }
+
+      /* =========================================================================
+       * 10. CHECK ANSWER & PROGRESSION
+       * ========================================================================= */
+      function checkAnswer() {
+        const p = state.currentPuzzle;
+        const needFood = p.foods && p.foods.length > 0;
+        if (!state.board.animals.every(Boolean) || (needFood && !state.board.foods.every(Boolean))) {
+          SoundFX.fail();
+          showFeedback('info', needFood ? 'วางทั้งเพื่อนสัตว์และของโปรดให้ครบทุกบ้านก่อนตรวจนะ!' : 'วางเพื่อนสัตว์ให้ครบทุกบ้านก่อนกดตรวจคำตอบนะ!');
+          return;
+        }
+
+        state.attempts += 1;
+        let failCount = 0;
+        state.clueStatuses = p.clues.map(cl => {
+          const ok = cl.check(state.board);
+          if (!ok) failCount++;
+          return ok ? 'pass' : 'fail';
+        });
+        renderUI();
+
+        if (failCount === 0) {
+          handleSuccess();
+        } else {
+          SoundFX.fail();
+          if (state.mode === 'speed') state.speedCombo = 1;
+          showFeedback('error', `ยังไม่ตรงเงื่อนไข ${failCount} ข้อ (ดู ❌ ทางซ้าย) ลองสลับบ้านแล้วตรวจใหม่นะ!`);
+        }
+      }
+
+      function handleSuccess() {
+        const p = state.currentPuzzle;
+        SoundFX.victory();
+        Scene3D.celebrateAll();
+        Scene3D.hideHintSpotlight();
+        hideFeedback();
+
+        // Speed Mode: instant +15s & next puzzle!
+        if (state.mode === 'speed') {
+          state.speedSolved += 1;
+          state.speedScore += 100 * state.speedCombo;
+          state.speedCombo = Math.min(5, state.speedCombo + 1);
+          if (state.speedCombo > state.speedBestCombo) state.speedBestCombo = state.speedCombo;
+          state.speedTimer += 15;
+          $('speedTimerText').textContent = `${state.speedTimer}s`;
+          evaluateBadges();
+          showFeedback('success', `ถูกต้อง! +15 วินาที • คอมโบ x${state.speedCombo}!`);
+          renderUI();
+          setTimeout(() => {
+            if (state.mode === 'speed' && state.speedTimer > 0) {
+              const nextN = state.speedSolved < 2 ? 3 : (state.speedSolved < 5 ? 4 : 5);
+              initPuzzle(generateRandomPuzzle(nextN, 'โหมดจับเวลาสายฟ้า'));
+            }
+          }, 950);
+          return;
+        }
+
+        const earnedStars = state.attempts === 1 ? 3 : (state.attempts === 2 ? 2 : 1);
+
+        if (state.mode === 'campaign') {
+          const prev = state.save.stars[p.id] || 0;
+          if (earnedStars > prev) state.save.stars[p.id] = earnedStars;
+          if (state.attempts === 1) state.save.firstTry[p.id] = true;
+          persistSave();
+          evaluateBadges();
+        } else if (state.mode === 'endless') {
+          state.endlessStreak += 1;
+          if (state.endlessStreak > state.save.endlessBest) {
+            state.save.endlessBest = state.endlessStreak;
+            persistSave();
+          }
+        }
+        renderUI();
+
+        $('resultStarsDisplay').textContent = state.mode === 'endless' ? '♾️✨♾️' : ('⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars));
+        $('resultHeading').textContent = state.mode === 'endless' ? `ไขปริศนาสำเร็จ! ต่อเนื่อง ${state.endlessStreak} ข้อ` : `ยอดเยี่ยม! ผ่านด่านที่ ${p.id} แล้ว`;
+        $('resultSubtext').textContent = state.mode === 'endless'
+          ? 'เก่งมาก! ไปลุยโจทย์สุ่มข้อถัดไปกันเลย'
+          : (earnedStars === 3 ? 'ตอบถูกตั้งแต่ครั้งแรก รับไปเลย 3 ดาวเต็ม!' : (earnedStars === 2 ? 'พยายามได้ดีมาก รับไป 2 ดาว!' : 'ผ่านด่านสำเร็จ รับ 1 ดาว (เล่นซ้ำเพื่อเก็บ 3 ดาวได้นะ)'));
+
+        $('resultClueSummary').innerHTML = p.clues.map((c, i) => `<div>✅ ${i + 1}. ${c.text}</div>`).join('');
+        $('resultReflection').textContent = p.reflection;
+        $('btnNextText').textContent = (state.mode === 'campaign' && p.id === 18) ? 'ดูสรุปปรมาจารย์ 👑' : (state.mode === 'endless' ? 'ข้อถัดไป ♾️' : 'ด่านถัดไป');
+
+        setTimeout(() => ModalManager.open('resultModal'), 650);
+      }
+
+      /* =========================================================================
+       * 11. MODE LAUNCHERS & SPEED TIMER
+       * ========================================================================= */
+      function stopSpeedTimer() {
+        if (state.speedInterval) {
+          clearInterval(state.speedInterval);
+          state.speedInterval = null;
+        }
+      }
+
+      function initPuzzle(puzzle) {
+        state.currentPuzzle = puzzle;
+        const slotCount = puzzle.layout === 'grid2x3' ? 6 : (puzzle.layout === 'row5' ? 5 : (puzzle.layout === 'row4' || puzzle.layout === 'row4food' || puzzle.layout === 'grid2x2' ? 4 : 3));
+        state.board = {
+          animals: Array(slotCount).fill(null),
+          foods: puzzle.foods && puzzle.foods.length ? Array(slotCount).fill(null) : []
+        };
+        state.activeTab = 'animal';
+        state.selectedToken = null;
+        state.attempts = 0;
+        state.highlightAnchor = false;
+        state.clueStatuses = puzzle.clues.map(() => 'pending');
+        state.clueNotes = puzzle.clues.map(() => false);
+        hideFeedback();
+        Scene3D.buildLevelScene(puzzle);
+        renderUI();
+      }
+
+      function startCampaignLevel(idx) {
+        stopSpeedTimer();
+        state.mode = 'campaign';
+        state.currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+        Scene3D.isStartScreenAutoRotate = false;
+        Scene3D.targetTheta = 0;
+        initPuzzle(LEVELS[state.currentLevelIdx]);
+      }
+
+      function startEndlessMode() {
+        stopSpeedTimer();
+        state.mode = 'endless';
+        Scene3D.isStartScreenAutoRotate = false;
+        Scene3D.targetTheta = 0;
+        initPuzzle(generateRandomPuzzle(state.endlessDiff, 'สุ่มโจทย์ไม่รู้จบ'));
+      }
+
+      function startSpeedMode() {
+        stopSpeedTimer();
+        state.mode = 'speed';
+        state.speedTimer = 90;
+        state.speedSolved = 0;
+        state.speedCombo = 1;
+        state.speedBestCombo = 1;
+        state.speedScore = 0;
+        $('speedTimerText').textContent = '90s';
+        Scene3D.isStartScreenAutoRotate = false;
+        Scene3D.targetTheta = 0;
+        initPuzzle(generateRandomPuzzle(3, 'โหมดจับเวลาสายฟ้า'));
+
+        state.speedInterval = setInterval(() => {
+          state.speedTimer -= 1;
+          $('speedTimerText').textContent = `${Math.max(0, state.speedTimer)}s`;
+          if (state.speedTimer <= 0) {
+            stopSpeedTimer();
+            if (state.speedScore > state.save.speedBest) {
+              state.save.speedBest = state.speedScore;
+              persistSave();
+            }
+            evaluateBadges();
+            $('spdFinalSolved').textContent = state.speedSolved;
+            $('spdFinalCombo').textContent = `x${state.speedBestCombo}`;
+            $('spdFinalScore').textContent = state.speedScore;
+            SoundFX.victory();
+            ModalManager.open('speedResultModal');
+          }
+        }, 1000);
+      }
+
+      function syncStartOverlay() {
+        const unlocked = isSpecialUnlocked();
+        const btnE = $('btnStartEndless');
+        const btnS = $('btnStartSpeed');
+        btnE.disabled = !unlocked;
+        btnS.disabled = !unlocked;
+        if (unlocked) {
+          btnE.className = 'btn-game px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300 cursor-pointer';
+          $('btnEndlessLabel').textContent = `สุ่มโจทย์ไม่รู้จบ (สถิติ: ${state.save.endlessBest})`;
+          btnS.className = 'btn-game px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border-2 bg-purple-50 hover:bg-purple-100 text-purple-800 border-purple-300 cursor-pointer';
+          $('btnSpeedLabel').textContent = `จับเวลาสายฟ้า 90 วิ (สูงสุด: ${state.save.speedBest})`;
+        } else {
+          btnE.className = 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border-2 bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
+          $('btnEndlessLabel').textContent = 'สุ่มโจทย์ไม่รู้จบ (ปลดล็อกเมื่อผ่านด่าน 6)';
+          btnS.className = 'px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border-2 bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
+          $('btnSpeedLabel').textContent = 'จับเวลาสายฟ้า 90 วิ (ปลดล็อกเมื่อผ่านด่าน 6)';
+        }
+      }
+
+      function openLevelSelect() {
+        const maxU = getMaxUnlockedLevel();
+        const grid = $('levelGrid');
+        grid.innerHTML = '';
+        LEVELS.forEach((lv, idx) => {
+          const unlocked = lv.id <= maxU;
+          const stars = state.save.stars[lv.id] || 0;
+          const zoneIdx = Math.ceil(lv.id / 3);
+          const badgeColors = ['', 'bg-sky-100 text-sky-700', 'bg-indigo-100 text-indigo-700', 'bg-blue-100 text-blue-700', 'bg-emerald-100 text-emerald-700', 'bg-amber-100 text-amber-800', 'bg-purple-100 text-purple-800'];
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.disabled = !unlocked;
+          card.className = `btn-game rounded-2xl p-2.5 border-2 flex flex-col items-center justify-between text-center transition ${
+            unlocked ? 'bg-white hover:bg-sky-50 border-sky-200 hover:border-blue-400 shadow-sm cursor-pointer' : 'bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed'
+          }`;
+          card.innerHTML = `
+            <div class="text-[9px] font-bold px-2 py-0.5 rounded-full mb-1 ${badgeColors[zoneIdx]}">โซน ${zoneIdx}</div>
+            <div class="text-lg font-extrabold ${unlocked ? 'text-blue-900' : 'text-slate-400'}">ด่าน ${lv.id}</div>
+            <div class="text-xs mt-1">${unlocked ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : '🔒'}</div>
+          `;
+          if (unlocked) {
+            card.addEventListener('click', () => {
+              SoundFX.click();
+              ModalManager.close('levelSelectModal');
+              $('startOverlay').classList.add('hidden');
+              startCampaignLevel(idx);
+            });
+          }
+          grid.appendChild(card);
+        });
+        $('modalTotalStars').textContent = `${getTotalStars()}/54`;
+        $('modalEndlessBest').textContent = state.save.endlessBest;
+        $('modalSpeedBest').textContent = state.save.speedBest;
+        ModalManager.open('levelSelectModal');
+      }
+
+      function openBadgesModal() {
+        const grid = $('badgesGrid');
+        grid.innerHTML = '';
+        BADGES_DEF.forEach(b => {
+          const owned = !!state.save.badges[b.id];
+          const card = document.createElement('div');
+          card.className = `rounded-2xl p-3 border-2 text-center flex flex-col items-center ${
+            owned ? 'bg-amber-50 border-amber-300 shadow-sm' : 'bg-slate-50 border-slate-200 opacity-60 grayscale'
+          }`;
+          card.innerHTML = `
+            <div class="text-4xl mb-1">${b.icon}</div>
+            <div class="text-xs font-extrabold text-slate-800">${b.name}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${b.desc}</div>
+            <span class="mt-2 px-2 py-0.5 rounded-full text-[10px] font-bold ${owned ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'}">${owned ? '✓ ปลดล็อกแล้ว' : '🔒 ยังไม่ปลดล็อก'}</span>
+          `;
+          grid.appendChild(card);
+        });
+        ModalManager.open('badgesModal');
+      }
+
+      function showMissionComplete() {
+        const stars = getTotalStars();
+        const firstCount = Object.values(state.save.firstTry).filter(Boolean).length;
+        $('completeStars').textContent = `${stars}/54`;
+        $('completeScore').textContent = getTotalScore();
+        $('completeFirstTry').textContent = `${firstCount}/18`;
+        ModalManager.open('completeModal');
+        SoundFX.victory();
+        Scene3D.celebrateAll();
+      }
+
+      /* =========================================================================
+       * 12. EVENT BINDINGS & WINDOW.ONLOAD
+       * ========================================================================= */
+      function bindUIEvents() {
+        // Start Screen
+        $('btnStartCampaign').addEventListener('click', () => {
+          SoundFX.click();
+          $('startOverlay').classList.add('hidden');
+          startCampaignLevel(Math.min(17, getMaxUnlockedLevel() - 1));
+        });
+        $('btnStartLevels').addEventListener('click', () => { SoundFX.click(); openLevelSelect(); });
+        $('btnStartBadges').addEventListener('click', () => { SoundFX.click(); openBadgesModal(); });
+        $('btnStartEndless').addEventListener('click', () => {
+          if (!isSpecialUnlocked()) return;
+          SoundFX.click();
+          state.endlessStreak = 0;
+          $('startOverlay').classList.add('hidden');
+          startEndlessMode();
+        });
+        $('btnStartSpeed').addEventListener('click', () => {
+          if (!isSpecialUnlocked()) return;
+          SoundFX.click();
+          $('startOverlay').classList.add('hidden');
+          startSpeedMode();
+        });
+        $('chkTeacherDemo').addEventListener('change', e => {
+          state.teacherDemo = e.target.checked;
+          syncStartOverlay();
+        });
+
+        // Header Buttons
+        $('btnHome').addEventListener('click', () => {
+          SoundFX.click();
+          stopSpeedTimer();
+          ModalManager.closeAll();
+          syncStartOverlay();
+          Scene3D.isStartScreenAutoRotate = true;
+          $('startOverlay').classList.remove('hidden');
+        });
+        $('btnLevels').addEventListener('click', () => { SoundFX.click(); openLevelSelect(); });
+        $('btnBadges').addEventListener('click', () => { SoundFX.click(); openBadgesModal(); });
+        $('btnHint').addEventListener('click', () => {
+          if (!state.currentPuzzle) return;
+          SoundFX.click();
+          state.highlightAnchor = true;
+          if (typeof state.currentPuzzle.anchorSlotIdx === 'number') {
+            Scene3D.showHintSpotlight(state.currentPuzzle.anchorSlotIdx);
+          }
+          renderUI();
+          $('hintBody').textContent = state.currentPuzzle.hint;
+          ModalManager.open('hintModal');
+        });
+        $('btnSound').addEventListener('click', () => {
+          SoundFX.muted = !SoundFX.muted;
+          $('btnSound').textContent = SoundFX.muted ? '🔇' : '🔊';
+          if (!SoundFX.muted) SoundFX.click();
+        });
+        $('btnFullscreen').addEventListener('click', () => {
+          SoundFX.click();
+          try {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
+          } catch (_) {}
+        });
+
+        // Theme Switcher
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            const th = btn.getAttribute('data-theme');
+            Scene3D.setTheme(th);
+            document.querySelectorAll('.theme-btn').forEach(b => {
+              const active = b.getAttribute('data-theme') === th;
+              b.className = `theme-btn px-2 py-1 rounded-lg text-sm transition ${active ? 'bg-white shadow-sm opacity-100' : 'opacity-60 hover:opacity-100'}`;
+            });
+          });
+        });
+
+        // 3D Camera Controls
+        $('btnCamLeft').addEventListener('click', () => { SoundFX.click(); Scene3D.targetTheta = Math.max(-0.85, Scene3D.targetTheta - 0.25); });
+        $('btnCamRight').addEventListener('click', () => { SoundFX.click(); Scene3D.targetTheta = Math.min(0.85, Scene3D.targetTheta + 0.25); });
+        $('btnCamZoomIn').addEventListener('click', () => { SoundFX.click(); Scene3D.targetRadius = Math.max(9.5, Scene3D.targetRadius - 1.6); });
+        $('btnCamZoomOut').addEventListener('click', () => { SoundFX.click(); Scene3D.targetRadius = Math.min(21, Scene3D.targetRadius + 1.6); });
+        $('btnCamReset').addEventListener('click', () => {
+          SoundFX.click();
+          Scene3D.targetTheta = 0;
+          if (state.currentPuzzle) Scene3D.buildLevelScene(state.currentPuzzle);
+        });
+
+        // Tray Tabs
+        $('tabAnimals').addEventListener('click', () => { SoundFX.click(); state.activeTab = 'animal'; state.selectedToken = null; renderUI(); });
+        $('tabFoods').addEventListener('click', () => { SoundFX.click(); state.activeTab = 'food'; state.selectedToken = null; renderUI(); });
+
+        // Endless Difficulty Selector
+        document.querySelectorAll('.endless-diff-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            state.endlessDiff = parseInt(btn.getAttribute('data-endless-diff'), 10);
+            document.querySelectorAll('.endless-diff-btn').forEach(b => {
+              const act = parseInt(b.getAttribute('data-endless-diff'), 10) === state.endlessDiff;
+              b.className = `endless-diff-btn px-2 py-0.5 rounded-lg text-[11px] font-bold ${act ? 'bg-amber-500 text-white' : 'bg-white text-amber-800 border border-amber-300'}`;
+            });
+            startEndlessMode();
+          });
+        });
+
+        // Board Actions
+        $('btnClearBoard').addEventListener('click', () => {
+          SoundFX.remove();
+          if (!state.currentPuzzle) return;
+          state.board.animals.fill(null);
+          state.board.foods.fill(null);
+          state.selectedToken = null;
+          state.clueStatuses = state.currentPuzzle.clues.map(() => 'pending');
+          hideFeedback();
+          Scene3D.syncTokensToScene(-1);
+          renderUI();
+        });
+        $('btnCheckAnswer').addEventListener('click', checkAnswer);
+
+        // Result & Complete Modals
+        $('btnReplayLevel').addEventListener('click', () => {
+          SoundFX.click();
+          ModalManager.close('resultModal');
+          if (state.mode === 'endless') startEndlessMode();
+          else startCampaignLevel(state.currentLevelIdx);
+        });
+        $('btnNextLevel').addEventListener('click', () => {
+          SoundFX.click();
+          ModalManager.close('resultModal');
+          if (state.mode === 'endless') startEndlessMode();
+          else if (state.currentPuzzle.id === 18) showMissionComplete();
+          else startCampaignLevel(state.currentLevelIdx + 1);
+        });
+        $('btnCompleteEndless').addEventListener('click', () => { SoundFX.click(); ModalManager.close('completeModal'); state.endlessStreak = 0; startEndlessMode(); });
+        $('btnCompleteSpeed').addEventListener('click', () => { SoundFX.click(); ModalManager.close('completeModal'); startSpeedMode(); });
+        $('btnSpeedRetry').addEventListener('click', () => { SoundFX.click(); ModalManager.close('speedResultModal'); startSpeedMode(); });
+        $('btnSpeedHome').addEventListener('click', () => {
+          SoundFX.click();
+          ModalManager.close('speedResultModal');
+          syncStartOverlay();
+          Scene3D.isStartScreenAutoRotate = true;
+          $('startOverlay').classList.remove('hidden');
+        });
+
+        // Reset Progress
+        $('btnResetProgress').addEventListener('click', () => { SoundFX.click(); ModalManager.open('confirmResetModal'); });
+        $('btnDoReset').addEventListener('click', () => {
+          SoundFX.click();
+          state.save = { stars: {}, firstTry: {}, endlessBest: 0, speedBest: 0, badges: {} };
+          state.endlessStreak = 0;
+          persistSave();
+          ModalManager.close('confirmResetModal');
+          syncStartOverlay();
+          openLevelSelect();
+          renderUI();
+        });
+      }
+
+      window.onload = function () {
+        ModalManager.init();
+        loadSave();
+        Scene3D.init();
+        bindUIEvents();
+        syncStartOverlay();
+        initPuzzle(LEVELS[0]);
+        Scene3D.isStartScreenAutoRotate = true;
+        Scene3D.animate();
+      };
+    })();
+  </script>
+</body>
+</html>

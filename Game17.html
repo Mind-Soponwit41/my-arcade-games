@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>โรงงานคัดแยกอัจฉริยะ (Logic Factory) • ว 4.2 ป.4/1</title>
+  <!-- Google Fonts: Prompt อ่านง่าย คมชัดสำหรับนักเรียน ป.4 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* ล็อกขนาดหน้าจอ 100vw x 100vh แบบ Zero-Scroll */
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #dbeafe 100%);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* พื้นหลังตารางวิศวกรรมในเวทีสายพาน */
+    .stage-grid {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, rgba(14, 165, 233, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(14, 165, 233, 0.08) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    /* แอนิเมชันสายพานลำเลียง */
+    @keyframes beltMove {
+      from { stroke-dashoffset: 32; }
+      to { stroke-dashoffset: 0; }
+    }
+    .conveyor-dashes {
+      stroke-dasharray: 10 22;
+      animation: beltMove 1.6s linear infinite;
+    }
+    .conveyor-running .conveyor-dashes {
+      animation-duration: 0.42s;
+    }
+
+    /* แอนิเมชันเน้นกล่องเป้าหมาย (ใช้ filter เท่านั้น ห้ามใช้ CSS transform บน <g translate> เด็ดขาด!) */
+    @keyframes targetGlow {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.55)); }
+      50% { filter: drop-shadow(0 0 16px rgba(245, 158, 11, 0.95)); }
+    }
+    .target-glow {
+      animation: targetGlow 1.5s ease-in-out infinite;
+    }
+
+    @keyframes brokenGlow {
+      0%, 100% { filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.5)); }
+      50% { filter: drop-shadow(0 0 15px rgba(234, 88, 12, 0.9)); }
+    }
+    .broken-gate-glow {
+      animation: brokenGlow 1.3s ease-in-out infinite;
+    }
+
+    /* แอนิเมชันเด้งเฉพาะชั้นใน <g class="bin-inner"> เพื่อไม่ให้ทับ SVG translate ชั้นนอก */
+    @keyframes binInnerBounce {
+      0%, 100% { transform: scale(1); }
+      40% { transform: scale(1.07); }
+      75% { transform: scale(0.97); }
+    }
+    .bin-inner {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: filter 0.15s ease;
+    }
+    .bin-bounce .bin-inner {
+      animation: binInnerBounce 0.45s ease-out;
+    }
+
+    /* แอนิเมชันเปิดหน้าต่าง Modal */
+    @keyframes modalPop {
+      0% { transform: scale(0.88) translateY(8px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-modal {
+      animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* ปุ่ม 3 มิติสไตล์เกมการศึกษา */
+    .btn-game {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .btn-primary-3d {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      box-shadow: 0 5px 0 #1d4ed8, 0 8px 18px rgba(37, 99, 235, 0.32);
+    }
+    .btn-primary-3d:hover:not(:disabled) {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+    }
+    .btn-primary-3d:active:not(:disabled) {
+      box-shadow: 0 2px 0 #1d4ed8;
+    }
+    .btn-success-3d {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      box-shadow: 0 5px 0 #15803d, 0 8px 18px rgba(22, 163, 74, 0.32);
+    }
+    .btn-success-3d:hover:not(:disabled) {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    }
+    .btn-success-3d:active:not(:disabled) {
+      box-shadow: 0 2px 0 #15803d;
+    }
+    .btn-amber-3d {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      box-shadow: 0 4px 0 #b45309, 0 6px 14px rgba(245, 158, 11, 0.3);
+    }
+    .btn-amber-3d:hover:not(:disabled) {
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+    }
+    .btn-amber-3d:active:not(:disabled) {
+      box-shadow: 0 1px 0 #b45309;
+    }
+
+    /* Interactive SVG Bin */
+    .svg-clickable {
+      cursor: pointer;
+    }
+    .svg-clickable:hover .bin-inner {
+      filter: drop-shadow(0 6px 12px rgba(37, 99, 235, 0.3));
+    }
+
+    /* Scrollbar ขนาดเล็กเฉพาะด้านใน Modal */
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #93c5fd;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- ==================== 1. MAIN GAME SHELL (100vw x 100vh) ==================== -->
+  <div id="app" class="w-screen h-screen flex flex-col overflow-hidden relative">
+
+    <!-- TOP HEADER BAR (58px) -->
+    <header class="h-[58px] shrink-0 bg-white/95 backdrop-blur border-b-2 border-sky-200 px-3 sm:px-5 flex items-center justify-between gap-2 shadow-sm z-20">
+      <!-- Left: Logo & Current Level -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btnHome" type="button" title="กลับหน้าแรก" class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-md hover:scale-105 transition shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 20h20"/><path d="M4 20V8l6 4V8l6 4V4h4v16"/>
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold text-blue-900 truncate">โรงงานคัดแยกอัจฉริยะ</h1>
+            <span id="headerLevelBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700 border border-blue-200 whitespace-nowrap">ด่าน 1/10</span>
+          </div>
+          <p id="headerModeText" class="text-[11px] sm:text-xs font-medium text-sky-700 truncate">ระดับฝึกหัด • โหมดคาดการณ์ผลลัพธ์</p>
+        </div>
+      </div>
+
+      <!-- Center: Stars & Score -->
+      <div class="hidden md:flex items-center gap-3 bg-sky-50 border border-sky-200 rounded-2xl px-4 py-1.5 shadow-inner">
+        <div class="flex items-center gap-1.5" title="ดาวสะสม">
+          <span class="text-amber-400 text-lg leading-none">★</span>
+          <span id="headerStars" class="text-sm font-bold text-slate-700">0/30</span>
+        </div>
+        <div class="w-px h-4 bg-sky-200"></div>
+        <div class="flex items-center gap-1.5" title="คะแนนรวม">
+          <span class="text-blue-600 text-xs font-bold">คะแนน</span>
+          <span id="headerScore" class="text-sm font-extrabold text-blue-700">0</span>
+        </div>
+      </div>
+
+      <!-- Right: Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btnLevels" type="button" class="btn-game px-2.5 sm:px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-blue-800 border border-sky-200 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>📋</span><span class="hidden sm:inline">เลือกด่าน</span>
+        </button>
+        <button id="btnHint" type="button" class="btn-game px-2.5 sm:px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>💡</span><span class="hidden sm:inline">เพื่อนคู่คิด</span>
+        </button>
+        <button id="btnSound" type="button" title="เปิด/ปิดเสียง" class="btn-game w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center text-base">
+          🔊
+        </button>
+        <button id="btnFullscreen" type="button" title="เต็มหน้าจอ" class="btn-game w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center text-base">
+          ⛶
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN FACTORY WORKSPACE -->
+    <main class="flex-1 min-h-0 flex gap-3 p-2.5 sm:p-3.5 overflow-hidden">
+
+      <!-- LEFT PANEL: ช่องป้อนสินค้า (จัดสัดส่วนสมดุล ไม่มีพื้นที่ว่างโล่งเกินไป) -->
+      <aside class="w-[30%] min-w-[245px] max-w-[350px] h-full bg-white rounded-3xl border-2 border-sky-200 shadow-md flex flex-col overflow-hidden shrink-0">
+        <!-- Panel Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-sky-500 px-3.5 py-2.5 text-white flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">📦</span>
+            <div>
+              <h2 class="text-sm font-bold leading-tight">ช่องป้อนสินค้า</h2>
+              <p class="text-[11px] text-sky-100 leading-tight">สถานะเริ่มต้น (Input)</p>
+            </div>
+          </div>
+          <span id="leftPanelBadge" class="text-[11px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">1 ชิ้น</span>
+        </div>
+
+        <!-- Panel Body -->
+        <div id="inputPanelContent" class="flex-1 min-h-0 p-3 flex flex-col gap-2.5 overflow-hidden">
+          <!-- Rendered dynamically by JS -->
+        </div>
+
+        <!-- Bottom Color Legend -->
+        <div class="px-3.5 py-2 bg-sky-50 border-t border-sky-100 text-[11px] font-semibold text-slate-600 flex items-center justify-between shrink-0">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> ใช่ (จริง)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> ไม่ใช่ (เท็จ)</span>
+        </div>
+      </aside>
+
+      <!-- RIGHT/CENTER STAGE: SVG Flowchart -->
+      <section class="flex-1 min-w-0 h-full stage-grid rounded-3xl border-2 border-sky-200 shadow-md relative flex items-center justify-center overflow-hidden p-2">
+        <!-- Floating Feedback Banner -->
+        <div id="stageFeedback" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-2xl shadow-lg border-2 text-xs sm:text-sm font-bold flex items-center gap-2 max-w-[92%] animate-modal">
+          <span id="stageFeedbackIcon">🤔</span>
+          <span id="stageFeedbackText">ข้อความแจ้งเตือน</span>
+        </div>
+
+        <!-- Endless Mode Streak Pill -->
+        <div id="endlessBadge" class="hidden absolute top-3 right-3 z-10 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3.5 py-1.5 rounded-2xl shadow-md text-xs sm:text-sm font-bold flex items-center gap-2">
+          <span>🔥 ต่อเนื่อง: <strong id="endlessStreak">0</strong></span>
+          <span class="opacity-75">|</span>
+          <span>🏆 สูงสุด: <strong id="endlessBest">0</strong></span>
+        </div>
+
+        <!-- SVG Flowchart Canvas -->
+        <svg id="factorySvg" viewBox="0 0 820 500" class="w-full h-full max-w-full max-h-full" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="135%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#1e3a8a" flood-opacity="0.14"/>
+            </filter>
+            <filter id="activeGlow" x="-25%" y="-25%" width="150%" height="150%">
+              <feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#0ea5e9" flood-opacity="0.85"/>
+            </filter>
+            <linearGradient id="gateGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#f0f9ff"/>
+            </linearGradient>
+            <linearGradient id="binGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#eff6ff"/>
+              <stop offset="100%" stop-color="#dbeafe"/>
+            </linearGradient>
+            <linearGradient id="binSelectedGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#dbeafe"/>
+              <stop offset="100%" stop-color="#93c5fd"/>
+            </linearGradient>
+            <linearGradient id="binTargetGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fffbeb"/>
+              <stop offset="100%" stop-color="#fde68a"/>
+            </linearGradient>
+          </defs>
+
+          <!-- ลำดับชั้น (Layering) ที่ถูกต้อง: สายพานอยู่ล่างสุด -> ป้ายทางเข้า/กล่อง/ประตู -> ป้ายใช่-ไม่ใช่ -> สินค้าวิ่ง -> ป้ายผลตรวจ -->
+          <g id="layerConveyors"></g>
+          <g id="layerEntry"></g>
+          <g id="layerBins"></g>
+          <g id="layerGates"></g>
+          <g id="layerLabels"></g>
+          <g id="layerMovingItem"></g>
+          <g id="layerGateBadge"></g>
+        </svg>
+
+        <!-- Confetti Canvas -->
+        <canvas id="confettiCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-30"></canvas>
+      </section>
+    </main>
+
+    <!-- BOTTOM CONTROL DOCK (78px) -->
+    <footer class="h-[78px] shrink-0 bg-white/95 backdrop-blur border-t-2 border-sky-200 px-3 sm:px-5 flex items-center justify-between gap-3 z-20">
+      <!-- Mission Prompt (Mode 1 & 2) -->
+      <div id="bottomLeftArea" class="flex-1 min-w-0 flex items-center gap-3 overflow-hidden">
+        <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl shrink-0">🤖</div>
+        <div class="min-w-0 flex-1">
+          <div id="missionTitle" class="text-xs font-bold text-sky-600 uppercase tracking-wide">ภารกิจของคุณ</div>
+          <div id="missionPrompt" class="text-sm sm:text-base font-bold text-slate-800 truncate">เลือกกล่องปลายทางที่ถูกต้อง แล้วกดปุ่มเดินเครื่อง!</div>
+        </div>
+      </div>
+
+      <!-- Mode 3 Rule Selector Strip -->
+      <div id="ruleCardsDock" class="hidden flex-1 min-w-0 flex items-center gap-2 overflow-x-auto py-1"></div>
+
+      <!-- Primary Run Machine Button -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnRunMachine" type="button" disabled class="btn-game btn-success-3d disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none text-white font-extrabold text-base sm:text-lg px-5 sm:px-7 py-3 rounded-2xl flex items-center gap-2 whitespace-nowrap">
+          <span id="btnRunIcon">▶</span>
+          <span id="btnRunText">เดินเครื่อง!</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== 2. START SCREEN OVERLAY ==================== -->
+  <div id="startOverlay" class="fixed inset-0 z-50 bg-gradient-to-br from-blue-700/95 via-sky-600/95 to-blue-900/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[2rem] shadow-2xl border-4 border-sky-200 max-w-2xl w-full p-6 sm:p-8 text-center animate-modal relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r from-blue-500 via-sky-400 to-emerald-400"></div>
+
+      <div class="w-20 h-20 mx-auto mb-3 rounded-3xl bg-gradient-to-br from-blue-600 to-sky-400 flex items-center justify-center shadow-lg text-white">
+        <svg class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 20h20"/><path d="M4 20V8l6 4V8l6 4V4h4v16"/>
+          <circle cx="9" cy="16" r="1.2" fill="currentColor"/><circle cx="15" cy="16" r="1.2" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <span class="inline-block px-3.5 py-1 rounded-full bg-sky-100 text-blue-700 text-xs sm:text-sm font-bold mb-2 border border-sky-200">
+        วิทยาการคำนวณ ป.4 • มฐ. ว 4.2 ป.4/1
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-blue-950 tracking-tight mb-2">
+        โรงงานคัดแยกอัจฉริยะ
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 font-medium mb-5 max-w-lg mx-auto leading-relaxed">
+        ฝึกใช้เหตุผลเชิงตรรกะ คาดการณ์ผลลัพธ์จากเงื่อนไข และเรียนรู้ว่า<br class="hidden sm:inline">
+        <strong class="text-blue-700">"สถานะเริ่มต้นที่แตกต่างกัน ย่อมให้ผลลัพธ์ที่แตกต่างกัน"</strong>
+      </p>
+
+      <div class="grid grid-cols-3 gap-2.5 mb-6 text-left">
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-2.5">
+          <div class="text-xs font-extrabold text-sky-700">ด่าน 1–3 • ฝึกหัด</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">คาดการณ์กล่องปลายทาง</div>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-2.5">
+          <div class="text-xs font-extrabold text-indigo-700">ด่าน 4–6 • ชำนาญ</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">เลือกสินค้าตั้งต้นให้ตรงเป้า</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5">
+          <div class="text-xs font-extrabold text-amber-700">ด่าน 7–10 • ท้าทาย</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">ซ่อมประตูเงื่อนไขให้ครบ</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="btnStartPlay" type="button" class="btn-game btn-primary-3d w-full sm:w-auto text-white font-extrabold text-lg px-8 py-3.5 rounded-2xl flex items-center justify-center gap-2">
+          <span>▶</span><span>เริ่มภารกิจ (10 ด่าน)</span>
+        </button>
+        <button id="btnStartLevels" type="button" class="btn-game w-full sm:w-auto bg-sky-100 hover:bg-sky-200 text-blue-800 border-2 border-sky-300 font-bold text-base px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2">
+          <span>📋</span><span>เลือกด่าน</span>
+        </button>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="btnStartEndless" type="button" class="btn-game px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 border-2 transition">
+          <span>⚡</span><span id="btnEndlessLabel">โหมดสุ่มโจทย์ไม่รู้จบ (ปลดล็อกเมื่อผ่านด่าน 10)</span>
+        </button>
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer hover:text-blue-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+          <input type="checkbox" id="chkTeacherDemo" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer" />
+          <span>โหมดครู (ปลดล็อกทุกด่าน)</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. LEVEL SELECT MODAL ==================== -->
+  <div id="levelSelectModal" data-modal="true" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-sky-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-modal">
+      <div class="bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-3.5 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-lg font-extrabold">📋 เลือกด่านภารกิจ (10 ด่าน)</h2>
+          <p class="text-xs text-sky-100">สะสมดาวให้ครบ 3 ดาวทุกด่าน เพื่อเป็นปรมาจารย์โรงงานตรรกะ!</p>
+        </div>
+        <button type="button" data-close-modal="levelSelectModal" aria-label="ปิดหน้าต่าง" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/35 flex items-center justify-center font-bold text-lg cursor-pointer">✕</button>
+      </div>
+      <div id="levelGrid" class="p-4 grid grid-cols-2 sm:grid-cols-5 gap-2.5 overflow-y-auto thin-scroll"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="text-xs text-slate-600 font-medium">
+          ดาวสะสม: <strong id="modalTotalStars" class="text-amber-600">0/30</strong> • สถิติโหมดสุ่ม: <strong id="modalEndlessBest" class="text-blue-600">0</strong>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnResetProgress" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200">
+            🗑 ล้างสถิติ
+          </button>
+          <button id="btnLaunchEndlessFromModal" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-amber-500 hover:bg-amber-600">
+            ⚡ โหมดสุ่มโจทย์
+          </button>
+          <button type="button" data-close-modal="levelSelectModal" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-200 hover:bg-slate-300">
+            ปิด
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. HINT MODAL (เพื่อนคู่คิด - ปิดได้ 100% ทุกวิธี) ==================== -->
+  <div id="hintModal" data-modal="true" class="hidden fixed inset-0 z-[65] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-amber-300 max-w-md w-full p-6 text-center animate-modal relative">
+      <!-- ปุ่มกากบาทมุมขวาบน -->
+      <button type="button" data-close-modal="hintModal" aria-label="ปิดคำใบ้" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-lg flex items-center justify-center cursor-pointer transition">
+        ✕
+      </button>
+      <div class="w-16 h-16 mx-auto mb-2.5 rounded-2xl bg-amber-100 text-4xl flex items-center justify-center shadow-inner">💡</div>
+      <h3 class="text-xl font-extrabold text-amber-800 mb-2">คำใบ้จากเพื่อนคู่คิด</h3>
+      <p id="hintBody" class="text-sm sm:text-base text-slate-700 leading-relaxed bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5 font-medium text-left"></p>
+      <button id="btnCloseHint" type="button" data-close-modal="hintModal" class="btn-game btn-amber-300 text-white font-extrabold px-7 py-2.5 rounded-2xl text-base cursor-pointer">
+        เข้าใจแล้ว ปิดหน้าต่าง
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 5. LEVEL CLEAR & TRACE MODAL ==================== -->
+  <div id="resultModal" data-modal="true" class="hidden fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-emerald-300 max-w-lg w-full p-5 sm:p-6 text-center animate-modal max-h-[92vh] flex flex-col relative">
+      <button type="button" data-close-modal="resultModal" aria-label="ปิดหน้าต่าง" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-lg flex items-center justify-center cursor-pointer">
+        ✕
+      </button>
+      <div id="resultStarsDisplay" class="text-4xl sm:text-5xl tracking-widest mb-1">⭐⭐⭐</div>
+      <h2 id="resultHeading" class="text-2xl font-extrabold text-emerald-700 mb-1">ยอดเยี่ยม! ผ่านด่านแล้ว</h2>
+      <p id="resultSubtext" class="text-xs sm:text-sm text-slate-500 font-medium mb-3">ตอบถูกตั้งแต่ครั้งแรก รับไปเลย 3 ดาวเต็ม!</p>
+
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 text-left mb-3 overflow-y-auto thin-scroll max-h-[36vh]">
+        <div class="text-xs font-extrabold text-blue-800 mb-2 flex items-center gap-1.5">
+          <span>🔍</span><span>อธิบายลำดับเหตุผลเชิงตรรกะ (Logic Trace):</span>
+        </div>
+        <div id="resultTraceList" class="space-y-1.5 text-xs sm:text-sm text-slate-700 font-medium"></div>
+      </div>
+
+      <div id="resultTakeaway" class="bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-emerald-900 font-medium mb-4 text-left"></div>
+
+      <div class="flex items-center justify-center gap-3 shrink-0">
+        <button id="btnReplayLevel" type="button" class="btn-game px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+          ↺ เล่นด่านนี้ซ้ำ
+        </button>
+        <button id="btnNextLevel" type="button" class="btn-game btn-primary-3d text-white font-extrabold px-7 py-2.5 rounded-2xl text-base flex items-center gap-2">
+          <span id="btnNextText">ด่านถัดไป</span><span>➔</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. MISSION COMPLETE MODAL (จบด่าน 10) ==================== -->
+  <div id="completeModal" data-modal="true" class="hidden fixed inset-0 z-[70] bg-blue-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-[2rem] shadow-2xl border-4 border-amber-300 max-w-xl w-full p-6 text-center animate-modal relative overflow-hidden">
+      <button type="button" data-close-modal="completeModal" aria-label="ปิดหน้าต่าง" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-lg flex items-center justify-center cursor-pointer">
+        ✕
+      </button>
+      <div class="text-5xl mb-2">🏆</div>
+      <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mb-1">ภารกิจเสร็จสมบูรณ์! (ครบ 10 ด่าน)</span>
+      <h2 id="completeTitleBadge" class="text-2xl sm:text-3xl font-extrabold text-blue-900 mb-3">ปรมาจารย์โรงงานตรรกะ</h2>
+
+      <div class="grid grid-cols-3 gap-2.5 mb-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+          <div class="text-xs text-amber-700 font-bold">ดาวสะสม</div>
+          <div id="completeStars" class="text-2xl font-extrabold text-amber-600">30/30</div>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3">
+          <div class="text-xs text-blue-700 font-bold">คะแนนรวม</div>
+          <div id="completeScore" class="text-2xl font-extrabold text-blue-700">1000</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+          <div class="text-xs text-emerald-700 font-bold">ถูกในครั้งแรก</div>
+          <div id="completeAccuracy" class="text-2xl font-extrabold text-emerald-600">100%</div>
+        </div>
+      </div>
+
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 text-left text-xs sm:text-sm text-slate-700 mb-5 leading-relaxed">
+        <div class="font-extrabold text-blue-800 mb-1">📌 สรุปความรู้ (มฐ. ว 4.2 ป.4/1):</div>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>การใช้เหตุผลเชิงตรรกะ คือ การนำ <strong>กฎเกณฑ์หรือเงื่อนไขที่ครอบคลุมทุกกรณี</strong> มาใช้พิจารณาแก้ปัญหาและคาดการณ์ผลลัพธ์</li>
+          <li><strong>สถานะเริ่มต้นที่แตกต่างกัน</strong> เมื่อผ่านเงื่อนไขเดียวกัน ย่อมให้ <strong>ผลลัพธ์ที่แตกต่างกัน</strong></li>
+        </ul>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="btnCompleteLevels" type="button" class="btn-game w-full sm:w-auto px-5 py-3 rounded-2xl bg-sky-100 hover:bg-sky-200 text-blue-800 font-bold text-sm">
+          📋 กลับไปเก็บดาวเพิ่ม
+        </button>
+        <button id="btnCompleteEndless" type="button" class="btn-game btn-amber-300 w-full sm:w-auto text-white font-extrabold px-6 py-3 rounded-2xl text-base flex items-center justify-center gap-2">
+          <span>⚡</span><span>ลุยโหมดสุ่มโจทย์ไม่รู้จบ!</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. CONFIRM RESET MODAL ==================== -->
+  <div id="confirmResetModal" data-modal="true" class="hidden fixed inset-0 z-[75] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-rose-200 max-w-sm w-full p-5 text-center animate-modal relative">
+      <button type="button" data-close-modal="confirmResetModal" aria-label="ปิดหน้าต่าง" class="absolute top-3 right-3 w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <div class="text-4xl mb-2">⚠️</div>
+      <h3 class="text-lg font-extrabold text-slate-800 mb-1">ยืนยันการล้างสถิติ?</h3>
+      <p class="text-sm text-slate-600 mb-4">ดาวและคะแนนที่สะสมไว้ทั้งหมดจะถูกรีเซ็ตกลับเป็นเริ่มต้น</p>
+      <div class="flex justify-center gap-2.5">
+        <button type="button" data-close-modal="confirmResetModal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">ยกเลิก</button>
+        <button id="btnDoReset" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">ยืนยันล้างสถิติ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT GAME ENGINE ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================================
+       * 1. WEB AUDIO API SYNTHESIZER (สร้างเสียงประกอบในตัว 100%)
+       * ========================================================================= */
+      const SoundFX = {
+        ctx: null,
+        muted: false,
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        playTone(freq, duration = 0.12, type = 'sine', volume = 0.13, delay = 0) {
+          if (this.muted) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          } catch (_) {}
+        },
+        click() { this.playTone(580, 0.06, 'triangle', 0.1); },
+        conveyorStart() {
+          this.playTone(170, 0.14, 'sawtooth', 0.05, 0);
+          this.playTone(220, 0.16, 'triangle', 0.06, 0.07);
+        },
+        gateCheck() { this.playTone(520, 0.08, 'sine', 0.11, 0); },
+        branchYes() {
+          this.playTone(660, 0.1, 'triangle', 0.12, 0);
+          this.playTone(880, 0.14, 'triangle', 0.12, 0.07);
+        },
+        branchNo() {
+          this.playTone(440, 0.1, 'triangle', 0.11, 0);
+          this.playTone(330, 0.14, 'triangle', 0.11, 0.08);
+        },
+        binArrive(ok) {
+          if (ok) {
+            this.playTone(523.25, 0.1, 'sine', 0.13, 0);
+            this.playTone(783.99, 0.16, 'sine', 0.13, 0.08);
+          } else {
+            this.playTone(260, 0.15, 'sawtooth', 0.08, 0);
+            this.playTone(195, 0.22, 'sawtooth', 0.08, 0.11);
+          }
+        },
+        victory() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.playTone(n, 0.2, 'triangle', 0.14, i * 0.095));
+        },
+        retry() {
+          this.playTone(310, 0.13, 'sine', 0.11, 0);
+          this.playTone(245, 0.2, 'sine', 0.11, 0.11);
+        }
+      };
+
+      /* =========================================================================
+       * 2. MODAL MANAGER (ปิดได้ครบทุกวิธี: ✕, ปุ่มปิด, Backdrop, ESC)
+       * ========================================================================= */
+      const ModalManager = {
+        open(id) {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('hidden');
+        },
+        close(id) {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        },
+        closeAll() {
+          document.querySelectorAll('[data-modal="true"]').forEach(m => m.classList.add('hidden'));
+        },
+        init() {
+          // 1) ปุ่มปิดทั้งหมดที่มี data-close-modal
+          document.querySelectorAll('[data-close-modal]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              SoundFX.click();
+              const targetId = btn.getAttribute('data-close-modal');
+              this.close(targetId);
+            });
+          });
+          // 2) คลิกพื้นที่มืดด้านนอก (Backdrop) เพื่อปิด Modal
+          document.querySelectorAll('[data-modal="true"]').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+              if (e.target === overlay) {
+                SoundFX.click();
+                overlay.classList.add('hidden');
+              }
+            });
+          });
+          // 3) กดปุ่ม ESC เพื่อปิด Modal ที่เปิดอยู่
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              const openModals = Array.from(document.querySelectorAll('[data-modal="true"]'))
+                .filter(m => !m.classList.contains('hidden'));
+              if (openModals.length > 0) {
+                SoundFX.click();
+                openModals[openModals.length - 1].classList.add('hidden');
+              }
+            }
+          });
+        }
+      };
+
+      /* =========================================================================
+       * 3. ITEM METADATA, SVG RENDERER & LOGIC RULES
+       * ========================================================================= */
+      const COLOR_META = {
+        red:    { th: 'แดง',    fill: '#ef4444', stroke: '#991b1b', badgeBg: 'bg-red-100 text-red-700 border-red-200' },
+        blue:   { th: 'ฟ้า',    fill: '#2563eb', stroke: '#1e3a8a', badgeBg: 'bg-blue-100 text-blue-700 border-blue-200' },
+        yellow: { th: 'เหลือง', fill: '#facc15', stroke: '#a16207', badgeBg: 'bg-amber-100 text-amber-800 border-amber-300' },
+        green:  { th: 'เขียว',  fill: '#22c55e', stroke: '#166534', badgeBg: 'bg-emerald-100 text-emerald-700 border-emerald-200' }
+      };
+
+      const SHAPE_META = {
+        circle:   { th: 'วงกลม' },
+        star:     { th: 'ดาว' },
+        square:   { th: 'สี่เหลี่ยม' },
+        triangle: { th: 'สามเหลี่ยม' },
+        heart:    { th: 'หัวใจ' },
+        hexagon:  { th: 'หกเหลี่ยม' }
+      };
+
+      const SIZE_META = {
+        large: { th: 'ใหญ่', scale: 1.0 },
+        small: { th: 'เล็ก', scale: 0.65 }
+      };
+
+      function getItemSvgInner(item) {
+        const c = COLOR_META[item.color];
+        const s = SIZE_META[item.size].scale;
+        let shapeEl = '';
+        switch (item.shape) {
+          case 'circle':
+            shapeEl = `<circle cx="0" cy="0" r="24" fill="${c.fill}" stroke="${c.stroke}" stroke-width="3.2"/>`;
+            break;
+          case 'square':
+            shapeEl = `<rect x="-21" y="-21" width="42" height="42" rx="7" fill="${c.fill}" stroke="${c.stroke}" stroke-width="3.2"/>`;
+            break;
+          case 'triangle':
+            shapeEl = `<polygon points="0,-25 25,20 -25,20" stroke-linejoin="round" fill="${c.fill}" stroke="${c.stroke}" stroke-width="3.2"/>`;
+            break;
+          case 'star':
+            shapeEl = `<polygon points="0,-26 7.5,-9 26,-7.5 12,4.5 16,23 0,13.5 -16,23 -12,4.5 -26,-7.5 -7.5,-9" stroke-linejoin="round" fill="${c.fill}" stroke="${c.stroke}" stroke-width="3"/>`;
+            break;
+          case 'heart':
+            shapeEl = `<path d="M0,21 C-2,19 -24,6 -24,-9 C-24,-19 -15,-24 -7,-22 C-2,-21 0,-16 0,-14 C0,-16 2,-21 7,-22 C15,-24 24,-19 24,-9 C24,6 2,19 0,21 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="3"/>`;
+            break;
+          case 'hexagon':
+            shapeEl = `<polygon points="0,-25 22,-12.5 22,12.5 0,25 -22,12.5 -22,-12.5" stroke-linejoin="round" fill="${c.fill}" stroke="${c.stroke}" stroke-width="3.2"/>`;
+            break;
+        }
+        const shine = `<ellipse cx="-7" cy="-9" rx="5" ry="3" fill="rgba(255,255,255,0.35)" transform="rotate(-25 -7 -9)"/>`;
+        const numText = (item.number !== null && item.number !== undefined)
+          ? `<circle cx="0" cy="2" r="11.5" fill="rgba(255,255,255,0.94)" stroke="${c.stroke}" stroke-width="1.8"/>
+             <text x="0" y="7" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a" font-family="Prompt, sans-serif">${item.number}</text>`
+          : '';
+        return `<g transform="scale(${s})">${shapeEl}${shine}${numText}</g>`;
+      }
+
+      function renderItemThumbHtml(item, sizePx = 64) {
+        return `<svg width="${sizePx}" height="${sizePx}" viewBox="-32 -32 64 64" class="shrink-0 drop-shadow-sm">${getItemSvgInner(item)}</svg>`;
+      }
+
+      function describeItemTh(item) {
+        const parts = [`รูป${SHAPE_META[item.shape].th}`, `สี${COLOR_META[item.color].th}`, `ขนาด${SIZE_META[item.size].th}`];
+        if (item.number !== null && item.number !== undefined) parts.push(`เลข ${item.number}`);
+        return parts.join(' • ');
+      }
+
+      const RULES = {
+        is_red:       { label: 'สีแดงหรือไม่?',         eval: it => it.color === 'red',      reason: (it, r) => `สินค้าสี${COLOR_META[it.color].th} → ${r ? 'ใช่ (สีแดง)' : 'ไม่ใช่สีแดง'}` },
+        is_blue:      { label: 'สีฟ้าหรือไม่?',         eval: it => it.color === 'blue',     reason: (it, r) => `สินค้าสี${COLOR_META[it.color].th} → ${r ? 'ใช่ (สีฟ้า)' : 'ไม่ใช่สีฟ้า'}` },
+        is_yellow:    { label: 'สีเหลืองหรือไม่?',      eval: it => it.color === 'yellow',   reason: (it, r) => `สินค้าสี${COLOR_META[it.color].th} → ${r ? 'ใช่ (สีเหลือง)' : 'ไม่ใช่สีเหลือง'}` },
+        is_green:     { label: 'สีเขียวหรือไม่?',       eval: it => it.color === 'green',    reason: (it, r) => `สินค้าสี${COLOR_META[it.color].th} → ${r ? 'ใช่ (สีเขียว)' : 'ไม่ใช่สีเขียว'}` },
+        not_yellow:   { label: 'ไม่ใช่สีเหลือง?',       eval: it => it.color !== 'yellow',   reason: (it, r) => `สินค้าสี${COLOR_META[it.color].th} → ${r ? 'ใช่ (ไม่ใช่สีเหลือง)' : 'ไม่ใช่ (เป็นสีเหลือง)'}` },
+        not_green:    { label: 'ไม่ใช่สีเขียว?',        eval: it => it.color !== 'green',    reason: (it, r) => `สินค้าสี${COLOR_META[it.color].th} → ${r ? 'ใช่ (ไม่ใช่สีเขียว)' : 'ไม่ใช่ (เป็นสีเขียว)'}` },
+        is_large:     { label: 'ขนาดใหญ่หรือไม่?',      eval: it => it.size === 'large',     reason: (it, r) => `ขนาด${SIZE_META[it.size].th} → ${r ? 'ใช่ (ขนาดใหญ่)' : 'ไม่ใช่ (ขนาดเล็ก)'}` },
+        is_small:     { label: 'ขนาดเล็กหรือไม่?',      eval: it => it.size === 'small',     reason: (it, r) => `ขนาด${SIZE_META[it.size].th} → ${r ? 'ใช่ (ขนาดเล็ก)' : 'ไม่ใช่ (ขนาดใหญ่)'}` },
+        is_star:      { label: 'รูปดาวหรือไม่?',        eval: it => it.shape === 'star',     reason: (it, r) => `รูป${SHAPE_META[it.shape].th} → ${r ? 'ใช่ (รูปดาว)' : 'ไม่ใช่รูปดาว'}` },
+        is_circle:    { label: 'รูปวงกลมหรือไม่?',      eval: it => it.shape === 'circle',   reason: (it, r) => `รูป${SHAPE_META[it.shape].th} → ${r ? 'ใช่ (รูปวงกลม)' : 'ไม่ใช่รูปวงกลม'}` },
+        is_square:    { label: 'รูปสี่เหลี่ยมหรือไม่?', eval: it => it.shape === 'square',   reason: (it, r) => `รูป${SHAPE_META[it.shape].th} → ${r ? 'ใช่ (รูปสี่เหลี่ยม)' : 'ไม่ใช่รูปสี่เหลี่ยม'}` },
+        is_triangle:  { label: 'รูปสามเหลี่ยมหรือไม่?', eval: it => it.shape === 'triangle', reason: (it, r) => `รูป${SHAPE_META[it.shape].th} → ${r ? 'ใช่ (รูปสามเหลี่ยม)' : 'ไม่ใช่รูปสามเหลี่ยม'}` },
+        is_heart:     { label: 'รูปหัวใจหรือไม่?',      eval: it => it.shape === 'heart',    reason: (it, r) => `รูป${SHAPE_META[it.shape].th} → ${r ? 'ใช่ (รูปหัวใจ)' : 'ไม่ใช่รูปหัวใจ'}` },
+        is_even:      { label: 'เลขคู่หรือไม่?',        eval: it => (it.number % 2 === 0),   reason: (it, r) => `เลข ${it.number} → ${r ? 'ใช่ (เลขคู่)' : 'ไม่ใช่ (เลขคี่)'}` },
+        gt_5:         { label: 'เลขมากกว่า 5 หรือไม่?', eval: it => (it.number > 5),         reason: (it, r) => `เลข ${it.number} → ${r ? 'ใช่ (มากกว่า 5)' : 'ไม่ใช่ (ไม่เกิน 5)'}` }
+      };
+
+      /* =========================================================================
+       * 4. SVG FLOWCHART TOPOLOGIES (พิกัดแม่นยำ เชื่อมต่อปลายสายพานกับกล่องเป๊ะ 100%)
+       * ========================================================================= */
+      const TOPOLOGIES = {
+        tree1: {
+          entry: { x: 410, y: 22 },
+          start: { x: 410, y: 40 },
+          gates: {
+            g1: { x: 410, y: 170, yesNext: 'A', noNext: 'B' }
+          },
+          bins: {
+            A: { x: 220, y: 416, label: 'กล่อง A' },
+            B: { x: 600, y: 416, label: 'กล่อง B' }
+          },
+          segments: {
+            'start->g1': [[410, 40], [410, 170]],
+            'g1->A':     [[410, 170], [220, 170], [220, 392]],
+            'g1->B':     [[410, 170], [600, 170], [600, 392]]
+          },
+          branchLabels: [
+            { text: 'ใช่',    x: 266, y: 170, yes: true },
+            { text: 'ไม่ใช่', x: 554, y: 170, yes: false }
+          ]
+        },
+        tree2: {
+          entry: { x: 410, y: 20 },
+          start: { x: 410, y: 38 },
+          gates: {
+            g1: { x: 410, y: 120, yesNext: 'g2', noNext: 'C' },
+            g2: { x: 220, y: 262, yesNext: 'A',  noNext: 'B' }
+          },
+          bins: {
+            A: { x: 110, y: 424, label: 'กล่อง A' },
+            B: { x: 330, y: 424, label: 'กล่อง B' },
+            C: { x: 640, y: 424, label: 'กล่อง C' }
+          },
+          segments: {
+            'start->g1': [[410, 38],  [410, 120]],
+            'g1->g2':    [[410, 120], [220, 120], [220, 262]],
+            'g1->C':     [[410, 120], [640, 120], [640, 400]],
+            'g2->A':     [[220, 262], [110, 262], [110, 400]],
+            'g2->B':     [[220, 262], [330, 262], [330, 400]]
+          },
+          branchLabels: [
+            { text: 'ใช่',    x: 266, y: 120, yes: true },
+            { text: 'ไม่ใช่', x: 575, y: 120, yes: false },
+            { text: 'ใช่',    x: 110, y: 322, yes: true },
+            { text: 'ไม่ใช่', x: 330, y: 322, yes: false }
+          ]
+        },
+        tree3: {
+          entry: { x: 410, y: 20 },
+          start: { x: 410, y: 38 },
+          gates: {
+            g1: { x: 410, y: 116, yesNext: 'g2', noNext: 'g3' },
+            g2: { x: 205, y: 256, yesNext: 'A',  noNext: 'B' },
+            g3: { x: 615, y: 256, yesNext: 'C',  noNext: 'D' }
+          },
+          bins: {
+            A: { x: 100, y: 424, label: 'กล่อง A' },
+            B: { x: 310, y: 424, label: 'กล่อง B' },
+            C: { x: 510, y: 424, label: 'กล่อง C' },
+            D: { x: 720, y: 424, label: 'กล่อง D' }
+          },
+          segments: {
+            'start->g1': [[410, 38],  [410, 116]],
+            'g1->g2':    [[410, 116], [205, 116], [205, 256]],
+            'g1->g3':    [[410, 116], [615, 116], [615, 256]],
+            'g2->A':     [[205, 256], [100, 256], [100, 400]],
+            'g2->B':     [[205, 256], [310, 256], [310, 400]],
+            'g3->C':     [[615, 256], [510, 256], [510, 400]],
+            'g3->D':     [[615, 256], [720, 256], [720, 400]]
+          },
+          branchLabels: [
+            { text: 'ใช่',    x: 258, y: 116, yes: true },
+            { text: 'ไม่ใช่', x: 562, y: 116, yes: false },
+            { text: 'ใช่',    x: 100, y: 320, yes: true },
+            { text: 'ไม่ใช่', x: 310, y: 320, yes: false },
+            { text: 'ใช่',    x: 510, y: 320, yes: true },
+            { text: 'ไม่ใช่', x: 720, y: 320, yes: false }
+          ]
+        }
+      };
+
+      /* =========================================================================
+       * 5. 10-LEVEL CURRICULUM (มฐ. ว 4.2 ป.4/1)
+       * ========================================================================= */
+      const LEVELS = [
+        // --- ระดับที่ 1: ฝึกหัด (คาดการณ์ผลลัพธ์) ---
+        {
+          id: 1,
+          tier: 'ระดับฝึกหัด',
+          mode: 'predict',
+          modeTh: 'โหมดคาดการณ์ผลลัพธ์',
+          topology: 'tree1',
+          gates: { g1: 'is_red' },
+          item: { shape: 'star', color: 'red', size: 'large', number: null },
+          prompt: 'ดาวสีแดงชิ้นนี้จะวิ่งไปลงกล่องไหน? คลิกเลือกกล่องแล้วกดเดินเครื่อง!',
+          hint: 'ลองสังเกต "สี" ของสินค้าในช่องป้อนสินค้าด้านซ้าย แล้วถามตัวเองว่าตรงกับเงื่อนไข "สีแดงหรือไม่?" หรือไม่ ถ้าตรงให้เดินตามทางสีเขียว (ใช่) ครับ',
+          takeaway: '💡 เมื่อเราทราบสถานะเริ่มต้นของสินค้าและเงื่อนไข เราสามารถคาดการณ์ผลลัพธ์ได้ทันทีก่อนเดินเครื่อง!'
+        },
+        {
+          id: 2,
+          tier: 'ระดับฝึกหัด',
+          mode: 'predict',
+          modeTh: 'โหมดคาดการณ์ผลลัพธ์',
+          topology: 'tree2',
+          gates: { g1: 'is_blue', g2: 'is_large' },
+          item: { shape: 'circle', color: 'blue', size: 'small', number: null },
+          prompt: 'วงกลมสีฟ้าขนาดเล็กชิ้นนี้จะไปลงกล่องไหน? ค่อยๆ ไล่ทีละประตูนะ!',
+          hint: 'เริ่มจากประตูบนสุดก่อน: วงกลมชิ้นนี้ "สีฟ้าหรือไม่?" ถ้าใช่ให้ลงมาดูประตูที่ 2 แล้วตรวจ "ขนาด" ว่าเป็นขนาดใหญ่หรือเล็กครับ',
+          takeaway: '💡 การพิจารณาเงื่อนไขซ้อนกันทีละขั้นอย่างเป็นระบบ ช่วยให้คาดการณ์ผลลัพธ์ได้อย่างแม่นยำ'
+        },
+        {
+          id: 3,
+          tier: 'ระดับฝึกหัด',
+          mode: 'predict',
+          modeTh: 'โหมดคาดการณ์ผลลัพธ์',
+          topology: 'tree3',
+          gates: { g1: 'is_star', g2: 'is_yellow', g3: 'is_even' },
+          item: { shape: 'square', color: 'green', size: 'large', number: 6 },
+          prompt: 'สี่เหลี่ยมสีเขียวที่มีเลข 6 จะไปจบที่กล่องใด? ตรวจสอบครบ 2 ประตูเลย!',
+          hint: 'ประตูแรกถามว่า "รูปดาวหรือไม่?" สี่เหลี่ยมไม่ใช่รูปดาว จึงไปทางขวา (ไม่ใช่) จากนั้นดูว่าเลข 6 เป็นเลขคู่หรือเลขคี่ครับ',
+          takeaway: '💡 เลขคู่ (2, 4, 6, 8...) คือเลขที่หารด้วย 2 ลงตัว การอ่านเงื่อนไขให้ครบทุกประตูจะช่วยให้ไม่พลาด'
+        },
+
+        // --- ระดับที่ 2: ชำนาญ (เลือกสถานะเริ่มต้น) ---
+        {
+          id: 4,
+          tier: 'ระดับชำนาญ',
+          mode: 'initial',
+          modeTh: 'โหมดเลือกสถานะเริ่มต้น',
+          topology: 'tree2',
+          gates: { g1: 'is_green', g2: 'is_large' },
+          targetBin: 'B',
+          candidates: [
+            { id: 'c1', shape: 'circle', color: 'green',  size: 'large', number: null },
+            { id: 'c2', shape: 'heart',  color: 'green',  size: 'small', number: null },
+            { id: 'c3', shape: 'star',   color: 'yellow', size: 'small', number: null }
+          ],
+          prompt: 'เลือกสินค้าตั้งต้น 1 ชิ้น ที่จะวิ่งไปลง "กล่อง B" ให้ได้!',
+          hint: 'ลองมองย้อนกลับจาก "กล่อง B" ขึ้นไปดูสิครับ: ต้องผ่านประตูแรกทาง "ใช่" (สีเขียว) และผ่านประตูที่สองทาง "ไม่ใช่" (ไม่ใหญ่ = ขนาดเล็ก)',
+          takeaway: '💡 สถานะเริ่มต้นที่แตกต่างกัน (เช่น สีหรือขนาดต่างกัน) เมื่อผ่านสายพานเดียวกัน จะให้ผลลัพธ์ที่แตกต่างกัน!'
+        },
+        {
+          id: 5,
+          tier: 'ระดับชำนาญ',
+          mode: 'initial',
+          modeTh: 'โหมดเลือกสถานะเริ่มต้น',
+          topology: 'tree3',
+          gates: { g1: 'is_triangle', g2: 'is_red', g3: 'gt_5' },
+          targetBin: 'D',
+          candidates: [
+            { id: 'c1', shape: 'triangle', color: 'red',    size: 'large', number: 3 },
+            { id: 'c2', shape: 'triangle', color: 'blue',   size: 'small', number: 4 },
+            { id: 'c3', shape: 'square',   color: 'yellow', size: 'large', number: 8 },
+            { id: 'c4', shape: 'hexagon',  color: 'green',  size: 'small', number: 4 }
+          ],
+          prompt: 'เป้าหมายคือ "กล่อง D" ต้องเลือกสินค้าตั้งต้นชิ้นไหนดี?',
+          hint: 'ทางไปกล่อง D ต้องไปทาง "ไม่ใช่" ทั้ง 2 ประตูเลยครับ คือ ต้องไม่ใช่รูปสามเหลี่ยม และเลขต้องไม่มากกว่า 5 (คือ 5 หรือน้อยกว่า)',
+          takeaway: '💡 การคิดย้อนกลับจากผลลัพธ์เป้าหมาย ช่วยให้เรากำหนดสถานะเริ่มต้นที่ถูกต้องได้รวดเร็วขึ้น'
+        },
+        {
+          id: 6,
+          tier: 'ระดับชำนาญ',
+          mode: 'initial',
+          modeTh: 'โหมดเลือกสถานะเริ่มต้น',
+          topology: 'tree3',
+          gates: { g1: 'not_yellow', g2: 'is_circle', g3: 'is_large' },
+          targetBin: 'A',
+          candidates: [
+            { id: 'c1', shape: 'circle',   color: 'yellow', size: 'large', number: null },
+            { id: 'c2', shape: 'square',   color: 'blue',   size: 'large', number: null },
+            { id: 'c3', shape: 'circle',   color: 'red',    size: 'small', number: null },
+            { id: 'c4', shape: 'triangle', color: 'yellow', size: 'small', number: null }
+          ],
+          prompt: 'ระวังเงื่อนไขปฏิเสธ! เลือกสินค้าที่จะวิ่งไปลง "กล่อง A"',
+          hint: 'อ่านประตูแรกดีๆ นะครับ: "ไม่ใช่สีเหลือง?" ถ้าสินค้าเป็นสีแดง/ฟ้า/เขียว คำตอบจะเป็น "ใช่"! จากนั้นประตูที่ 2 ต้องเป็นรูปวงกลมครับ',
+          takeaway: '💡 เงื่อนไขปฏิเสธ (เช่น "ไม่ใช่...") ต้องอ่านอย่างรอบคอบ เพราะถ้าไม่ตรงตามคำว่าสีเหลือง ถือว่าเงื่อนไขเป็น "จริง (ใช่)"'
+        },
+
+        // --- ระดับที่ 3: ท้าทาย (ซ่อมประตูเงื่อนไขให้ครบทุกกรณี) ---
+        {
+          id: 7,
+          tier: 'ระดับท้าทาย',
+          mode: 'fix',
+          modeTh: 'โหมดซ่อมประตูเงื่อนไข',
+          topology: 'tree1',
+          gates: { g1: null },
+          brokenGate: 'g1',
+          ruleOptions: ['is_red', 'is_circle', 'is_large'],
+          batch: [
+            { item: { shape: 'circle', color: 'red',  size: 'large', number: null }, targetBin: 'A' },
+            { item: { shape: 'circle', color: 'blue', size: 'large', number: null }, targetBin: 'B' }
+          ],
+          prompt: 'ประตูเงื่อนไขพัง! เลือกป้ายเงื่อนไขด้านล่างมาซ่อม เพื่อให้สินค้าทั้ง 2 ชิ้นลงกล่องถูกทุกชิ้น',
+          hint: 'ลองเปรียบเทียบสินค้า 2 ชิ้นด้านซ้ายครับ ทั้งคู่เป็นวงกลมขนาดใหญ่เหมือนกันหมด มีคุณสมบัติอะไรเพียงอย่างเดียวที่แตกต่างกัน?',
+          takeaway: '💡 การตั้งกฎเกณฑ์เพื่อแยกข้อมูล ต้องเลือกคุณสมบัติที่สามารถแยกความแตกต่างของสินค้าแต่ละกลุ่มได้จริง'
+        },
+        {
+          id: 8,
+          tier: 'ระดับท้าทาย',
+          mode: 'fix',
+          modeTh: 'โหมดซ่อมประตูเงื่อนไข',
+          topology: 'tree2',
+          gates: { g1: 'is_large', g2: null },
+          brokenGate: 'g2',
+          ruleOptions: ['is_red', 'is_star', 'is_blue'],
+          batch: [
+            { item: { shape: 'star', color: 'red',  size: 'large', number: null }, targetBin: 'A' },
+            { item: { shape: 'star', color: 'blue', size: 'large', number: null }, targetBin: 'B' },
+            { item: { shape: 'star', color: 'red',  size: 'small', number: null }, targetBin: 'C' }
+          ],
+          prompt: 'ซ่อมประตูที่ 2 ให้ถูกต้อง เพื่อให้ดาวทั้ง 3 ชิ้นลงกล่อง A, B และ C ครบทุกชิ้น!',
+          hint: 'ชิ้นที่ 3 ขนาดเล็กจะไปลงกล่อง C เองครับ ส่วนชิ้นที่ 1 (แดง → กล่อง A) กับชิ้นที่ 2 (ฟ้า → กล่อง B) จะลงมาเจอประตูที่ 2 ควรใช้เงื่อนไขไหนให้ชิ้นที่ 1 ไปทาง "ใช่" ดี?',
+          takeaway: '💡 เงื่อนไขที่ดีต้องครอบคลุมทุกกรณีที่อาจเกิดขึ้นในสายพาน เพื่อให้สินค้าทุกชิ้นเข้ากล่องได้ครบไม่ตกหล่น'
+        },
+        {
+          id: 9,
+          tier: 'ระดับท้าทาย',
+          mode: 'fix',
+          modeTh: 'โหมดซ่อมประตูเงื่อนไข',
+          topology: 'tree3',
+          gates: { g1: 'gt_5', g2: 'is_even', g3: null },
+          brokenGate: 'g3',
+          ruleOptions: ['is_heart', 'is_red', 'is_even', 'is_square'],
+          batch: [
+            { item: { shape: 'circle', color: 'blue', size: 'large', number: 8 }, targetBin: 'A' },
+            { item: { shape: 'heart',  color: 'red',  size: 'small', number: 3 }, targetBin: 'C' },
+            { item: { shape: 'square', color: 'red',  size: 'small', number: 2 }, targetBin: 'D' }
+          ],
+          prompt: 'ซ่อมประตูฝั่งขวา! เพื่อให้สินค้าเลขไม่เกิน 5 แยกเข้ากล่อง C และ D ได้ถูกต้อง',
+          hint: 'ชิ้นที่ 2 (หัวใจแดง เลข 3 → กล่อง C) และชิ้นที่ 3 (สี่เหลี่ยมแดง เลข 2 → กล่อง D) จะมาเจอกันที่ประตูขวา ต้องใช้เงื่อนไขไหนที่หัวใจตอบ "ใช่" แต่สี่เหลี่ยมตอบ "ไม่ใช่"?',
+          takeaway: '💡 การตรวจสอบสินค้าทีละชิ้นตามเงื่อนไข ช่วยให้เราพิสูจน์ได้ว่ากฎเกณฑ์ที่เลือกถูกต้องครบทุกกรณี'
+        },
+        {
+          id: 10,
+          tier: 'ด่านบอสสุดท้าย',
+          mode: 'fix',
+          modeTh: 'โหมดซ่อมประตูเงื่อนไข',
+          topology: 'tree3',
+          gates: { g1: null, g2: 'is_blue', g3: 'is_large' },
+          brokenGate: 'g1',
+          ruleOptions: ['is_star', 'is_large', 'is_blue', 'not_green'],
+          batch: [
+            { item: { shape: 'star',    color: 'blue',   size: 'small', number: null }, targetBin: 'A' },
+            { item: { shape: 'star',    color: 'yellow', size: 'large', number: null }, targetBin: 'B' },
+            { item: { shape: 'hexagon', color: 'green',  size: 'large', number: null }, targetBin: 'C' },
+            { item: { shape: 'circle',  color: 'blue',   size: 'small', number: null }, targetBin: 'D' }
+          ],
+          prompt: 'ด่านบอส! ซ่อมประตูบนสุดเพียงประตูเดียว เพื่อคัดแยกสินค้า 4 ชิ้นลงกล่อง A, B, C, D ครบทั้งหมด!',
+          hint: 'ดูสินค้าที่ต้องไปฝั่งซ้าย (กล่อง A และ B) ทั้ง 2 ชิ้นมีรูปร่างอะไรเหมือนกัน? ส่วนสินค้าฝั่งขวา (กล่อง C และ D) ไม่ใช่รูปร่างนั้นครับ!',
+          takeaway: '🏆 ยอดเยี่ยมมาก! เงื่อนไขที่อยู่ด้านบนสุดคือตัวแบ่งกลุ่มใหญ่ หากวางเงื่อนไขได้ครอบคลุม ระบบทั้งหมดก็จะทำงานได้สมบูรณ์แบบ'
+        }
+      ];
+
+      /* =========================================================================
+       * 6. STATE & LOCAL STORAGE
+       * ========================================================================= */
+      const STORAGE_KEY = 'logic_factory_p4_save_v2';
+
+      const state = {
+        mode: 'campaign',
+        currentLevelIdx: 0,
+        currentPuzzle: null,
+        attempts: 0,
+        isRunning: false,
+        selectedBin: null,
+        selectedCandidateId: null,
+        selectedRuleKey: null,
+        endlessStreak: 0,
+        teacherDemo: false,
+        save: {
+          stars: {},
+          firstTry: {},
+          endlessBest: 0
+        }
+      };
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.save.stars = parsed.stars || {};
+            state.save.firstTry = parsed.firstTry || {};
+            state.save.endlessBest = parsed.endlessBest || 0;
+          }
+        } catch (_) {}
+      }
+
+      function persistSave() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.save));
+        } catch (_) {}
+      }
+
+      const getTotalStars = () => Object.values(state.save.stars).reduce((a, b) => a + b, 0);
+      const getTotalScore = () => getTotalStars() * 100 + state.save.endlessBest * 50;
+      const isEndlessUnlocked = () => state.teacherDemo || (state.save.stars[10] >= 1);
+      function getMaxUnlockedLevel() {
+        if (state.teacherDemo) return 10;
+        let max = 1;
+        for (let i = 1; i <= 10; i++) {
+          if (state.save.stars[i] >= 1) max = Math.min(10, i + 1);
+        }
+        return max;
+      }
+
+      /* =========================================================================
+       * 7. LOGIC EVALUATION ENGINE & ENDLESS GENERATOR
+       * ========================================================================= */
+      function traceItem(puzzle, item, overrideGates = null) {
+        const topo = TOPOLOGIES[puzzle.topology];
+        const gatesMap = overrideGates || puzzle.gates;
+        let curr = 'g1';
+        const steps = [];
+
+        while (topo.gates[curr]) {
+          const ruleKey = gatesMap[curr];
+          const rule = RULES[ruleKey];
+          const res = rule.eval(item);
+          const nextNode = res ? topo.gates[curr].yesNext : topo.gates[curr].noNext;
+          steps.push({
+            gateId: curr,
+            ruleKey,
+            ruleLabel: rule.label,
+            result: res,
+            nextNode,
+            reason: rule.reason(item, res)
+          });
+          curr = nextNode;
+        }
+        return { finalBin: curr, steps };
+      }
+
+      function generateEndlessPuzzle() {
+        const shapes = ['circle', 'star', 'square', 'triangle', 'heart', 'hexagon'];
+        const colors = ['red', 'blue', 'yellow', 'green'];
+        const sizes = ['large', 'small'];
+        const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+        const mode = Math.random() < 0.55 ? 'predict' : 'initial';
+        const topology = Math.random() < 0.4 ? 'tree2' : 'tree3';
+
+        const pools = [
+          ['is_red', 'is_blue', 'is_yellow', 'is_green'],
+          ['is_star', 'is_circle', 'is_square', 'is_triangle', 'is_heart'],
+          ['is_large', 'is_small'],
+          ['is_even', 'gt_5']
+        ].sort(() => Math.random() - 0.5);
+
+        const g1 = pick(pools[0]);
+        const g2 = pick(pools[1]);
+        const g3 = pick(pools[2]);
+        const useNumber = [g1, g2, g3].some(r => r === 'is_even' || r === 'gt_5');
+
+        const gates = topology === 'tree2' ? { g1, g2 } : { g1, g2, g3 };
+        const makeRandomItem = () => ({
+          shape: pick(shapes),
+          color: pick(colors),
+          size: pick(sizes),
+          number: useNumber ? (Math.floor(Math.random() * 9) + 1) : null
+        });
+
+        if (mode === 'predict') {
+          return {
+            id: 'endless',
+            tier: 'โหมดสุ่มโจทย์',
+            mode: 'predict',
+            modeTh: 'คาดการณ์ผลลัพธ์',
+            topology,
+            gates,
+            item: makeRandomItem(),
+            prompt: 'สินค้าสุ่มชิ้นนี้จะวิ่งไปลงกล่องไหน? เลือกกล่องแล้วกดเดินเครื่อง!',
+            hint: 'อ่านเงื่อนไขประตูบนสุดก่อน แล้วค่อยๆ ไล่ตามลูกศร "ใช่" (เขียว) หรือ "ไม่ใช่" (แดง) ลงไปทีละขั้นครับ',
+            takeaway: '⚡ เยี่ยมมาก! ยิ่งฝึกวิเคราะห์เงื่อนไขบ่อยๆ ยิ่งคิดเป็นระบบและรวดเร็วขึ้น'
+          };
+        }
+
+        const binKeys = Object.keys(TOPOLOGIES[topology].bins);
+        const targetBin = pick(binKeys);
+        let winner = null;
+        for (let tries = 0; tries < 200; tries++) {
+          const cand = makeRandomItem();
+          if (traceItem({ topology, gates }, cand).finalBin === targetBin) {
+            winner = cand;
+            break;
+          }
+        }
+        if (!winner) return generateEndlessPuzzle();
+
+        const distractors = [];
+        for (let tries = 0; tries < 300 && distractors.length < 3; tries++) {
+          const cand = makeRandomItem();
+          if (traceItem({ topology, gates }, cand).finalBin !== targetBin) {
+            const dup = distractors.some(d => d.shape === cand.shape && d.color === cand.color && d.size === cand.size && d.number === cand.number);
+            if (!dup) distractors.push(cand);
+          }
+        }
+        if (distractors.length < 3) return generateEndlessPuzzle();
+
+        const candidates = [winner, ...distractors]
+          .sort(() => Math.random() - 0.5)
+          .map((it, idx) => ({ ...it, id: 'ec' + idx }));
+
+        return {
+          id: 'endless',
+          tier: 'โหมดสุ่มโจทย์',
+          mode: 'initial',
+          modeTh: 'เลือกสถานะเริ่มต้น',
+          topology,
+          gates,
+          targetBin,
+          candidates,
+          prompt: `เลือกสินค้าตั้งต้น 1 ชิ้น ที่จะวิ่งไปลง "กล่อง ${targetBin}" ให้ได้!`,
+          hint: `ลองไล่ย้อนกลับจาก "กล่อง ${targetBin}" ขึ้นไปด้านบน เพื่อดูว่าสินค้าต้องผ่านเงื่อนไขไหนเป็น "ใช่" หรือ "ไม่ใช่" ครับ`,
+          takeaway: '⚡ ยอดเยี่ยม! สถานะเริ่มต้นที่เหมาะสมจะนำสินค้าไปสู่ผลลัพธ์เป้าหมายได้อย่างแม่นยำ'
+        };
+      }
+
+      /* =========================================================================
+       * 8. DOM CACHE
+       * ========================================================================= */
+      const $ = id => document.getElementById(id);
+      const els = {
+        headerLevelBadge: $('headerLevelBadge'),
+        headerModeText: $('headerModeText'),
+        headerStars: $('headerStars'),
+        headerScore: $('headerScore'),
+        leftPanelBadge: $('leftPanelBadge'),
+        inputPanelContent: $('inputPanelContent'),
+        factorySvg: $('factorySvg'),
+        layerConveyors: $('layerConveyors'),
+        layerEntry: $('layerEntry'),
+        layerBins: $('layerBins'),
+        layerGates: $('layerGates'),
+        layerLabels: $('layerLabels'),
+        layerMovingItem: $('layerMovingItem'),
+        layerGateBadge: $('layerGateBadge'),
+        stageFeedback: $('stageFeedback'),
+        stageFeedbackIcon: $('stageFeedbackIcon'),
+        stageFeedbackText: $('stageFeedbackText'),
+        endlessBadge: $('endlessBadge'),
+        endlessStreak: $('endlessStreak'),
+        endlessBest: $('endlessBest'),
+        bottomLeftArea: $('bottomLeftArea'),
+        missionTitle: $('missionTitle'),
+        missionPrompt: $('missionPrompt'),
+        ruleCardsDock: $('ruleCardsDock'),
+        btnRunMachine: $('btnRunMachine'),
+        btnRunIcon: $('btnRunIcon'),
+        btnRunText: $('btnRunText'),
+        startOverlay: $('startOverlay'),
+        btnStartEndless: $('btnStartEndless'),
+        btnEndlessLabel: $('btnEndlessLabel'),
+        chkTeacherDemo: $('chkTeacherDemo'),
+        levelGrid: $('levelGrid'),
+        modalTotalStars: $('modalTotalStars'),
+        modalEndlessBest: $('modalEndlessBest'),
+        hintBody: $('hintBody'),
+        resultStarsDisplay: $('resultStarsDisplay'),
+        resultHeading: $('resultHeading'),
+        resultSubtext: $('resultSubtext'),
+        resultTraceList: $('resultTraceList'),
+        resultTakeaway: $('resultTakeaway'),
+        btnNextText: $('btnNextText'),
+        completeTitleBadge: $('completeTitleBadge'),
+        completeStars: $('completeStars'),
+        completeScore: $('completeScore'),
+        completeAccuracy: $('completeAccuracy'),
+        confettiCanvas: $('confettiCanvas')
+      };
+
+      /* =========================================================================
+       * 9. UI RENDERERS
+       * ========================================================================= */
+      function updateHeaderUI() {
+        const p = state.currentPuzzle;
+        if (!p) return;
+        if (state.mode === 'endless') {
+          els.headerLevelBadge.textContent = `สุ่มโจทย์ #${state.endlessStreak + 1}`;
+          els.headerModeText.textContent = `โหมดท้าทายไม่รู้จบ • ${p.modeTh}`;
+          els.endlessBadge.classList.remove('hidden');
+          els.endlessStreak.textContent = state.endlessStreak;
+          els.endlessBest.textContent = state.save.endlessBest;
+        } else {
+          els.headerLevelBadge.textContent = `ด่าน ${p.id}/10`;
+          els.headerModeText.textContent = `${p.tier} • ${p.modeTh}`;
+          els.endlessBadge.classList.add('hidden');
+        }
+        els.headerStars.textContent = `${getTotalStars()}/30`;
+        els.headerScore.textContent = getTotalScore();
+      }
+
+      function renderAttributeTags(item, compact = false) {
+        const c = COLOR_META[item.color];
+        const cls = compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-xs';
+        let html = `
+          <span class="${cls} rounded-lg font-bold border ${c.badgeBg}">สี: ${c.th}</span>
+          <span class="${cls} rounded-lg font-bold border bg-slate-100 text-slate-700 border-slate-200">รูป: ${SHAPE_META[item.shape].th}</span>
+          <span class="${cls} rounded-lg font-bold border bg-sky-100 text-sky-800 border-sky-200">ขนาด: ${SIZE_META[item.size].th}</span>
+        `;
+        if (item.number !== null && item.number !== undefined) {
+          html += `<span class="${cls} rounded-lg font-extrabold border bg-purple-100 text-purple-800 border-purple-200">เลข: ${item.number}</span>`;
+        }
+        return html;
+      }
+
+      /**
+       * จัดวางแผงซ้ายให้สมดุล สวยงาม ไม่มีพื้นที่ว่างโล่งเกินไปในทุกโหมด
+       */
+      function renderLeftPanel() {
+        const p = state.currentPuzzle;
+        els.inputPanelContent.innerHTML = '';
+
+        if (p.mode === 'predict') {
+          els.leftPanelBadge.textContent = '1 ชิ้น';
+          els.inputPanelContent.innerHTML = `
+            <div class="text-xs font-bold text-sky-800 bg-sky-50 border border-sky-200 rounded-2xl px-3 py-2 text-center shrink-0">
+              🔍 สังเกตคุณสมบัติ แล้วทายกล่องปลายทาง
+            </div>
+            <div class="flex-1 min-h-0 bg-gradient-to-b from-sky-50/70 to-white border-2 border-sky-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm gap-3">
+              <div class="w-28 h-28 rounded-3xl bg-white border-2 border-dashed border-sky-300 flex items-center justify-center shadow-inner">
+                ${renderItemThumbHtml(p.item, 92)}
+              </div>
+              <div class="flex flex-wrap justify-center gap-1.5">
+                ${renderAttributeTags(p.item, false)}
+              </div>
+              <p class="text-xs text-slate-500 font-medium leading-relaxed px-1">
+                คลิกเลือก <strong class="text-blue-700">กล่อง A, B, C, D</strong> บนสายพานด้านขวา แล้วกดปุ่มเดินเครื่อง
+              </p>
+            </div>
+          `;
+
+        } else if (p.mode === 'initial') {
+          els.leftPanelBadge.textContent = `เลือก 1 จาก ${p.candidates.length}`;
+
+          const missionBanner = document.createElement('div');
+          missionBanner.className = 'bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-2 text-center shrink-0';
+          missionBanner.innerHTML = `
+            <div class="text-[11px] font-bold text-amber-700">ภารกิจเลือกสถานะเริ่มต้น</div>
+            <div class="text-sm font-extrabold text-amber-900">🎯 เลือกสินค้าให้ลง กล่อง ${p.targetBin}</div>
+          `;
+          els.inputPanelContent.appendChild(missionBanner);
+
+          const list = document.createElement('div');
+          list.className = 'flex-1 min-h-0 flex flex-col justify-evenly gap-2';
+          p.candidates.forEach((cand, idx) => {
+            const isSel = state.selectedCandidateId === cand.id;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.disabled = state.isRunning;
+            btn.className = `btn-game w-full rounded-2xl px-2.5 py-2.5 border-2 flex items-center gap-2.5 text-left transition ${
+              isSel
+                ? 'bg-blue-50 border-blue-500 ring-2 ring-blue-300 shadow-md'
+                : 'bg-white hover:bg-sky-50 border-slate-200 hover:border-sky-300 shadow-sm'
+            }`;
+            btn.innerHTML = `
+              <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0">
+                ${renderItemThumbHtml(cand, 44)}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[10px] font-bold text-slate-400 mb-1">ตัวเลือกที่ ${idx + 1}</div>
+                <div class="flex flex-wrap gap-1">${renderAttributeTags(cand, true)}</div>
+              </div>
+              <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 text-xs font-extrabold ${
+                isSel ? 'bg-blue-600 border-blue-600 text-white' : 'border-slate-300 text-transparent'
+              }">✓</div>
+            `;
+            btn.addEventListener('click', () => {
+              if (state.isRunning) return;
+              SoundFX.click();
+              state.selectedCandidateId = cand.id;
+              hideFeedback();
+              renderLeftPanel();
+              updateRunButton();
+            });
+            list.appendChild(btn);
+          });
+          els.inputPanelContent.appendChild(list);
+
+        } else if (p.mode === 'fix') {
+          els.leftPanelBadge.textContent = `ชุด ${p.batch.length} ชิ้น`;
+
+          const missionBanner = document.createElement('div');
+          missionBanner.className = 'bg-amber-50 border-2 border-amber-300 rounded-2xl px-3 py-2 text-center shrink-0';
+          missionBanner.innerHTML = `
+            <div class="text-[11px] font-bold text-amber-700">ภารกิจซ่อมประตูเงื่อนไข</div>
+            <div class="text-xs sm:text-sm font-extrabold text-amber-900">🔧 ทุกชิ้นต้องเข้ากล่องเป้าหมายครบ!</div>
+          `;
+          els.inputPanelContent.appendChild(missionBanner);
+
+          const list = document.createElement('div');
+          list.className = 'flex-1 min-h-0 flex flex-col justify-evenly gap-1.5';
+          p.batch.forEach((entry, idx) => {
+            const row = document.createElement('div');
+            row.id = `batchRow_${idx}`;
+            row.className = 'rounded-2xl p-2 bg-slate-50 border-2 border-slate-200 flex items-center gap-2 transition shadow-sm';
+            row.innerHTML = `
+              <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                ${renderItemThumbHtml(entry.item, 40)}
+              </div>
+              <div class="flex-1 min-w-0 flex flex-wrap gap-1">
+                ${renderAttributeTags(entry.item, true)}
+              </div>
+              <div class="px-2 py-1 rounded-xl bg-blue-600 text-white text-xs font-extrabold whitespace-nowrap shadow-sm">
+                → กล่อง ${entry.targetBin}
+              </div>
+            `;
+            list.appendChild(row);
+          });
+          els.inputPanelContent.appendChild(list);
+        }
+      }
+
+      function renderBottomDock() {
+        const p = state.currentPuzzle;
+        if (p.mode === 'fix') {
+          els.bottomLeftArea.classList.add('hidden');
+          els.ruleCardsDock.classList.remove('hidden');
+          els.ruleCardsDock.innerHTML = '';
+
+          const label = document.createElement('div');
+          label.className = 'text-xs font-extrabold text-amber-800 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 shrink-0 leading-tight';
+          label.innerHTML = '🔧 เลือกเงื่อนไข<br>ซ่อมประตู:';
+          els.ruleCardsDock.appendChild(label);
+
+          p.ruleOptions.forEach(ruleKey => {
+            const isSel = state.selectedRuleKey === ruleKey;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.disabled = state.isRunning;
+            btn.className = `btn-game px-3.5 py-2.5 rounded-2xl border-2 text-xs sm:text-sm font-extrabold whitespace-nowrap transition ${
+              isSel
+                ? 'bg-blue-600 text-white border-blue-700 shadow-md'
+                : 'bg-white hover:bg-sky-50 text-blue-900 border-sky-300'
+            }`;
+            btn.textContent = RULES[ruleKey].label;
+            btn.addEventListener('click', () => {
+              if (state.isRunning) return;
+              SoundFX.click();
+              state.selectedRuleKey = ruleKey;
+              hideFeedback();
+              renderBottomDock();
+              renderSvgStage();
+              updateRunButton();
+            });
+            els.ruleCardsDock.appendChild(btn);
+          });
+        } else {
+          els.bottomLeftArea.classList.remove('hidden');
+          els.ruleCardsDock.classList.add('hidden');
+          els.missionTitle.textContent = `${p.tier} • ${p.modeTh}`;
+          els.missionPrompt.textContent = p.prompt;
+        }
+      }
+
+      function updateRunButton() {
+        const p = state.currentPuzzle;
+        let ready = false;
+        if (!state.isRunning && p) {
+          if (p.mode === 'predict') ready = !!state.selectedBin;
+          else if (p.mode === 'initial') ready = !!state.selectedCandidateId;
+          else if (p.mode === 'fix') ready = !!state.selectedRuleKey;
+        }
+        els.btnRunMachine.disabled = !ready;
+        els.btnRunIcon.textContent = state.isRunning ? '⚙️' : '▶';
+        els.btnRunText.textContent = state.isRunning ? 'กำลังทำงาน...' : 'เดินเครื่อง!';
+      }
+
+      /**
+       * วาดเวทีสายพาน SVG ด้วยการจัดลำดับ Layer ที่ถูกต้อง 100%
+       * และแยก <g transform="translate(x,y)"> ออกจาก CSS animation เพื่อป้องกันกล่องเด้งไป (0,0)
+       */
+      function renderSvgStage() {
+        const p = state.currentPuzzle;
+        const topo = TOPOLOGIES[p.topology];
+
+        // 1. ชั้นสายพาน (ล่างสุด)
+        let convHtml = '';
+        Object.values(topo.segments).forEach(pts => {
+          const d = pts.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt[0]} ${pt[1]}`).join(' ');
+          convHtml += `<path d="${d}" fill="none" stroke="#94a3b8" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>`;
+          convHtml += `<path d="${d}" fill="none" stroke="#334155" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>`;
+          convHtml += `<path d="${d}" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="conveyor-dashes"/>`;
+        });
+        els.layerConveyors.innerHTML = convHtml;
+
+        // 2. ชั้นป้าย "ทางเข้า ▼" (วาดทับขอบบนสายพานพอดี ไม่โดนสายพานทับตัวหนังสือ)
+        els.layerEntry.innerHTML = `
+          <g transform="translate(${topo.entry.x}, ${topo.entry.y})" filter="url(#cardShadow)">
+            <rect x="-54" y="-16" width="108" height="32" rx="14" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2.5"/>
+            <text x="0" y="5" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">ทางเข้า ▼</text>
+          </g>
+        `;
+
+        // 3. ชั้นกล่องปลายทาง (Bins A, B, C, D)
+        // สำคัญ: translate อยู่ที่ <g> ชั้นนอก และเอฟเฟกต์/แอนิเมชันอยู่ที่ <g class="bin-inner"> ชั้นใน
+        let binsHtml = '';
+        Object.entries(topo.bins).forEach(([binId, b]) => {
+          const isPredict = p.mode === 'predict';
+          const isSelected = isPredict && state.selectedBin === binId;
+          const isTarget = (p.mode === 'initial' && p.targetBin === binId);
+
+          const strokeColor = isSelected ? '#2563eb' : (isTarget ? '#f59e0b' : '#60a5fa');
+          const strokeW = (isSelected || isTarget) ? 4 : 2.5;
+          const fillUrl = isSelected ? 'url(#binSelectedGrad)' : (isTarget ? 'url(#binTargetGrad)' : 'url(#binGrad)');
+          const outerClass = isPredict ? 'svg-clickable' : '';
+          const innerGlowClass = isTarget ? 'target-glow' : '';
+
+          binsHtml += `
+            <g id="binNode_${binId}" data-bin="${binId}" class="${outerClass}" transform="translate(${b.x}, ${b.y})">
+              <g class="bin-inner ${innerGlowClass}" filter="url(#cardShadow)">
+                <path d="M-64,-34 L64,-34 L56,42 Q55,50 47,50 L-47,50 Q-55,50 -56,42 Z" fill="${fillUrl}" stroke="${strokeColor}" stroke-width="${strokeW}"/>
+                <rect x="-70" y="-42" width="140" height="14" rx="7" fill="${strokeColor}"/>
+                <text x="0" y="10" text-anchor="middle" fill="${isTarget ? '#92400e' : '#1e3a8a'}" font-size="22" font-weight="800">${b.label}</text>
+                ${isPredict ? `<text x="0" y="32" text-anchor="middle" fill="${isSelected ? '#1d4ed8' : '#64748b'}" font-size="12" font-weight="700">${isSelected ? '✓ เลือกกล่องนี้' : 'คลิกเพื่อเลือก'}</text>` : ''}
+                ${isTarget ? `
+                  <g transform="translate(0, -54)">
+                    <rect x="-50" y="-13" width="100" height="24" rx="12" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+                    <text x="0" y="3" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">🎯 เป้าหมาย</text>
+                  </g>
+                ` : ''}
+              </g>
+            </g>
+          `;
+        });
+        els.layerBins.innerHTML = binsHtml;
+
+        if (p.mode === 'predict') {
+          els.layerBins.querySelectorAll('[data-bin]').forEach(g => {
+            g.addEventListener('click', () => {
+              if (state.isRunning) return;
+              SoundFX.click();
+              state.selectedBin = g.getAttribute('data-bin');
+              hideFeedback();
+              renderSvgStage();
+              updateRunButton();
+            });
+          });
+        }
+
+        // 4. ชั้นประตูเงื่อนไข (Decision Gates)
+        let gatesHtml = '';
+        Object.entries(topo.gates).forEach(([gateId, g]) => {
+          const isBroken = (p.mode === 'fix' && p.brokenGate === gateId);
+          const effectiveRuleKey = isBroken ? state.selectedRuleKey : p.gates[gateId];
+          const hasRule = !!effectiveRuleKey;
+          const labelText = hasRule ? RULES[effectiveRuleKey].label : '? เลือกเงื่อนไขด้านล่าง';
+
+          const stroke = isBroken ? (hasRule ? '#2563eb' : '#f59e0b') : '#0284c7';
+          const dash = (isBroken && !hasRule) ? 'stroke-dasharray="7 5"' : '';
+          const bgFill = (isBroken && !hasRule) ? '#fffbeb' : 'url(#gateGrad)';
+          const glowClass = (isBroken && !hasRule) ? 'broken-gate-glow' : '';
+
+          gatesHtml += `
+            <g id="gateNode_${gateId}" transform="translate(${g.x}, ${g.y})">
+              <g class="gate-inner ${glowClass}" filter="url(#cardShadow)">
+                <rect x="-98" y="-34" width="196" height="68" rx="18" fill="${bgFill}" stroke="${stroke}" stroke-width="3.5" ${dash}/>
+                <rect x="-46" y="-44" width="92" height="20" rx="10" fill="${stroke}"/>
+                <text x="0" y="-30" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">
+                  ${isBroken ? '🔧 ซ่อมประตู' : 'เงื่อนไข'}
+                </text>
+                <text x="0" y="8" text-anchor="middle" fill="${hasRule ? '#0f172a' : '#b45309'}" font-size="${labelText.length > 18 ? 14 : 16}" font-weight="800">
+                  ${labelText}
+                </text>
+              </g>
+            </g>
+          `;
+        });
+        els.layerGates.innerHTML = gatesHtml;
+
+        // 5. ชั้นป้ายกำกับ "ใช่" / "ไม่ใช่"
+        let labelsHtml = '';
+        topo.branchLabels.forEach(lb => {
+          const bg = lb.yes ? '#10b981' : '#f43f5e';
+          const w = lb.yes ? 52 : 64;
+          labelsHtml += `
+            <g transform="translate(${lb.x}, ${lb.y})">
+              <rect x="${-w / 2}" y="-14" width="${w}" height="28" rx="14" fill="${bg}" stroke="#ffffff" stroke-width="2.5"/>
+              <text x="0" y="5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${lb.text}</text>
+            </g>
+          `;
+        });
+        els.layerLabels.innerHTML = labelsHtml;
+
+        // ล้างสินค้าและป้ายตรวจที่ค้างอยู่
+        els.layerMovingItem.innerHTML = '';
+        els.layerGateBadge.innerHTML = '';
+      }
+
+      /* =========================================================================
+       * 10. ANIMATION ENGINE
+       * ========================================================================= */
+      const sleep = ms => new Promise(res => setTimeout(res, ms));
+
+      function animateAlongPoints(el, points, durationPerSeg = 400) {
+        return new Promise(resolve => {
+          let segIdx = 0;
+          function runSeg() {
+            if (segIdx >= points.length - 1) return resolve();
+            const [x1, y1] = points[segIdx];
+            const [x2, y2] = points[segIdx + 1];
+            const dist = Math.hypot(x2 - x1, y2 - y1);
+            const dur = Math.max(170, (dist / 195) * durationPerSeg);
+            const startTime = performance.now();
+
+            function frame(now) {
+              const t = Math.min(1, (now - startTime) / dur);
+              const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+              const cx = x1 + (x2 - x1) * ease;
+              const cy = y1 + (y2 - y1) * ease;
+              el.setAttribute('transform', `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
+              if (t < 1) requestAnimationFrame(frame);
+              else {
+                segIdx++;
+                runSeg();
+              }
+            }
+            requestAnimationFrame(frame);
+          }
+          runSeg();
+        });
+      }
+
+      function showGateDecisionBadge(x, y, isYes) {
+        const bg = isYes ? '#10b981' : '#f43f5e';
+        const txt = isYes ? 'ใช่ ✓' : 'ไม่ใช่ ✗';
+        els.layerGateBadge.innerHTML = `
+          <g transform="translate(${x}, ${y - 54})">
+            <g filter="url(#cardShadow)">
+              <rect x="-46" y="-17" width="92" height="34" rx="17" fill="${bg}" stroke="#ffffff" stroke-width="3"/>
+              <text x="0" y="6" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">${txt}</text>
+            </g>
+          </g>
+        `;
+      }
+
+      function highlightGate(gateId, active) {
+        const node = document.querySelector(`#gateNode_${gateId} .gate-inner`);
+        if (!node) return;
+        node.setAttribute('filter', active ? 'url(#activeGlow)' : 'url(#cardShadow)');
+      }
+
+      function bounceBin(binId) {
+        const node = document.getElementById(`binNode_${binId}`);
+        if (!node) return;
+        node.classList.remove('bin-bounce');
+        void node.offsetWidth;
+        node.classList.add('bin-bounce');
+      }
+
+      async function animateSingleItem(puzzle, item, overrideGates) {
+        const topo = TOPOLOGIES[puzzle.topology];
+        const trace = traceItem(puzzle, item, overrideGates);
+
+        els.layerMovingItem.innerHTML = `
+          <g id="movingToken" transform="translate(${topo.start.x}, ${topo.start.y})">
+            <circle cx="0" cy="0" r="29" fill="#ffffff" stroke="#2563eb" stroke-width="3" filter="url(#cardShadow)"/>
+            ${getItemSvgInner(item)}
+          </g>
+        `;
+        const tokenEl = document.getElementById('movingToken');
+
+        await animateAlongPoints(tokenEl, topo.segments['start->g1'], 350);
+
+        let prevNode = 'g1';
+        for (const step of trace.steps) {
+          highlightGate(step.gateId, true);
+          SoundFX.gateCheck();
+          await sleep(200);
+
+          const gPos = topo.gates[step.gateId];
+          showGateDecisionBadge(gPos.x, gPos.y, step.result);
+          if (step.result) SoundFX.branchYes();
+          else SoundFX.branchNo();
+
+          await sleep(540);
+          highlightGate(step.gateId, false);
+          els.layerGateBadge.innerHTML = '';
+
+          const segKey = `${prevNode}->${step.nextNode}`;
+          await animateAlongPoints(tokenEl, topo.segments[segKey], 370);
+          prevNode = step.nextNode;
+        }
+
+        bounceBin(trace.finalBin);
+        return trace;
+      }
+
+      /* =========================================================================
+       * 11. RUN MACHINE & RESULT EVALUATION
+       * ========================================================================= */
+      async function runMachine() {
+        if (state.isRunning) return;
+        const p = state.currentPuzzle;
+        state.isRunning = true;
+        state.attempts += 1;
+        hideFeedback();
+        updateRunButton();
+        els.factorySvg.classList.add('conveyor-running');
+        SoundFX.conveyorStart();
+
+        let allSuccess = false;
+        const traceSummaries = [];
+        let failMsg = '';
+
+        try {
+          if (p.mode === 'predict') {
+            const trace = await animateSingleItem(p, p.item, null);
+            allSuccess = (trace.finalBin === state.selectedBin);
+            SoundFX.binArrive(allSuccess);
+            traceSummaries.push({ item: p.item, trace, target: state.selectedBin, ok: allSuccess });
+            if (!allSuccess) {
+              failMsg = `อ๊ะ! สินค้าวิ่งไปลง "กล่อง ${trace.finalBin}" ไม่ใช่กล่อง ${state.selectedBin} ลองไล่เงื่อนไขใหม่อีกครั้งนะ!`;
+            }
+
+          } else if (p.mode === 'initial') {
+            const chosenItem = p.candidates.find(c => c.id === state.selectedCandidateId);
+            const trace = await animateSingleItem(p, chosenItem, null);
+            allSuccess = (trace.finalBin === p.targetBin);
+            SoundFX.binArrive(allSuccess);
+            traceSummaries.push({ item: chosenItem, trace, target: p.targetBin, ok: allSuccess });
+            if (!allSuccess) {
+              failMsg = `สินค้าชิ้นนี้ไปลง "กล่อง ${trace.finalBin}" (เป้าหมายคือ กล่อง ${p.targetBin}) ลองเลือกสินค้าชิ้นอื่นดูนะ!`;
+            }
+
+          } else if (p.mode === 'fix') {
+            const mergedGates = { ...p.gates, [p.brokenGate]: state.selectedRuleKey };
+            allSuccess = true;
+            // รีเซ็ตสีแถวสินค้าก่อนทดสอบ
+            p.batch.forEach((_, idx) => {
+              const rowEl = document.getElementById(`batchRow_${idx}`);
+              if (rowEl) rowEl.className = 'rounded-2xl p-2 bg-slate-50 border-2 border-slate-200 flex items-center gap-2 transition shadow-sm';
+            });
+
+            for (let i = 0; i < p.batch.length; i++) {
+              const entry = p.batch[i];
+              const rowEl = document.getElementById(`batchRow_${i}`);
+              if (rowEl) rowEl.classList.add('border-blue-500', 'bg-blue-50');
+
+              const trace = await animateSingleItem(p, entry.item, mergedGates);
+              const ok = (trace.finalBin === entry.targetBin);
+              SoundFX.binArrive(ok);
+              traceSummaries.push({ item: entry.item, trace, target: entry.targetBin, ok });
+
+              if (rowEl) {
+                rowEl.classList.remove('border-blue-500', 'bg-blue-50');
+                rowEl.classList.add(ok ? 'border-emerald-400' : 'border-rose-400', ok ? 'bg-emerald-50' : 'bg-rose-50');
+              }
+
+              if (!ok) {
+                allSuccess = false;
+                failMsg = `สินค้าชิ้นที่ ${i + 1} วิ่งไปลง "กล่อง ${trace.finalBin}" แต่ต้องเข้า "กล่อง ${entry.targetBin}" ลองเปลี่ยนป้ายเงื่อนไขใหม่นะ!`;
+                await sleep(420);
+                break;
+              }
+              await sleep(300);
+            }
+          }
+        } catch (err) {
+          console.error(err);
+        }
+
+        els.factorySvg.classList.remove('conveyor-running');
+        state.isRunning = false;
+        updateRunButton();
+
+        if (allSuccess) {
+          handleLevelSuccess(traceSummaries);
+        } else {
+          SoundFX.retry();
+          showFeedback('error', failMsg);
+        }
+      }
+
+      function handleLevelSuccess(traceSummaries) {
+        const p = state.currentPuzzle;
+        SoundFX.victory();
+        launchConfetti();
+
+        const earnedStars = state.attempts === 1 ? 3 : (state.attempts === 2 ? 2 : 1);
+
+        if (state.mode === 'campaign') {
+          const prev = state.save.stars[p.id] || 0;
+          if (earnedStars > prev) state.save.stars[p.id] = earnedStars;
+          if (state.attempts === 1) state.save.firstTry[p.id] = true;
+          persistSave();
+        } else {
+          state.endlessStreak += 1;
+          if (state.endlessStreak > state.save.endlessBest) {
+            state.save.endlessBest = state.endlessStreak;
+            persistSave();
+          }
+        }
+        updateHeaderUI();
+
+        els.resultStarsDisplay.textContent = state.mode === 'endless'
+          ? '⚡✨⚡'
+          : ('⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars));
+
+        els.resultHeading.textContent = state.mode === 'endless'
+          ? `ถูกต้อง! ต่อเนื่อง ${state.endlessStreak} ข้อแล้ว`
+          : `ยอดเยี่ยม! ผ่านด่านที่ ${p.id} แล้ว`;
+
+        if (state.mode === 'endless') {
+          els.resultSubtext.textContent = 'เก่งมาก! ไปลุยโจทย์สุ่มข้อถัดไปกันเลย';
+        } else {
+          els.resultSubtext.textContent = earnedStars === 3
+            ? 'ตอบถูกตั้งแต่ครั้งแรก รับไปเลย 3 ดาวเต็ม!'
+            : (earnedStars === 2 ? 'พยายามได้ดีมาก รับไป 2 ดาว!' : 'ผ่านด่านสำเร็จ รับไป 1 ดาว (ลองเล่นซ้ำเพื่อเก็บ 3 ดาวได้นะ)');
+        }
+
+        els.resultTraceList.innerHTML = traceSummaries.map((s, idx) => {
+          const stepsHtml = s.trace.steps.map(st =>
+            `<span class="inline-block mr-1">▸ <strong>${st.ruleLabel}</strong> (${st.reason})</span>`
+          ).join('<br>');
+          return `
+            <div class="bg-white rounded-xl p-2.5 border border-sky-200">
+              <div class="font-bold text-blue-900 mb-1">
+                ${traceSummaries.length > 1 ? `ชิ้นที่ ${idx + 1}: ` : ''}${describeItemTh(s.item)}
+                <span class="text-emerald-600">→ กล่อง ${s.trace.finalBin} ✓</span>
+              </div>
+              <div class="text-xs text-slate-600 leading-relaxed pl-2 border-l-2 border-sky-300">${stepsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        els.resultTakeaway.textContent = p.takeaway;
+
+        if (state.mode === 'campaign' && p.id === 10) {
+          els.btnNextText.textContent = 'ดูสรุปภารกิจ 🏆';
+        } else if (state.mode === 'endless') {
+          els.btnNextText.textContent = 'ข้อถัดไป ⚡';
+        } else {
+          els.btnNextText.textContent = 'ด่านถัดไป';
+        }
+
+        setTimeout(() => ModalManager.open('resultModal'), 400);
+      }
+
+      function showMissionComplete() {
+        const stars = getTotalStars();
+        const score = getTotalScore();
+        const firstCount = Object.values(state.save.firstTry).filter(Boolean).length;
+        const acc = Math.round((firstCount / 10) * 100);
+
+        let title = 'นักตรรกะฝึกหัด';
+        if (stars >= 26) title = 'ปรมาจารย์โรงงานตรรกะ';
+        else if (stars >= 18) title = 'วิศวกรสายพานมือโปร';
+
+        els.completeTitleBadge.textContent = title;
+        els.completeStars.textContent = `${stars}/30`;
+        els.completeScore.textContent = score;
+        els.completeAccuracy.textContent = `${acc}%`;
+
+        ModalManager.open('completeModal');
+        SoundFX.victory();
+        launchConfetti();
+      }
+
+      /* =========================================================================
+       * 12. FEEDBACK, LEVEL LOADER & OVERLAYS
+       * ========================================================================= */
+      function showFeedback(type, msg) {
+        els.stageFeedback.classList.remove('hidden', 'bg-rose-50', 'border-rose-300', 'text-rose-800', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
+        if (type === 'error') {
+          els.stageFeedback.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-800');
+          els.stageFeedbackIcon.textContent = '🤔';
+        } else {
+          els.stageFeedback.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
+          els.stageFeedbackIcon.textContent = '🎉';
+        }
+        els.stageFeedbackText.textContent = msg;
+      }
+
+      function hideFeedback() {
+        els.stageFeedback.classList.add('hidden');
+      }
+
+      function loadCampaignLevel(idx) {
+        state.mode = 'campaign';
+        state.currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+        state.currentPuzzle = LEVELS[state.currentLevelIdx];
+        resetSelections();
+        renderAll();
+      }
+
+      function loadEndlessRound() {
+        state.mode = 'endless';
+        state.currentPuzzle = generateEndlessPuzzle();
+        resetSelections();
+        renderAll();
+      }
+
+      function resetSelections() {
+        state.attempts = 0;
+        state.isRunning = false;
+        state.selectedBin = null;
+        state.selectedCandidateId = null;
+        state.selectedRuleKey = null;
+        hideFeedback();
+      }
+
+      function renderAll() {
+        updateHeaderUI();
+        renderLeftPanel();
+        renderBottomDock();
+        renderSvgStage();
+        updateRunButton();
+      }
+
+      function syncStartOverlay() {
+        const unlocked = isEndlessUnlocked();
+        els.btnStartEndless.disabled = !unlocked;
+        if (unlocked) {
+          els.btnStartEndless.className = 'btn-game px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 border-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300 cursor-pointer';
+          els.btnEndlessLabel.textContent = `โหมดสุ่มโจทย์ไม่รู้จบ (สถิติสูงสุด: ${state.save.endlessBest})`;
+        } else {
+          els.btnStartEndless.className = 'px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 border-2 bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
+          els.btnEndlessLabel.textContent = 'โหมดสุ่มโจทย์ไม่รู้จบ (ปลดล็อกเมื่อผ่านด่าน 10)';
+        }
+      }
+
+      function openLevelSelect() {
+        const maxUnlocked = getMaxUnlockedLevel();
+        els.levelGrid.innerHTML = '';
+
+        LEVELS.forEach((lv, idx) => {
+          const unlocked = lv.id <= maxUnlocked;
+          const stars = state.save.stars[lv.id] || 0;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.disabled = !unlocked;
+          card.className = `btn-game rounded-2xl p-3 border-2 flex flex-col items-center justify-between text-center transition ${
+            unlocked
+              ? 'bg-white hover:bg-sky-50 border-sky-200 hover:border-blue-400 shadow-sm cursor-pointer'
+              : 'bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed'
+          }`;
+          card.innerHTML = `
+            <div class="text-[10px] font-bold px-2 py-0.5 rounded-full mb-1 ${
+              lv.id <= 3 ? 'bg-sky-100 text-sky-700' : (lv.id <= 6 ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-800')
+            }">${lv.tier}</div>
+            <div class="text-xl font-extrabold ${unlocked ? 'text-blue-900' : 'text-slate-400'}">ด่าน ${lv.id}</div>
+            <div class="text-sm mt-1 tracking-tight">${unlocked ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : '🔒'}</div>
+          `;
+          if (unlocked) {
+            card.addEventListener('click', () => {
+              SoundFX.click();
+              ModalManager.close('levelSelectModal');
+              els.startOverlay.classList.add('hidden');
+              loadCampaignLevel(idx);
+            });
+          }
+          els.levelGrid.appendChild(card);
+        });
+
+        els.modalTotalStars.textContent = `${getTotalStars()}/30`;
+        els.modalEndlessBest.textContent = state.save.endlessBest;
+        $('btnLaunchEndlessFromModal').disabled = !isEndlessUnlocked();
+        $('btnLaunchEndlessFromModal').classList.toggle('opacity-40', !isEndlessUnlocked());
+
+        ModalManager.open('levelSelectModal');
+      }
+
+      /* =========================================================================
+       * 13. CONFETTI CELEBRATION
+       * ========================================================================= */
+      let confettiAnimId = null;
+      function launchConfetti() {
+        const canvas = els.confettiCanvas;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        const ctx = canvas.getContext('2d');
+        const colors = ['#2563eb', '#0ea5e9', '#22c55e', '#facc15', '#f43f5e', '#a855f7'];
+
+        const particles = Array.from({ length: 65 }, () => ({
+          x: canvas.width * (0.2 + Math.random() * 0.6),
+          y: canvas.height * 0.35,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -Math.random() * 10 - 3,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 12,
+          life: 1
+        }));
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        function step() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.32;
+            p.rot += p.vrot;
+            p.life -= 0.013;
+            if (p.life > 0) {
+              alive = true;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.translate(p.x, p.y);
+              ctx.rotate((p.rot * Math.PI) / 180);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+              ctx.restore();
+            }
+          });
+          if (alive) confettiAnimId = requestAnimationFrame(step);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        step();
+      }
+
+      /* =========================================================================
+       * 14. EVENT LISTENERS & INIT
+       * ========================================================================= */
+      $('btnStartPlay').addEventListener('click', () => {
+        SoundFX.click();
+        els.startOverlay.classList.add('hidden');
+        loadCampaignLevel(Math.min(9, getMaxUnlockedLevel() - 1));
+      });
+
+      $('btnStartLevels').addEventListener('click', () => {
+        SoundFX.click();
+        openLevelSelect();
+      });
+
+      $('btnStartEndless').addEventListener('click', () => {
+        if (!isEndlessUnlocked()) return;
+        SoundFX.click();
+        state.endlessStreak = 0;
+        els.startOverlay.classList.add('hidden');
+        loadEndlessRound();
+      });
+
+      els.chkTeacherDemo.addEventListener('change', e => {
+        state.teacherDemo = e.target.checked;
+        syncStartOverlay();
+      });
+
+      $('btnHome').addEventListener('click', () => {
+        if (state.isRunning) return;
+        SoundFX.click();
+        ModalManager.closeAll();
+        syncStartOverlay();
+        els.startOverlay.classList.remove('hidden');
+      });
+
+      $('btnLevels').addEventListener('click', () => {
+        if (state.isRunning) return;
+        SoundFX.click();
+        openLevelSelect();
+      });
+
+      $('btnLaunchEndlessFromModal').addEventListener('click', () => {
+        if (!isEndlessUnlocked()) return;
+        SoundFX.click();
+        state.endlessStreak = 0;
+        ModalManager.close('levelSelectModal');
+        els.startOverlay.classList.add('hidden');
+        loadEndlessRound();
+      });
+
+      $('btnResetProgress').addEventListener('click', () => {
+        SoundFX.click();
+        ModalManager.open('confirmResetModal');
+      });
+
+      $('btnDoReset').addEventListener('click', () => {
+        SoundFX.click();
+        state.save = { stars: {}, firstTry: {}, endlessBest: 0 };
+        state.endlessStreak = 0;
+        persistSave();
+        ModalManager.close('confirmResetModal');
+        syncStartOverlay();
+        openLevelSelect();
+        updateHeaderUI();
+      });
+
+      $('btnHint').addEventListener('click', () => {
+        if (!state.currentPuzzle) return;
+        SoundFX.click();
+        els.hintBody.textContent = state.currentPuzzle.hint;
+        ModalManager.open('hintModal');
+      });
+
+      $('btnSound').addEventListener('click', () => {
+        SoundFX.muted = !SoundFX.muted;
+        $('btnSound').textContent = SoundFX.muted ? '🔇' : '🔊';
+        if (!SoundFX.muted) SoundFX.click();
+      });
+
+      $('btnFullscreen').addEventListener('click', () => {
+        SoundFX.click();
+        try {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+          else document.exitFullscreen();
+        } catch (_) {}
+      });
+
+      els.btnRunMachine.addEventListener('click', runMachine);
+
+      $('btnReplayLevel').addEventListener('click', () => {
+        SoundFX.click();
+        ModalManager.close('resultModal');
+        if (state.mode === 'endless') loadEndlessRound();
+        else loadCampaignLevel(state.currentLevelIdx);
+      });
+
+      $('btnNextLevel').addEventListener('click', () => {
+        SoundFX.click();
+        ModalManager.close('resultModal');
+        if (state.mode === 'endless') loadEndlessRound();
+        else if (state.currentPuzzle.id === 10) showMissionComplete();
+        else loadCampaignLevel(state.currentLevelIdx + 1);
+      });
+
+      $('btnCompleteLevels').addEventListener('click', () => {
+        SoundFX.click();
+        ModalManager.close('completeModal');
+        openLevelSelect();
+      });
+
+      $('btnCompleteEndless').addEventListener('click', () => {
+        SoundFX.click();
+        state.endlessStreak = 0;
+        ModalManager.close('completeModal');
+        loadEndlessRound();
+      });
+
+      window.addEventListener('load', () => {
+        ModalManager.init();
+        loadSave();
+        syncStartOverlay();
+        loadCampaignLevel(0);
+      });
+    })();
+  </script>
+</body>
+</html>

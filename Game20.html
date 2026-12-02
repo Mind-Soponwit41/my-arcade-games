@@ -1,0 +1,2647 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ด่านตรวจคนเข้าเมืองไซเบอร์ Ultimate (Cyber Gatekeeper Ultimate) • มฐ. ว 4.2 ป.4/5</title>
+  <!-- Google Fonts: Prompt & Sarabun อ่านง่าย สบายตา -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Zero-Scroll 100vw x 100vh โทนสว่างสะอาดตา สบายตา */
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Prompt', 'Sarabun', system-ui, sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 52%, #eff6ff 100%);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* แผ่นรองโต๊ะเจ้าหน้าที่ (Desk Mat) สีฟ้าอมเทามีมิติและเส้นตารางบางๆ */
+    .desk-mat {
+      background-color: #e6f0f8;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.55), rgba(219, 234, 254, 0.25));
+      background-size: 24px 24px, 24px 24px, 100% 100%;
+      box-shadow: inset 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    /* เงาสะท้อนกระจกช่องผู้มาติดต่อ */
+    .booth-glass-glare {
+      background: linear-gradient(122deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.06) 36%, rgba(255,255,255,0) 38%, rgba(255,255,255,0.16) 100%);
+    }
+
+    /* แถบไฟไซเรนหมุนวนด้านบนช่องกระจก (นุ่มนวล ไม่แสบตา) */
+    @keyframes sirenSweep {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    .siren-bar-active {
+      background: linear-gradient(90deg, #ef4444, #fca5a5, #dc2626, #3b82f6, #ef4444);
+      background-size: 200% 100%;
+      animation: sirenSweep 0.65s linear infinite;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.6);
+    }
+
+    /* ม่านเหล็ก (Steel Shutter) */
+    .steel-shutter {
+      background: repeating-linear-gradient(
+        180deg,
+        #64748b 0px, #64748b 9px,
+        #475569 9px, #475569 12px,
+        #94a3b8 12px, #94a3b8 14px
+      );
+      transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    /* แอนิเมชันผู้มาติดต่อเดินเข้าช่อง */
+    @keyframes visitorEnter {
+      0% { transform: translateX(-45px) scale(0.92); opacity: 0; }
+      70% { transform: translateX(4px) scale(1.01); opacity: 1; }
+      100% { transform: translateX(0) scale(1); opacity: 1; }
+    }
+    .anim-visitor { animation: visitorEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* แอนิเมชันเอกสารเลื่อนลอดช่องเข้ามาวางบนโต๊ะ */
+    @keyframes paperSlideIn {
+      0% { transform: translateY(-48px) scale(0.92) rotate(-2deg); opacity: 0; }
+      70% { transform: translateY(4px) scale(1.01) rotate(0.4deg); opacity: 1; }
+      100% { transform: translateY(0) scale(1) rotate(-0.3deg); opacity: 1; }
+    }
+    .anim-paper-in { animation: paperSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* แอนิเมชันเอกสารเลื่อนเข้าถาด OUT Tray ด้านขวา */
+    @keyframes paperToOutTray {
+      0% { transform: translate(0, 0) scale(1) rotate(-0.3deg); opacity: 1; }
+      100% { transform: translate(180px, 60px) scale(0.35) rotate(8deg); opacity: 0; }
+    }
+    .anim-paper-out { animation: paperToOutTray 0.45s ease-in 0.35s forwards; }
+
+    /* แอนิเมชันด้ามตรายางกดลงแล้วเด้งขึ้น */
+    @keyframes handleSlam {
+      0%   { transform: translate(-50%, -170%) scale(1.15); opacity: 0; }
+      30%  { transform: translate(-50%, -55%) scale(1); opacity: 1; }
+      55%  { transform: translate(-50%, -48%) scale(0.96); opacity: 1; }
+      100% { transform: translate(-50%, -180%) scale(1.05); opacity: 0; }
+    }
+    .anim-handle-slam { animation: handleSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* แอนิเมชันรอยหมึกตรายาง */
+    @keyframes inkAppear {
+      0%   { transform: translate(-50%, -50%) scale(1.35) rotate(-14deg); opacity: 0; }
+      100% { transform: translate(-50%, -50%) scale(1) rotate(-11deg); opacity: 0.94; }
+    }
+    .anim-ink { animation: inkAppear 0.18s ease-out 0.16s both; }
+
+    /* แอนิเมชันเอกสารถูกดูดลงเครื่องย่อย */
+    @keyframes shredDoc {
+      0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+      45%  { transform: translate(130px, 24px) scale(0.72) rotate(5deg); opacity: 0.95; }
+      100% { transform: translate(180px, 130px) scale(0.3, 0.04) rotate(0deg); opacity: 0; }
+    }
+    .anim-shred-doc { animation: shredDoc 0.62s ease-in forwards; }
+
+    /* เส้นกระดาษฝอยร่วงลงถังใส */
+    @keyframes stripDrop {
+      0%   { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+      20%  { opacity: 1; }
+      100% { transform: translateY(38px) rotate(10deg); opacity: 0.85; }
+    }
+    .anim-strip { animation: stripDrop 0.62s ease-out forwards; }
+
+    /* แว่นขยายส่อง UV */
+    .uv-stage.uv-active { cursor: none !important; }
+    .uv-lens {
+      position: absolute;
+      width: 126px;
+      height: 126px;
+      border-radius: 9999px;
+      border: 5px solid #0ea5e9;
+      background: radial-gradient(circle at 38% 35%, rgba(224, 242, 254, 0.55), rgba(56, 189, 248, 0.25) 62%, rgba(2, 132, 199, 0.36));
+      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.35), inset 0 0 18px rgba(186, 230, 253, 0.92);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 45;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .uv-lens::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 44px;
+      background: linear-gradient(90deg, #0369a1, #38bdf8);
+      border-radius: 999px;
+      bottom: -32px;
+      right: -12px;
+      transform: rotate(-42deg);
+      box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    .uv-lens.uv-found {
+      border-color: #f59e0b;
+      background: radial-gradient(circle at 38% 35%, rgba(254, 249, 195, 0.65), rgba(251, 191, 36, 0.25));
+      box-shadow: 0 0 0 5px rgba(251, 191, 36, 0.45), 0 12px 26px rgba(245, 158, 11, 0.48);
+    }
+
+    /* จุดพิรุธลับ UV Hotspot */
+    .uv-hotspot { position: relative; border-radius: 12px; transition: all 0.2s ease; }
+    .uv-hotspot .uv-secret { opacity: 0.22; filter: blur(2.2px); transition: all 0.2s ease; }
+    .uv-hotspot.uv-hover .uv-secret,
+    .uv-hotspot.uv-revealed .uv-secret { opacity: 1; filter: blur(0); }
+    .uv-hotspot.uv-revealed {
+      background: #fef9c3 !important;
+      outline: 2.5px solid #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+    }
+
+    /* ไฟ LED บนแฟ้มกฎประจำวัน */
+    .led-off { background: #cbd5e1; box-shadow: inset 0 1px 2px rgba(0,0,0,0.25); }
+    @keyframes ledBlink {
+      0%, 100% { background: #22c55e; box-shadow: 0 0 10px #22c55e, 0 0 4px #86efac; }
+      50%      { background: #86efac; box-shadow: 0 0 14px #22c55e; }
+    }
+    .led-on { animation: ledBlink 0.9s ease-in-out infinite; }
+
+    /* แอนิเมชันวิทยุสื่อสารสั่นเรียกสายด่วน */
+    @keyframes walkieShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-4deg); }
+      40% { transform: rotate(4deg); }
+      60% { transform: rotate(-3deg); }
+      80% { transform: rotate(3deg); }
+    }
+    .walkie-ringing {
+      animation: walkieShake 0.55s ease-in-out infinite;
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 8px 18px rgba(245, 158, 11, 0.25);
+    }
+
+    @keyframes modalPop {
+      0% { transform: scale(0.9) translateY(10px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-modal { animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* ปุ่มเกม 3D นุ่มมือ */
+    .btn-game { transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease; }
+    .btn-game:active:not(:disabled) { transform: translateY(2px); }
+
+    .btn-blue-3d   { background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); box-shadow: 0 4px 0 #1d4ed8, 0 6px 14px rgba(37, 99, 235, 0.25); }
+    .btn-blue-3d:active:not(:disabled) { box-shadow: 0 1px 0 #1d4ed8; }
+
+    .btn-green-3d  { background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%); box-shadow: 0 4px 0 #15803d, 0 6px 14px rgba(22, 163, 74, 0.25); }
+    .btn-green-3d:active:not(:disabled) { box-shadow: 0 1px 0 #15803d; }
+
+    .btn-orange-3d { background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%); box-shadow: 0 4px 0 #c2410c, 0 6px 14px rgba(234, 88, 12, 0.25); }
+    .btn-orange-3d:active:not(:disabled) { box-shadow: 0 1px 0 #c2410c; }
+
+    .btn-red-dome  {
+      background: radial-gradient(circle at 35% 28%, #f87171 0%, #ef4444 48%, #b91c1c 100%);
+      box-shadow: 0 4px 0 #7f1d1d, 0 8px 16px rgba(220, 38, 38, 0.35), inset 0 2px 5px rgba(255,255,255,0.45);
+    }
+    .btn-red-dome:active:not(:disabled) { box-shadow: 0 1px 0 #7f1d1d; }
+
+    /* กรอบนิรภัยปุ่มไซเรน */
+    .siren-safety-frame {
+      background: repeating-linear-gradient(
+        -45deg,
+        #facc15 0px, #facc15 8px,
+        #1e293b 8px, #1e293b 16px
+      );
+      padding: 4px;
+      border-radius: 18px;
+    }
+
+    .shredder-over {
+      border-color: #ef4444 !important;
+      background: #fef2f2 !important;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.3);
+      transform: scale(1.02);
+    }
+
+    .thin-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 999px; }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- Achievement Toast -->
+  <div id="badgeToast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[85] bg-gradient-to-r from-amber-500 to-orange-500 text-white px-5 py-2.5 rounded-2xl shadow-xl border-2 border-amber-200 flex items-center gap-2.5 pointer-events-none animate-modal">
+    <span id="badgeToastIcon" class="text-2xl">🏅</span>
+    <div>
+      <div class="text-[10px] font-bold text-amber-100 leading-none">ปลดล็อกเหรียญตราใหม่!</div>
+      <div id="badgeToastName" class="text-sm font-extrabold leading-tight">เจ้าหน้าที่หน้าใหม่</div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. MAIN SHELL (100vw x 100vh) ==================== -->
+  <div id="app" class="w-screen h-screen flex flex-col overflow-hidden relative">
+
+    <!-- TOP HEADER BAR (54px) -->
+    <header class="h-[54px] shrink-0 bg-white/95 backdrop-blur border-b-2 border-sky-200 px-3 sm:px-4 flex items-center justify-between gap-2 shadow-sm z-20">
+      <!-- Left: Logo & Shift Title -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btnHome" type="button" title="กลับหน้าแรก" class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-md hover:scale-105 transition shrink-0 text-lg">
+          🛡️
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-xs sm:text-base font-extrabold text-blue-950 truncate">ด่านตรวจคนเข้าเมืองไซเบอร์ Ultimate</h1>
+            <span id="headerDayBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-blue-700 border border-sky-200 whitespace-nowrap">วันที่ 1/5</span>
+          </div>
+          <p id="headerSubtitle" class="text-[10px] sm:text-xs font-medium text-sky-700 truncate">ปกป้องข้อมูลส่วนตัว • เคสที่ 1/5</p>
+        </div>
+      </div>
+
+      <!-- Center: Live Status (Hearts / Score / Endless Timer) -->
+      <div class="hidden md:flex items-center gap-3 bg-sky-50 border border-sky-200 rounded-2xl px-3.5 py-1 shadow-inner">
+        <div id="campaignStats" class="flex items-center gap-3">
+          <div id="heartsDisplay" class="text-sm tracking-wider" title="พลังเกราะไซเบอร์">❤️❤️❤️</div>
+          <div class="w-px h-4 bg-sky-200"></div>
+          <div class="text-xs font-extrabold text-blue-800">⭐ คะแนน: <span id="headerScore">0</span></div>
+          <div class="w-px h-4 bg-sky-200"></div>
+          <div class="text-xs font-extrabold text-amber-600">★ <span id="headerStars">0/15</span></div>
+        </div>
+        <div id="endlessStats" class="hidden flex items-center gap-3">
+          <div class="text-sm font-extrabold text-rose-600 tabular-nums">⏱️ <span id="endlessTimer">90s</span></div>
+          <div class="w-px h-4 bg-sky-200"></div>
+          <div class="text-xs font-extrabold text-orange-600">🔥 คอมโบ <span id="endlessCombo">x1</span></div>
+          <div class="w-px h-4 bg-sky-200"></div>
+          <div class="text-xs font-extrabold text-blue-700">คะแนน <span id="endlessScore">0</span></div>
+        </div>
+      </div>
+
+      <!-- Right: Controls -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnDays" type="button" class="btn-game px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-blue-800 border border-sky-200 text-xs font-bold flex items-center gap-1">
+          <span>📅</span><span class="hidden sm:inline">เลือกวัน</span>
+        </button>
+        <button id="btnBadges" type="button" class="btn-game px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 text-xs font-bold flex items-center gap-1">
+          <span>🏅</span><span class="hidden lg:inline">เหรียญตรา</span>
+        </button>
+        <button id="btnSound" type="button" title="เปิด/ปิดเสียง" class="btn-game w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center text-sm">
+          🔊
+        </button>
+        <button id="btnFullscreen" type="button" title="เต็มหน้าจอ" class="btn-game w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center text-sm">
+          ⛶
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN BALANCED CYBER OPERATIONS WORKSPACE -->
+    <main class="flex-1 min-h-0 flex gap-2.5 p-2.5 overflow-hidden">
+
+      <!-- ==================== LEFT COLUMN (~24%): 4 PACKED WIDGETS (ZERO EMPTY SPACE) ==================== -->
+      <aside class="w-[24%] min-w-[230px] max-w-[310px] h-full flex flex-col gap-2 shrink-0 overflow-hidden">
+
+        <!-- 1. Clipboard Rulebook -->
+        <div class="flex-[1.15] min-h-0 bg-white rounded-3xl border-2 border-sky-200 shadow-md flex flex-col overflow-hidden relative pt-2.5">
+          <!-- Metallic Clipboard Clip -->
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 w-20 h-4 bg-gradient-to-b from-slate-300 via-slate-400 to-slate-500 rounded-b-xl border-x-2 border-b-2 border-slate-500 shadow flex items-center justify-center z-10">
+            <div class="w-8 h-1 rounded-full bg-slate-200"></div>
+          </div>
+          <div class="px-3 pt-2.5 pb-1.5 border-b border-sky-100 flex items-center justify-between shrink-0">
+            <span class="text-xs font-extrabold text-blue-950 flex items-center gap-1">📋 แฟ้มกฎประจำวัน</span>
+            <span id="rulebookTag" class="px-2 py-0.5 rounded-full bg-sky-100 text-blue-700 text-[10px] font-extrabold">วันที่ 1</span>
+          </div>
+          <div id="rulebookList" class="flex-1 min-h-0 p-2 flex flex-col gap-1.5 overflow-y-auto thin-scroll">
+            <!-- Dynamic rules with green LEDs -->
+          </div>
+        </div>
+
+        <!-- 2. Live Evidence Checklist -->
+        <div class="shrink-0 bg-white rounded-2xl border-2 border-sky-200 shadow-sm p-2.5 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-blue-950 flex items-center gap-1">🔎 กระดานเช็กเบาะแสสด</span>
+            <span id="evCountTag" class="text-[10px] font-bold text-sky-600">0/3</span>
+          </div>
+          <div class="space-y-1 text-[11px] font-bold">
+            <div id="evUV" class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 transition">
+              <span>⬜</span><span class="truncate">ส่อง UV ตรวจเอกสาร</span>
+            </div>
+            <div id="evTalk" class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 transition">
+              <span>⬜</span><span class="truncate">ซักถามผู้มาติดต่อ</span>
+            </div>
+            <div id="evMatch" class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 transition">
+              <span>⬜</span><span class="truncate">เทียบข้อมูลบัญชีและบัตร</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Physical Desk Walkie-Talkie Widget -->
+        <div id="walkieWidget" class="shrink-0 bg-slate-800 rounded-2xl border-2 border-slate-600 p-2 text-white shadow-md relative transition">
+          <!-- Antenna -->
+          <div class="absolute -top-3 right-5 w-1.5 h-3.5 bg-slate-700 rounded-t-full border border-slate-500"></div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="walkieLed" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+              <div class="min-w-0">
+                <div class="text-[10px] font-extrabold text-sky-300 leading-none">📻 วิทยุสื่อสาร ว.2</div>
+                <div id="walkieScreenText" class="text-[11px] font-bold text-slate-200 truncate mt-0.5">สแตนด์บาย • คลื่นปกติ</div>
+              </div>
+            </div>
+            <button id="btnWalkieAnswer" type="button" disabled class="btn-game px-2.5 py-1 rounded-xl bg-slate-700 text-slate-400 text-[10px] font-extrabold whitespace-nowrap transition disabled:cursor-default">
+              รอสาย
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Shift Progress Dots + Hint Button -->
+        <div class="shrink-0 bg-white rounded-2xl border-2 border-sky-200 p-2 shadow-sm flex flex-col gap-1.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[10px] font-extrabold text-slate-500">ผลงานเวรวันนี้</span>
+            <div id="shiftDots" class="flex items-center gap-1 text-xs">
+              <span>⬜</span><span>⬜</span><span>⬜</span><span>⬜</span><span>⬜</span>
+            </div>
+          </div>
+          <button id="btnHint" type="button" class="btn-game w-full py-1.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border-2 border-amber-300 font-extrabold text-xs flex items-center justify-center gap-1.5">
+            <span>💡</span><span>เพื่อนคู่คิด (คำถามนำคิด)</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- ==================== CENTER COLUMN (~52%): BOOTH (34%) + DUAL-DOC DESK (66%) ==================== -->
+      <section class="flex-1 min-w-0 h-full flex flex-col gap-2.5 overflow-hidden">
+
+        <!-- TOP (~34%): VISITOR BOOTH COUNTER WINDOW -->
+        <div class="h-[34%] min-h-[176px] bg-white rounded-3xl border-2 border-sky-200 shadow-md flex flex-col overflow-hidden relative shrink-0">
+          <!-- Top Soft Sweeping Siren Bar -->
+          <div id="sirenTopBar" class="h-2 w-full bg-sky-200 transition-all shrink-0"></div>
+
+          <!-- Booth Digital Signboard Strip -->
+          <div class="px-3.5 py-1 bg-slate-900 text-white flex items-center justify-between text-[11px] shrink-0 z-10">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-sky-500/25 text-sky-300 font-extrabold border border-sky-400/30">🟢 ช่องตรวจ 01</span>
+              <span id="boothLamp" class="text-[10px] font-bold text-emerald-300">● เปิดให้บริการ</span>
+            </div>
+            <div class="flex items-center gap-2.5 font-mono text-sky-200">
+              <span id="visitorMoodTag" class="font-sans text-[10px] text-amber-300 font-bold">สีหน้า: ปกติ</span>
+              <span id="digitalClock" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-bold">09:30</span>
+            </div>
+          </div>
+
+          <!-- Glass Window Interior -->
+          <div class="flex-1 min-h-0 relative bg-gradient-to-b from-sky-100/80 via-sky-50 to-white px-3 py-2 flex items-center gap-3 overflow-hidden">
+            <!-- Waiting Queue Silhouettes Background -->
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 flex items-end justify-center gap-8 opacity-10 z-0">
+              <svg class="w-12 h-12" viewBox="0 0 60 60"><circle cx="30" cy="20" r="12" fill="#0f172a"/><path d="M10,58 Q30,36 50,58 Z" fill="#0f172a"/></svg>
+              <svg class="w-10 h-10" viewBox="0 0 60 60"><circle cx="30" cy="20" r="12" fill="#0f172a"/><path d="M10,58 Q30,36 50,58 Z" fill="#0f172a"/></svg>
+              <svg class="w-12 h-12" viewBox="0 0 60 60"><circle cx="30" cy="20" r="12" fill="#0f172a"/><path d="M10,58 Q30,36 50,58 Z" fill="#0f172a"/></svg>
+            </div>
+            <!-- Glass Glare -->
+            <div class="booth-glass-glare pointer-events-none absolute inset-0 z-10"></div>
+
+            <!-- Left: Visitor SVG Avatar + Nameplate -->
+            <div class="flex flex-col items-center shrink-0 z-10">
+              <div id="visitorAvatarWrap" class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center"></div>
+              <div class="bg-blue-950 text-white rounded-xl px-2.5 py-0.5 text-center shadow -mt-1">
+                <div id="visitorName" class="text-[11px] font-extrabold leading-tight">น้องต้นกล้า</div>
+                <div id="visitorRole" class="text-[9px] text-sky-300 font-bold leading-tight">นักเรียน ป.4/1</div>
+              </div>
+            </div>
+
+            <!-- Middle: Speech Bubble + Interrogation Reply -->
+            <div class="flex-1 min-w-0 flex flex-col justify-center gap-1.5 z-10">
+              <div id="visitorSpeech" class="bg-white/95 border-2 border-sky-200 rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 shadow-sm leading-snug">
+                "สวัสดีครับ ขอผ่านด่านหน่อยครับ!"
+              </div>
+              <div id="interrogateReply" class="hidden bg-amber-50 border-2 border-amber-300 rounded-xl px-3 py-1 text-[11px] sm:text-xs font-bold text-amber-950 shadow-sm leading-snug animate-modal"></div>
+            </div>
+
+            <!-- Right: Visitor Account Monitor (Fills right side of booth & clickable to cross-check) -->
+            <button id="btnAccountMonitor" type="button" title="คลิกเพื่อเทียบข้อมูลบัญชีกับเอกสารบนโต๊ะ" class="btn-game w-[31%] min-w-[160px] max-w-[215px] h-full max-h-[118px] bg-slate-900 hover:bg-slate-800 text-left rounded-2xl border-2 border-sky-400/70 p-2 text-white shadow-md flex flex-col justify-between shrink-0 z-10 transition">
+              <div class="flex items-center justify-between border-b border-slate-700 pb-1">
+                <span class="text-[10px] font-extrabold text-sky-300">🖥️ มอนิเตอร์บัญชี</span>
+                <span id="monitorCheckBadge" class="text-[9px] px-1.5 py-0.2 rounded bg-sky-500/30 text-sky-200 font-bold">คลิกเทียบ</span>
+              </div>
+              <div class="space-y-0.5 text-[10px] font-mono leading-tight my-0.5">
+                <div class="truncate"><span class="text-slate-400">ID:</span> <strong id="monAccount" class="text-emerald-300">tonkla_p4</strong></div>
+                <div class="truncate"><span class="text-slate-400">บทบาท:</span> <span id="monRole" class="text-white">ป.4/1</span></div>
+                <div class="truncate"><span class="text-slate-400">สถานะ:</span> <span id="monStatus" class="text-amber-300">ล็อกอินอยู่</span></div>
+              </div>
+              <div class="text-[9px] text-sky-300/80 font-sans text-right">เทียบกับบัตรบนโต๊ะ ➔</div>
+            </button>
+
+            <!-- Steel Shutter (Slams down on Red Siren) -->
+            <div id="steelShutter" class="steel-shutter absolute inset-0 z-30 flex flex-col items-center justify-center -translate-y-full border-b-8 border-amber-400">
+              <div class="bg-rose-600 text-white px-5 py-2 rounded-2xl border-2 border-white shadow-xl font-extrabold text-sm sm:text-base">
+                🚨 ปิดช่องกระจกแล้ว! แจ้งคุณครู / ผู้ปกครองทันที
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM (~66%): DUAL-DOCUMENT INTERACTIVE DESK -->
+        <div id="deskStage" class="uv-stage flex-1 min-h-0 desk-mat rounded-3xl border-2 border-sky-200 shadow-md relative flex flex-col overflow-hidden">
+
+          <!-- Desk Top Props Bar: Calendar + Status + Officer Nameplate -->
+          <div class="px-3 py-1.5 bg-white/85 backdrop-blur border-b border-sky-200 flex items-center justify-between gap-2 shrink-0 z-10">
+            <div class="flex items-center gap-2 min-w-0">
+              <!-- Desk Calendar Prop -->
+              <div class="flex items-center gap-1 bg-rose-50 border border-rose-200 rounded-xl px-2 py-0.5 shrink-0">
+                <span class="text-xs">📅</span>
+                <span id="deskCalendarText" class="text-[11px] font-extrabold text-rose-700">วันที่ 1/5</span>
+              </div>
+              <span id="deskStatusText" class="text-[11px] sm:text-xs font-bold text-blue-800 truncate">📄 ตรวจเอกสารคู่บนโต๊ะ • ส่อง UV หรือคลิกเทียบข้อมูลได้เลย!</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="bonusToastInline" class="hidden px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-extrabold animate-bounce">+50 โบนัส!</span>
+              <!-- Officer Nameplate Prop -->
+              <div class="hidden sm:flex items-center gap-1.5 bg-gradient-to-r from-amber-100 to-amber-50 border border-amber-300 rounded-xl px-2.5 py-0.5 shadow-sm">
+                <span id="deskOfficerIcon" class="text-xs">👮</span>
+                <span id="deskOfficerName" class="text-[11px] font-extrabold text-amber-950 max-w-[120px] truncate">เจ้าหน้าที่ไซเบอร์</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dual-Document Desk Surface with IN Tray (Left) & OUT Tray (Right) -->
+          <div class="flex-1 min-h-0 relative flex items-center justify-between gap-2 px-2.5 py-2 overflow-hidden">
+
+            <!-- IN TRAY (Left Edge Prop showing waiting documents) -->
+            <div class="hidden xl:flex flex-col items-center justify-center w-14 shrink-0 h-32 rounded-2xl bg-sky-100/80 border-2 border-sky-300/80 p-1 shadow-inner relative">
+              <span class="text-[9px] font-extrabold text-sky-800 mb-1">📥 IN</span>
+              <div id="inTrayStack" class="relative w-10 h-16 flex items-center justify-center">
+                <!-- Paper stack rendered by JS -->
+              </div>
+              <span id="inTrayCount" class="text-[10px] font-extrabold text-blue-700 mt-1">รอ 4</span>
+            </div>
+
+            <!-- CENTER DUAL DOCUMENTS AREA -->
+            <div class="flex-1 min-w-0 h-full flex items-center justify-center gap-3 overflow-hidden">
+
+              <!-- 1. PRIMARY DOCUMENT (Large, Legible 16-18px, Draggable to Shredder) -->
+              <div id="documentCard" draggable="true" class="flex-[1.35] min-w-0 max-w-[440px] bg-white rounded-3xl border-2 border-slate-200 shadow-xl relative overflow-hidden">
+                <div id="docHeader" class="px-4 py-2 bg-blue-600 text-white flex items-center justify-between">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span id="docIcon" class="text-lg">🖥️</span>
+                    <span id="docTitle" class="text-sm font-extrabold truncate">หน้าจอคอมพิวเตอร์</span>
+                  </div>
+                  <span id="docTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 whitespace-nowrap">เอกสารหลัก</span>
+                </div>
+
+                <!-- Primary Body -->
+                <div id="docBody" class="p-3.5 sm:p-4 text-[15px] sm:text-[17px] leading-relaxed space-y-2"></div>
+
+                <!-- Optional Special Action Button -->
+                <div id="docSpecialWrap" class="hidden px-4 pb-3 pt-0.5">
+                  <button id="btnDocSpecial" type="button" class="btn-game w-full py-2 px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-blue-900 border-2 border-sky-300 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                    <span id="docSpecialIcon">🔒</span><span id="docSpecialText">กดออกจากระบบให้ (+30 โบนัส)</span>
+                  </button>
+                </div>
+
+                <!-- Rubber Stamp Handle Animation -->
+                <div id="stampHandle" class="hidden pointer-events-none absolute top-1/2 left-1/2 z-40">
+                  <svg class="w-24 h-24 drop-shadow-xl" viewBox="0 0 100 100">
+                    <rect x="40" y="6" width="20" height="40" rx="10" fill="#1e293b"/>
+                    <ellipse cx="50" cy="14" rx="14" ry="10" fill="#334155"/>
+                    <rect x="16" y="46" width="68" height="18" rx="6" id="stampHandleBase" fill="#16a34a"/>
+                    <rect x="20" y="64" width="60" height="8" rx="2" fill="#0f172a"/>
+                  </svg>
+                </div>
+
+                <!-- Ink Stamp Impression -->
+                <div id="stampInk" class="hidden pointer-events-none absolute top-1/2 left-1/2 z-30 border-4 rounded-2xl px-4 py-1.5 font-extrabold text-xl sm:text-2xl tracking-wider bg-white/90 shadow-md">
+                  ✅ ผ่านได้
+                </div>
+              </div>
+
+              <!-- 2. SECONDARY REFERENCE CARD (ID Card / System Log — Clickable to Cross-Check) -->
+              <div id="refCard" role="button" tabindex="0" title="คลิกเพื่อตรวจสอบเทียบข้อมูลกับเอกสารหลัก" class="w-[36%] min-w-[175px] max-w-[235px] bg-gradient-to-b from-white to-sky-50 rounded-3xl border-2 border-sky-300 hover:border-blue-500 shadow-lg p-3 flex flex-col gap-2 cursor-pointer transition hover:-translate-y-0.5 relative">
+                <div class="flex items-center justify-between border-b border-sky-200 pb-1.5">
+                  <span id="refTitle" class="text-xs font-extrabold text-blue-900">🪪 บัตรอ้างอิงระบบ</span>
+                  <span id="refVerifiedTag" class="px-1.5 py-0.5 rounded-md bg-sky-100 text-blue-700 text-[9px] font-extrabold">คลิกเทียบ</span>
+                </div>
+                <div id="refBody" class="space-y-1.5 text-xs sm:text-[13px] font-semibold text-slate-700 leading-snug">
+                  <!-- Rendered dynamically per case -->
+                </div>
+                <div class="pt-1.5 border-t border-sky-100 text-[10px] font-bold text-sky-700 flex items-center justify-between">
+                  <span>🔍 เทียบข้อมูลคู่</span>
+                  <span id="refStatusIcon">⬜</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- OUT TRAY (Right Edge Prop accumulating cleared papers) -->
+            <div class="hidden xl:flex flex-col items-center justify-center w-14 shrink-0 h-32 rounded-2xl bg-emerald-50/90 border-2 border-emerald-300/80 p-1 shadow-inner relative">
+              <span class="text-[9px] font-extrabold text-emerald-800 mb-1">📤 OUT</span>
+              <div id="outTrayStack" class="relative w-10 h-16 flex items-center justify-center">
+                <!-- Accumulates as player approves/warns -->
+              </div>
+              <span id="outTrayCount" class="text-[10px] font-extrabold text-emerald-700 mt-1">ผ่าน 0</span>
+            </div>
+
+            <!-- Spam Pop-up Swatter Layer -->
+            <div id="spamPopupLayer" class="pointer-events-none absolute inset-0 z-30 overflow-hidden"></div>
+          </div>
+
+          <!-- Floating UV Magnifying Lens -->
+          <div id="uvLens" class="uv-lens hidden"></div>
+
+          <!-- Bottom Case Feedback Bar -->
+          <div id="caseResultBar" class="hidden shrink-0 px-4 py-2 border-t-2 flex items-center justify-between gap-2.5 z-40 animate-modal">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <span id="caseResIcon" class="text-2xl shrink-0">🎉</span>
+              <div class="min-w-0">
+                <div id="caseResTitle" class="text-xs sm:text-sm font-extrabold">ตัดสินใจถูกต้อง!</div>
+                <div id="caseResReason" class="text-[11px] sm:text-xs font-medium leading-snug">คำอธิบายเหตุผล</div>
+              </div>
+            </div>
+            <button id="btnNextCase" type="button" class="btn-game btn-blue-3d text-white font-extrabold text-xs sm:text-sm px-4 py-2 rounded-2xl whitespace-nowrap shrink-0">
+              เคสถัดไป ➔
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== RIGHT COLUMN (~24%): OFFICER TOOLS PANEL ==================== -->
+      <aside class="w-[24%] min-w-[215px] max-w-[290px] h-full bg-white/95 rounded-3xl border-2 border-sky-200 shadow-md p-2.5 flex flex-col justify-between gap-2 shrink-0 overflow-hidden">
+        <div class="text-center pb-1 border-b border-sky-100 shrink-0">
+          <div class="text-xs sm:text-sm font-extrabold text-blue-950">🧰 อุปกรณ์เจ้าหน้าที่</div>
+        </div>
+
+        <!-- Row 1: Investigation Tools (UV Lens + Interrogate) -->
+        <div class="grid grid-cols-2 gap-1.5 shrink-0">
+          <button id="btnUV" type="button" class="btn-game py-2 px-2 rounded-2xl border-2 bg-sky-50 hover:bg-sky-100 text-blue-900 border-sky-300 font-extrabold text-xs flex flex-col items-center justify-center gap-0.5">
+            <span class="text-xl leading-none">🔍</span>
+            <span id="btnUVText">ส่อง UV</span>
+          </button>
+          <button id="btnInterrogate" type="button" class="btn-game py-2 px-2 rounded-2xl border-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border-indigo-300 font-extrabold text-xs flex flex-col items-center justify-center gap-0.5 disabled:opacity-45">
+            <span class="text-xl leading-none">💬</span>
+            <span>ซักถาม</span>
+          </button>
+        </div>
+
+        <!-- Tool 1: Green Stamp (Approve) -->
+        <button id="toolApprove" type="button" class="btn-game btn-green-3d flex-1 rounded-2xl px-3 py-1.5 text-white flex items-center gap-2.5 text-left disabled:opacity-45">
+          <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-xl shrink-0">✅</div>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-extrabold leading-tight">ตรายาง "ผ่านได้"</div>
+            <div class="text-[10px] text-emerald-100 leading-tight">สุภาพ ปลอดภัย ถูกต้อง</div>
+          </div>
+        </button>
+
+        <!-- Tool 2: Orange Stamp (Warn / Log Out / Edit) -->
+        <button id="toolWarn" type="button" class="btn-game btn-orange-3d flex-1 rounded-2xl px-3 py-1.5 text-white flex items-center gap-2.5 text-left disabled:opacity-45">
+          <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-xl shrink-0">🔒</div>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-extrabold leading-tight">เตือนแก้ไข / Log Out</div>
+            <div class="text-[10px] text-orange-100 leading-tight">ลืมออกระบบ / พูดไม่สุภาพ</div>
+          </div>
+        </button>
+
+        <!-- Tool 3: Strip Shredder (Drag & Drop OR Click) -->
+        <div id="shredderZone" class="flex-1 rounded-2xl border-2 border-dashed border-slate-400 bg-slate-100 p-2 flex flex-col justify-between relative overflow-hidden transition">
+          <div class="bg-slate-800 rounded-xl px-2 py-1 flex items-center justify-between text-white">
+            <span class="text-[11px] font-extrabold">🗑️ เครื่องย่อยเอกสาร</span>
+            <span class="text-[9px] bg-amber-400 text-amber-950 font-extrabold px-1.5 py-0.5 rounded">ลากหย่อนได้</span>
+          </div>
+          <div class="relative h-8 bg-white/80 border border-slate-300 rounded-lg my-1 overflow-hidden flex items-start justify-around px-2">
+            <div class="shred-piece w-1.5 h-6 bg-sky-200 border border-slate-300 opacity-0"></div>
+            <div class="shred-piece w-1.5 h-7 bg-white border border-slate-300 opacity-0"></div>
+            <div class="shred-piece w-1.5 h-6 bg-rose-200 border border-slate-300 opacity-0"></div>
+            <div class="shred-piece w-1.5 h-7 bg-amber-100 border border-slate-300 opacity-0"></div>
+            <div class="shred-piece w-1.5 h-6 bg-sky-100 border border-slate-300 opacity-0"></div>
+            <div class="shred-piece w-1.5 h-7 bg-white border border-slate-300 opacity-0"></div>
+            <span class="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-slate-400 pointer-events-none">สแปม • ลูกโซ่ • ข่าวปลอม</span>
+          </div>
+          <button id="toolShred" type="button" class="btn-game w-full py-1 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-extrabold text-[11px] shadow disabled:opacity-45">
+            ⚡ ย่อยทิ้งทันที
+          </button>
+        </div>
+
+        <!-- Tool 4: Red Siren Dome Button with Safety Frame -->
+        <div class="siren-safety-frame flex-1 flex">
+          <button id="toolSiren" type="button" class="btn-game btn-red-dome w-full rounded-xl px-3 py-1.5 text-white flex items-center gap-2.5 text-left disabled:opacity-45 border border-red-300">
+            <div class="w-9 h-9 rounded-full bg-white/25 flex items-center justify-center text-xl shrink-0">🚨</div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-extrabold leading-tight">ไซเรน! แจ้งครู/ผู้ปกครอง</div>
+              <div class="text-[10px] text-red-100 leading-tight">คนแปลกหน้า / แอบอ้าง / บูลลี่</div>
+            </div>
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ==================== 2. START SCREEN OVERLAY ==================== -->
+  <div id="startOverlay" class="fixed inset-0 z-50 bg-gradient-to-br from-blue-800/95 via-sky-700/95 to-indigo-950/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[2rem] shadow-2xl border-4 border-sky-200 max-w-2xl w-full p-6 sm:p-7 text-center animate-modal relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r from-emerald-400 via-sky-400 to-rose-500"></div>
+
+      <div class="flex items-center justify-center gap-2.5 mb-2.5">
+        <div class="w-14 h-14 rounded-2xl bg-sky-100 border-2 border-sky-300 flex items-center justify-center text-3xl shadow-sm">🔍</div>
+        <div class="p-3 rounded-3xl bg-gradient-to-br from-blue-600 to-sky-500 border-4 border-sky-200 flex items-center justify-center text-4xl shadow-lg -mt-1">🛡️</div>
+        <div class="w-14 h-14 rounded-2xl bg-amber-100 border-2 border-amber-300 flex items-center justify-center text-3xl shadow-sm">📻</div>
+      </div>
+
+      <span class="inline-block px-3.5 py-1 rounded-full bg-sky-100 text-blue-700 text-xs font-extrabold mb-1.5 border border-sky-200">
+        วิทยาการคำนวณ ป.4 • มฐ. ว 4.2 ป.4/5 • Ultimate Edition
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-blue-950 tracking-tight mb-1.5">
+        ด่านตรวจคนเข้าเมืองไซเบอร์ Ultimate
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-600 font-medium mb-4 max-w-lg mx-auto leading-relaxed">
+        ศูนย์ปฏิบัติการด่านตรวจไซเบอร์ 5 วัน (25 เคส) พบกับ <strong>12 ตัวละคร</strong> เทียบเอกสารคู่บนโต๊ะ ส่องไฟ UV ซักถามจับพิรุธ ตบป๊อปอัปสแปม และรับสายวิทยุสื่อสาร!
+      </p>
+
+      <div class="grid grid-cols-5 gap-1.5 mb-5 text-center">
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-1.5"><div class="text-lg">🔍</div><div class="text-[10px] font-extrabold text-sky-800">ส่อง UV</div></div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-1.5"><div class="text-lg">🪪</div><div class="text-[10px] font-extrabold text-indigo-800">เทียบเอกสารคู่</div></div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-1.5"><div class="text-lg">📻</div><div class="text-[10px] font-extrabold text-emerald-800">วิทยุ ว.2</div></div>
+        <div class="bg-slate-100 border border-slate-300 rounded-xl p-1.5"><div class="text-lg">🗑️</div><div class="text-[10px] font-extrabold text-slate-800">เครื่องย่อย</div></div>
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-1.5"><div class="text-lg">🚨</div><div class="text-[10px] font-extrabold text-rose-800">ไซเรน</div></div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+        <button id="btnStartShift" type="button" class="btn-game btn-blue-3d w-full sm:w-auto text-white font-extrabold text-base sm:text-lg px-7 py-3 rounded-2xl flex items-center justify-center gap-2">
+          <span>🛡️</span><span>เริ่มเข้าเวร (5 วัน • 25 เคส)</span>
+        </button>
+        <button id="btnStartDays" type="button" class="btn-game w-full sm:w-auto bg-sky-100 hover:bg-sky-200 text-blue-800 border-2 border-sky-300 font-bold text-sm sm:text-base px-5 py-3 rounded-2xl flex items-center justify-center gap-1.5">
+          <span>📅</span><span>เลือกวัน</span>
+        </button>
+        <button id="btnStartBadges" type="button" class="btn-game w-full sm:w-auto bg-purple-100 hover:bg-purple-200 text-purple-800 border-2 border-purple-300 font-bold text-sm sm:text-base px-4 py-3 rounded-2xl flex items-center justify-center gap-1.5">
+          <span>🏅</span><span>เหรียญตรา</span>
+        </button>
+      </div>
+
+      <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+        <button id="btnStartEndless" type="button" class="btn-game px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 border-2 transition">
+          <span>♾️</span><span id="btnEndlessLabel">เข้าเวรไม่รู้จบ 90 วิ (ปลดล็อกวันที่ 3)</span>
+        </button>
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer hover:text-blue-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+          <input type="checkbox" id="chkTeacherDemo" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer" />
+          <span>👩‍🏫 โหมดครู (ปลดล็อกทุกวันและทุกโหมด)</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. MODALS (DAY SELECT, WALKIE, HINT, BADGES, SUMMARY, FINALE, RESET) ==================== -->
+  <div id="daySelectModal" data-modal="true" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-sky-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-modal">
+      <div class="bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-3.5 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-lg font-extrabold">📅 เลือกวันเข้าเวร (5 วัน • 25 เคส)</h2>
+          <p class="text-xs text-sky-100">ผ่านครบ 5 วัน รับบัตรประจำตัวเจ้าหน้าที่พลเมืองดิจิทัลดีเด่น!</p>
+        </div>
+        <button type="button" data-close-modal="daySelectModal" aria-label="ปิด" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/35 flex items-center justify-center font-bold text-lg cursor-pointer">✕</button>
+      </div>
+      <div id="dayGrid" class="p-4 grid grid-cols-1 sm:grid-cols-5 gap-2.5 overflow-y-auto thin-scroll"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="text-xs text-slate-600 font-medium">
+          ดาวสะสม: <strong id="modalStars" class="text-amber-600">0/15</strong> • สถิติไม่รู้จบ: <strong id="modalEndlessBest" class="text-blue-600">0</strong>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnResetProgress" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200">🗑 ล้างสถิติ</button>
+          <button id="btnEndlessFromModal" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-amber-500 hover:bg-amber-600">♾️ เข้าเวรไม่รู้จบ</button>
+          <button type="button" data-close-modal="daySelectModal" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-200 hover:bg-slate-300">ปิด</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="walkieModal" data-modal="true" class="hidden fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-emerald-300 max-w-md w-full p-5 text-center animate-modal relative">
+      <button type="button" data-close-modal="walkieModal" aria-label="ปิด" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">
+        <span>📻</span><span>วิทยุสื่อสารสายด่วน! (+100 แต้ม & ฟื้นเกราะ ❤️)</span>
+      </div>
+      <div id="walkieCaller" class="text-base font-extrabold text-blue-950 mb-2">คุณครูใจดี ว.2 เรียกเจ้าหน้าที่!</div>
+      <p id="walkieQuestion" class="text-sm text-slate-700 bg-sky-50 border border-sky-200 rounded-2xl p-3.5 mb-3.5 font-semibold text-left"></p>
+      <div id="walkieOptions" class="flex flex-col gap-2 text-left"></div>
+      <div id="walkieFeedback" class="hidden mt-3 p-3 rounded-2xl text-xs sm:text-sm font-bold text-left"></div>
+      <div class="mt-4">
+        <button type="button" data-close-modal="walkieModal" class="px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">ปิดวิทยุ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hintModal" data-modal="true" class="hidden fixed inset-0 z-[65] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-amber-300 max-w-md w-full p-6 text-center animate-modal relative">
+      <button type="button" data-close-modal="hintModal" aria-label="ปิด" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-lg flex items-center justify-center cursor-pointer">✕</button>
+      <div class="w-16 h-16 mx-auto mb-2 rounded-2xl bg-amber-100 text-4xl flex items-center justify-center shadow-inner">💡</div>
+      <h3 class="text-xl font-extrabold text-amber-800 mb-2">คำถามนำจากเพื่อนคู่คิด</h3>
+      <p id="hintText" class="text-sm sm:text-base text-slate-700 leading-relaxed bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5 font-medium text-left"></p>
+      <button type="button" data-close-modal="hintModal" class="btn-game btn-orange-3d text-white font-extrabold px-7 py-2.5 rounded-2xl text-sm cursor-pointer">เข้าใจแล้ว กลับไปตรวจต่อ!</button>
+    </div>
+  </div>
+
+  <div id="badgesModal" data-modal="true" class="hidden fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-purple-200 max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-modal">
+      <div class="bg-gradient-to-r from-purple-600 to-indigo-500 px-5 py-3.5 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-lg font-extrabold">🏅 เหรียญตราเจ้าหน้าที่ไซเบอร์ (6 ดวง)</h2>
+          <p class="text-xs text-purple-100">ทำภารกิจพิเศษเพื่อสะสมเหรียญตราให้ครบทุกดวง!</p>
+        </div>
+        <button type="button" data-close-modal="badgesModal" aria-label="ปิด" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/35 flex items-center justify-center font-bold text-lg cursor-pointer">✕</button>
+      </div>
+      <div id="badgesGrid" class="p-4 grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto thin-scroll"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+        <button type="button" data-close-modal="badgesModal" class="px-5 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-200 hover:bg-slate-300">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="daySummaryModal" data-modal="true" class="hidden fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-sky-300 max-w-md w-full p-6 text-center animate-modal relative">
+      <button type="button" data-close-modal="daySummaryModal" aria-label="ปิด" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <div id="daySumStars" class="text-5xl tracking-widest mb-1">⭐⭐⭐</div>
+      <h2 id="daySumTitle" class="text-2xl font-extrabold text-blue-900 mb-1">จบเวรวันที่ 1!</h2>
+      <p id="daySumSub" class="text-xs sm:text-sm text-slate-500 font-medium mb-4">ตัดสินใจถูกต้อง 5 จาก 5 เคส</p>
+      <div id="daySumTip" class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 text-xs sm:text-sm text-blue-950 font-medium text-left mb-5"></div>
+      <div class="flex items-center justify-center gap-3">
+        <button id="btnReplayDay" type="button" class="btn-game px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">↺ เข้าเวรซ้ำ</button>
+        <button id="btnGoNextDay" type="button" class="btn-game btn-blue-3d text-white font-extrabold px-6 py-2.5 rounded-2xl text-base flex items-center gap-1.5">
+          <span id="btnGoNextDayText">เข้าเวรวันถัดไป</span><span>➔</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="finaleModal" data-modal="true" class="hidden fixed inset-0 z-[70] bg-blue-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-[2rem] shadow-2xl border-4 border-amber-300 max-w-xl w-full p-5 sm:p-6 text-center animate-modal relative max-h-[94vh] overflow-y-auto thin-scroll">
+      <button type="button" data-close-modal="finaleModal" aria-label="ปิด" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold flex items-center justify-center cursor-pointer">✕</button>
+      <div class="text-4xl mb-1">🏆</div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-blue-950 mb-1">ยินดีด้วย! ผ่านครบทั้ง 5 วัน (25 เคส)</h2>
+      <p class="text-xs text-slate-500 font-medium mb-3">พิมพ์ชื่อและเลือกตรายศเพื่อสร้างบัตรประจำตัวเจ้าหน้าที่พลเมืองดิจิทัลดีเด่น</p>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
+        <input id="officerNameInput" type="text" maxlength="26" placeholder="พิมพ์ชื่อของหนูที่นี่..." class="px-3.5 py-1.5 rounded-xl border-2 border-sky-300 focus:border-blue-600 focus:outline-none text-sm font-bold text-center text-blue-950 bg-sky-50 w-56" />
+        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button type="button" data-rank-icon="👮" class="rank-icon-btn w-8 h-8 rounded-lg bg-white shadow text-lg">👮</button>
+          <button type="button" data-rank-icon="🛡️" class="rank-icon-btn w-8 h-8 rounded-lg text-lg opacity-60 hover:opacity-100">🛡️</button>
+          <button type="button" data-rank-icon="🦸" class="rank-icon-btn w-8 h-8 rounded-lg text-lg opacity-60 hover:opacity-100">🦸</button>
+          <button type="button" data-rank-icon="👑" class="rank-icon-btn w-8 h-8 rounded-lg text-lg opacity-60 hover:opacity-100">👑</button>
+        </div>
+      </div>
+
+      <div class="mx-auto max-w-md rounded-3xl bg-gradient-to-br from-blue-700 via-sky-600 to-blue-900 p-4 text-white shadow-xl border-4 border-amber-300 text-left mb-4">
+        <div class="flex items-center justify-between border-b border-white/25 pb-2 mb-3">
+          <div>
+            <div class="text-[10px] text-sky-200 font-bold tracking-wider uppercase">CYBER GATEKEEPER ULTIMATE • ว 4.2 ป.4/5</div>
+            <div class="text-xs sm:text-sm font-extrabold">บัตรประจำตัวเจ้าหน้าที่พลเมืองดิจิทัลดีเด่น</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-amber-950 text-[10px] font-extrabold">ULTIMATE</span>
+        </div>
+        <div class="flex items-center gap-3.5">
+          <div id="cardIconDisplay" class="w-16 h-16 rounded-2xl bg-white/95 border-2 border-amber-300 flex items-center justify-center text-4xl shrink-0 shadow">👮</div>
+          <div class="min-w-0 flex-1">
+            <div class="text-[10px] text-sky-200 font-bold">ชื่อเจ้าหน้าที่:</div>
+            <div id="cardOfficerName" class="text-lg font-extrabold text-amber-300 truncate">เจ้าหน้าที่พลเมืองดิจิทัล</div>
+            <div class="flex items-center gap-3 mt-1 text-[11px] font-bold text-sky-100">
+              <span>⭐ ดาว: <strong id="cardStars">15/15</strong></span>
+              <span>🏅 เหรียญตรา: <strong id="cardBadgesCount">0/6</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-left space-y-2 mb-4">
+        <div class="text-xs font-extrabold text-blue-900 mb-1">📊 กราฟความเชี่ยวชาญพลเมืองดิจิทัล 3 ด้าน:</div>
+        <div>
+          <div class="flex justify-between text-[11px] font-bold text-slate-700 mb-0.5"><span>🔒 การปกป้องข้อมูลส่วนตัว</span><span id="statPrivacyPct">100%</span></div>
+          <div class="w-full h-2.5 bg-sky-200 rounded-full overflow-hidden"><div id="statPrivacyBar" class="h-full bg-blue-600 rounded-full" style="width:100%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-[11px] font-bold text-slate-700 mb-0.5"><span>🤝 การเคารพสิทธิและมารยาทการสื่อสาร</span><span id="statRespectPct">100%</span></div>
+          <div class="w-full h-2.5 bg-sky-200 rounded-full overflow-hidden"><div id="statRespectBar" class="h-full bg-emerald-500 rounded-full" style="width:100%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-[11px] font-bold text-slate-700 mb-0.5"><span>🚨 การรับมือภัยไซเบอร์และแจ้งเหตุปลอดภัย</span><span id="statSafetyPct">100%</span></div>
+          <div class="w-full h-2.5 bg-sky-200 rounded-full overflow-hidden"><div id="statSafetyBar" class="h-full bg-rose-500 rounded-full" style="width:100%"></div></div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+        <button id="btnFinaleDays" type="button" class="btn-game w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-blue-800 font-bold text-sm">📅 กลับไปเก็บดาวเพิ่ม</button>
+        <button id="btnFinaleEndless" type="button" class="btn-game btn-orange-3d w-full sm:w-auto text-white font-extrabold px-6 py-2.5 rounded-2xl text-sm">♾️ ลุยโหมดเข้าเวรไม่รู้จบ 90 วิ!</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="endlessEndModal" data-modal="true" class="hidden fixed inset-0 z-[70] bg-slate-900/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-[2rem] shadow-2xl border-4 border-amber-300 max-w-md w-full p-6 text-center animate-modal relative">
+      <button type="button" data-close-modal="endlessEndModal" aria-label="ปิด" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <div class="text-5xl mb-2">⏱️</div>
+      <h2 class="text-2xl font-extrabold text-blue-950 mb-1">หมดเวลาเข้าเวร!</h2>
+      <p class="text-xs text-slate-500 font-medium mb-4">สุดยอดเจ้าหน้าที่ด่านตรวจไซเบอร์ความเร็วสูง!</p>
+      <div class="grid grid-cols-3 gap-2 mb-5">
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-2.5">
+          <div class="text-[11px] font-bold text-blue-700">คะแนนรอบนี้</div>
+          <div id="endFinalScore" class="text-xl font-extrabold text-blue-800">0</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5">
+          <div class="text-[11px] font-bold text-emerald-700">ตรวจถูก</div>
+          <div id="endFinalCorrect" class="text-xl font-extrabold text-emerald-700">0</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5">
+          <div class="text-[11px] font-bold text-amber-700">สถิติสูงสุด</div>
+          <div id="endFinalBest" class="text-xl font-extrabold text-amber-600">0</div>
+        </div>
+      </div>
+      <div class="flex justify-center gap-2.5">
+        <button id="btnEndlessHome" type="button" class="btn-game px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">หน้าแรก</button>
+        <button id="btnEndlessRetry" type="button" class="btn-game btn-blue-3d text-white font-extrabold px-6 py-2.5 rounded-2xl text-sm">♾️ เข้าเวรใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmResetModal" data-modal="true" class="hidden fixed inset-0 z-[75] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-rose-200 max-w-sm w-full p-5 text-center animate-modal relative">
+      <button type="button" data-close-modal="confirmResetModal" aria-label="ปิด" class="absolute top-3 right-3 w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <div class="text-4xl mb-2">⚠️</div>
+      <h3 class="text-lg font-extrabold text-slate-800 mb-1">ยืนยันการล้างสถิติ?</h3>
+      <p class="text-sm text-slate-600 mb-4">ดาว เหรียญตรา และคะแนนสูงสุดทั้งหมดจะถูกรีเซ็ต</p>
+      <div class="flex justify-center gap-2.5">
+        <button type="button" data-close-modal="confirmResetModal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">ยกเลิก</button>
+        <button id="btnDoReset" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">ยืนยันล้างสถิติ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================================
+       * 1. WEB AUDIO API SYNTHESIZER (เสียงสังเคราะห์ครบทุกอุปกรณ์ในตัว 100%)
+       * ========================================================================= */
+      const SoundFX = {
+        ctx: null,
+        muted: false,
+        init() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        },
+        tone(freq, dur = 0.12, type = 'sine', vol = 0.12, delay = 0) {
+          if (this.muted) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+          } catch (_) {}
+        },
+        click()   { this.tone(560, 0.055, 'triangle', 0.1); },
+        paper()   { this.tone(320, 0.06, 'sine', 0.06, 0); this.tone(420, 0.06, 'sine', 0.05, 0.04); },
+        uvDing()  { this.tone(920, 0.09, 'sine', 0.13, 0); this.tone(1380, 0.16, 'sine', 0.13, 0.06); },
+        talk()    { this.tone(420, 0.06, 'triangle', 0.09, 0); this.tone(500, 0.06, 'triangle', 0.09, 0.06); },
+        swat()    { this.tone(720, 0.06, 'sine', 0.11, 0); this.tone(980, 0.08, 'sine', 0.11, 0.04); },
+        walkie()  { this.tone(1100, 0.08, 'square', 0.05, 0); this.tone(880, 0.08, 'square', 0.05, 0.1); },
+        stamp()   { this.tone(140, 0.1, 'triangle', 0.22, 0); this.tone(80, 0.15, 'sine', 0.25, 0.02); },
+        shred() {
+          if (this.muted) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const dur = 0.56;
+            const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (0.6 + 0.4 * Math.sin(i * 0.04));
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            const flt = this.ctx.createBiquadFilter();
+            flt.type = 'bandpass';
+            flt.frequency.value = 1150;
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.14, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+            src.connect(flt); flt.connect(gain); gain.connect(this.ctx.destination);
+            src.start();
+            this.tone(110, 0.48, 'sawtooth', 0.06, 0);
+          } catch (_) {}
+        },
+        siren() {
+          if (this.muted) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(620, now);
+            osc.frequency.linearRampToValueAtTime(940, now + 0.22);
+            osc.frequency.linearRampToValueAtTime(600, now + 0.44);
+            osc.frequency.linearRampToValueAtTime(940, now + 0.66);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+            osc.connect(gain); gain.connect(this.ctx.destination);
+            osc.start(now); osc.stop(now + 0.74);
+            this.tone(95, 0.16, 'square', 0.11, 0.28);
+          } catch (_) {}
+        },
+        correct() { [523.25, 659.25, 783.99].forEach((f, i) => this.tone(f, 0.14, 'triangle', 0.13, i * 0.07)); },
+        wrong()   { this.tone(240, 0.16, 'sawtooth', 0.08, 0); this.tone(185, 0.22, 'sawtooth', 0.08, 0.11); },
+        fanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.14, i * 0.09)); }
+      };
+
+      /* =========================================================================
+       * 2. MODAL MANAGER (ปิดได้ 100% ทุกวิธี: ✕, ปุ่มปิด, Backdrop, ESC)
+       * ========================================================================= */
+      const ModalManager = {
+        open(id) { const el = document.getElementById(id); if (el) el.classList.remove('hidden'); },
+        close(id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); },
+        closeAll() { document.querySelectorAll('[data-modal="true"]').forEach(m => m.classList.add('hidden')); },
+        init() {
+          document.querySelectorAll('[data-close-modal]').forEach(btn => {
+            btn.addEventListener('click', e => {
+              e.stopPropagation();
+              SoundFX.click();
+              this.close(btn.getAttribute('data-close-modal'));
+            });
+          });
+          document.querySelectorAll('[data-modal="true"]').forEach(overlay => {
+            overlay.addEventListener('click', e => {
+              if (e.target === overlay) {
+                SoundFX.click();
+                overlay.classList.add('hidden');
+              }
+            });
+          });
+          document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+              const opens = Array.from(document.querySelectorAll('[data-modal="true"]')).filter(m => !m.classList.contains('hidden'));
+              if (opens.length > 0) {
+                SoundFX.click();
+                opens[opens.length - 1].classList.add('hidden');
+              }
+            }
+          });
+        }
+      };
+
+      /* =========================================================================
+       * 3. 12 DISTINCT SVG CHARACTERS + 4 LIVE EXPRESSIONS
+       * ========================================================================= */
+      const CHARACTERS = {
+        tonkla:   { name: 'น้องต้นกล้า',   role: 'นักเรียน ป.4/1',        bg: '#dbeafe', shirt: '#2563eb', hair: '#1e293b', skin: '#fde68a', acc: 'cap' },
+        mali:     { name: 'น้องมะลิ',      role: 'นักเรียน ป.4/2',        bg: '#fce7f3', shirt: '#ec4899', hair: '#451a03', skin: '#fde68a', acc: 'bow' },
+        punpun:   { name: 'น้องปันปัน',    role: 'เพื่อนร่วมห้อง',         bg: '#e0f2fe', shirt: '#0ea5e9', hair: '#334155', skin: '#fed7aa', acc: 'round_glasses' },
+        senior:   { name: 'รุ่นพี่สายแอบ',  role: 'รุ่นพี่ ป.6',           bg: '#f3e8ff', shirt: '#7c3aed', hair: '#1e1b4b', skin: '#fde68a', acc: 'beanie' },
+        teacher:  { name: 'คุณครูใจดี',    role: 'ครูประจำชั้น',          bg: '#dcfce7', shirt: '#059669', hair: '#334155', skin: '#fed7aa', acc: 'glasses' },
+        praew:    { name: 'พี่แพรว',       role: 'บรรณารักษ์',            bg: '#fef9c3', shirt: '#ca8a04', hair: '#713f12', skin: '#fde68a', acc: 'bun' },
+        itstaff:  { name: 'พี่ไอที',       role: 'เจ้าหน้าที่ห้องคอมพ์',   bg: '#cffafe', shirt: '#0891b2', hair: '#0f172a', skin: '#fed7aa', acc: 'headset' },
+        mom:      { name: 'คุณแม่',        role: 'ผู้ปกครอง',             bg: '#ffedd5', shirt: '#ea580c', hair: '#451a03', skin: '#fed7aa', acc: 'earrings' },
+        spambot:  { name: 'บอทสแปม-99',    role: 'หุ่นยนต์ส่งลูกโซ่',      bg: '#fef3c7', shirt: '#d97706', hair: '#64748b', skin: '#cbd5e1', acc: 'bot' },
+        gamer:    { name: 'เกมเมอร์สายปั่น', role: 'คนส่งคำเชิญเกมรัวๆ',   bg: '#ede9fe', shirt: '#6d28d9', hair: '#0f172a', skin: '#fde68a', acc: 'gaming_headset' },
+        fakenews: { name: 'นักข่าวปลอม',   role: 'คนปล่อยข่าวลือ',        bg: '#fee2e2', shirt: '#b91c1c', hair: '#334155', skin: '#fcd34d', acc: 'press_hat' },
+        stranger: { name: 'คนแปลกหน้า',    role: 'มิจฉาชีพ / ไม่รู้จัก',   bg: '#fee2e2', shirt: '#1e293b', hair: '#0f172a', skin: '#fcd34d', acc: 'shady' }
+      };
+
+      const MOOD_TH = {
+        normal: 'สีหน้า: ปกติ',
+        sweat:  'สีหน้า: เหงื่อตก 😓',
+        happy:  'สีหน้า: ยิ้มดีใจ 😊',
+        shock:  'สีหน้า: ตกใจมาก! 😱'
+      };
+
+      function renderCharacterSvg(charKey, mood = 'normal') {
+        const c = CHARACTERS[charKey] || CHARACTERS.tonkla;
+        if (c.acc === 'bot') {
+          const eyeColor = mood === 'shock' ? '#ef4444' : (mood === 'happy' ? '#22c55e' : '#fbbf24');
+          return `
+            <svg class="w-full h-full drop-shadow" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="54" fill="${c.bg}" stroke="#f59e0b" stroke-width="3"/>
+              <line x1="60" y1="12" x2="60" y2="28" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="60" cy="12" r="6" fill="${mood === 'shock' ? '#ef4444' : '#f59e0b'}"/>
+              <rect x="28" y="28" width="64" height="48" rx="14" fill="#94a3b8" stroke="#334155" stroke-width="3"/>
+              <rect x="36" y="38" width="48" height="22" rx="8" fill="#0f172a"/>
+              <circle cx="48" cy="49" r="${mood === 'shock' ? 6.5 : 5}" fill="${eyeColor}"/>
+              <circle cx="72" cy="49" r="${mood === 'shock' ? 6.5 : 5}" fill="${eyeColor}"/>
+              <rect x="46" y="65" width="28" height="5" rx="2.5" fill="#334155"/>
+              <path d="M26,108 Q60,82 94,108" fill="${c.shirt}" stroke="#78350f" stroke-width="3"/>
+              ${mood === 'sweat' ? `<path d="M90,34 Q96,44 90,48 Q84,44 90,34 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>` : ''}
+            </svg>`;
+        }
+
+        let mouth = `<path d="M51,65 Q60,71 69,65" fill="none" stroke="#92400e" stroke-width="2.6" stroke-linecap="round"/>`;
+        if (mood === 'happy') mouth = `<path d="M49,63 Q60,75 71,63 Z" fill="#fb7185" stroke="#9f1239" stroke-width="2"/>`;
+        else if (mood === 'sweat') mouth = `<path d="M51,68 Q60,64 69,68" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>`;
+        else if (mood === 'shock') mouth = `<ellipse cx="60" cy="67" rx="6" ry="8" fill="#7f1d1d"/>`;
+
+        return `
+          <svg class="w-full h-full drop-shadow" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="54" fill="${c.bg}" stroke="#93c5fd" stroke-width="3"/>
+            <path d="M22,110 Q60,78 98,110" fill="${c.shirt}" stroke="#1e293b" stroke-width="2.4"/>
+            <rect x="52" y="72" width="16" height="14" rx="5" fill="${c.skin}"/>
+            ${c.acc === 'bow' || c.acc === 'earrings' ? `<circle cx="30" cy="54" r="14" fill="${c.hair}"/><circle cx="90" cy="54" r="14" fill="${c.hair}"/>` : ''}
+            ${c.acc === 'bun' ? `<circle cx="60" cy="20" r="12" fill="${c.hair}"/>` : ''}
+            ${c.acc === 'shady' ? `<path d="M24,62 Q24,18 60,18 Q96,18 96,62 L90,82 L30,82 Z" fill="#1e293b"/>` : ''}
+            <circle cx="60" cy="53" r="25" fill="${c.skin}" stroke="#b45309" stroke-width="2"/>
+            ${c.acc !== 'shady' ? `<path d="M34,49 Q39,23 60,23 Q81,23 86,49 Q73,35 60,37 Q47,35 34,49 Z" fill="${c.hair}"/>` : ''}
+            ${c.acc === 'cap' ? `<path d="M34,37 Q60,17 86,37 Z" fill="#2563eb"/><rect x="30" y="35" width="60" height="7" rx="3.5" fill="#1d4ed8"/>` : ''}
+            ${c.acc === 'bow' ? `<circle cx="33" cy="36" r="6" fill="#f43f5e"/><circle cx="87" cy="36" r="6" fill="#f43f5e"/>` : ''}
+            ${c.acc === 'beanie' ? `<path d="M35,38 Q60,12 85,38 Z" fill="#7c3aed"/><rect x="34" y="34" width="52" height="8" rx="4" fill="#5b21b6"/>` : ''}
+            ${c.acc === 'press_hat' ? `<rect x="30" y="30" width="60" height="10" rx="4" fill="#334155"/><rect x="40" y="20" width="40" height="14" rx="4" fill="#475569"/><rect x="49" y="23" width="22" height="8" rx="2" fill="#ffffff"/>` : ''}
+            ${c.acc === 'headset' || c.acc === 'gaming_headset' ? `
+              <path d="M33,52 A27,27 0 0,1 87,52" fill="none" stroke="${c.acc === 'gaming_headset' ? '#7c3aed' : '#0891b2'}" stroke-width="5"/>
+              <rect x="28" y="45" width="8" height="16" rx="4" fill="${c.acc === 'gaming_headset' ? '#a855f7' : '#06b6d4'}"/>
+              <rect x="84" y="45" width="8" height="16" rx="4" fill="${c.acc === 'gaming_headset' ? '#a855f7' : '#06b6d4'}"/>
+            ` : ''}
+            ${c.acc === 'shady' ? `
+              <rect x="40" y="46" width="17" height="10" rx="3" fill="#0f172a"/>
+              <rect x="63" y="46" width="17" height="10" rx="3" fill="#0f172a"/>
+              <line x1="57" y1="50" x2="63" y2="50" stroke="#0f172a" stroke-width="2.5"/>
+            ` : `
+              <circle cx="49" cy="53" r="${mood === 'shock' ? 4.8 : 3.5}" fill="#0f172a"/>
+              <circle cx="71" cy="53" r="${mood === 'shock' ? 4.8 : 3.5}" fill="#0f172a"/>
+              <circle cx="50.2" cy="51.8" r="1.2" fill="#ffffff"/>
+              <circle cx="72.2" cy="51.8" r="1.2" fill="#ffffff"/>
+            `}
+            ${c.acc === 'glasses' || c.acc === 'round_glasses' ? `
+              <circle cx="49" cy="53" r="8" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+              <circle cx="71" cy="53" r="8" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+              <line x1="57" y1="53" x2="63" y2="53" stroke="#1e293b" stroke-width="2.2"/>
+            ` : ''}
+            ${mouth}
+            ${mood === 'sweat' ? `<path d="M88,36 Q94,46 88,51 Q82,46 88,36 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>` : ''}
+            ${mood === 'shock' ? `<text x="86" y="34" font-size="20" font-weight="800" fill="#ef4444">!</text>` : ''}
+          </svg>`;
+      }
+
+      /* =========================================================================
+       * 4. 5 DAYS x 5 CASES = 25 CASES WITH DUAL-DOCUMENTS & MONITOR DATA
+       * ========================================================================= */
+      const BADGES_DEF = [
+        { id: 'day1_clear',   icon: '🛡️', name: 'ผู้พิทักษ์ข้อมูล',   desc: 'ผ่านเวรวันที่ 1 สำเร็จ' },
+        { id: 'uv_detective', icon: '🔍', name: 'ตาเหยี่ยว UV',     desc: 'ส่อง UV พบเบาะแสลับครบ 5 ครั้ง' },
+        { id: 'spam_swatter', icon: '💥', name: 'นักตบสแปมไวแสง',  desc: 'ปิดป๊อปอัปสแปมบุกโต๊ะสำเร็จ' },
+        { id: 'walkie_pro',   icon: '📻', name: 'สายด่วนมารยาทงาม', desc: 'ตอบวิทยุสายด่วนถูกต้อง' },
+        { id: 'endless_ace',  icon: '⚡', name: 'เจ้าหน้าที่สายฟ้า', desc: 'ทำคะแนนโหมดไม่รู้จบ 400+' },
+        { id: 'grand_pro',    icon: '👑', name: 'ปรมาจารย์ไซเบอร์', desc: 'ผ่านครบทั้ง 5 วัน (25 เคส)' }
+      ];
+
+      const WALKIE_CALLS = [
+        {
+          caller: '👩‍🏫 คุณครูใจดี ว.2 เรียกเจ้าหน้าที่!',
+          question: 'ถ้าเพื่อนส่งงานกลุ่มช้ากว่ากำหนด เราควรพิมพ์ข้อความทักเพื่อนในแชตกลุ่มอย่างไรจึงจะสุภาพและรู้กาลเทศะ?',
+          options: [
+            { text: '"ทำไมช้าขนาดนี้! รีบๆ ส่งมาสักทีสิ น่ารำคาญ!"', ok: false },
+            { text: '"สวัสดีจ้ะเพื่อน งานส่วนของเพื่อนใกล้เสร็จหรือยัง มีตรงไหนให้เราช่วยไหมจ๊ะ?"', ok: true },
+            { text: 'ส่งสติกเกอร์โกรธรัวๆ 20 อันในกลุ่ม', ok: false }
+          ],
+          explain: 'การสื่อสารอย่างมีมารยาทควรใช้คำพูดสุภาพ ให้กำลังใจ และถามไถ่อย่างเป็นมิตรครับ!'
+        },
+        {
+          caller: '👩 คุณแม่ ว.2 เรียกเจ้าหน้าที่!',
+          question: 'เมื่อลูกเล่นเกมออนไลน์แล้วมีคนไม่รู้จักทักมาขอชื่อจริงและชื่อโรงเรียน ลูกควรทำอย่างไร?',
+          options: [
+            { text: 'บอกแค่ชื่อโรงเรียน ไม่บอกชื่อจริง', ok: false },
+            { text: 'ไม่บอกข้อมูลส่วนตัวใดๆ ไม่โต้ตอบ และรีบแจ้งคุณพ่อคุณแม่หรือคุณครูทันที', ok: true },
+            { text: 'ชวนคุยต่อเพื่อถามว่าเขาเป็นใคร', ok: false }
+          ],
+          explain: 'ห้ามเปิดเผยข้อมูลส่วนตัวกับคนแปลกหน้าออนไลน์ และต้องรีบแจ้งผู้ปกครองหรือคุณครูทันทีครับ!'
+        },
+        {
+          caller: '💻 พี่ไอที ว.2 เรียกเจ้าหน้าที่!',
+          question: 'เมื่อเรียนวิชาคอมพิวเตอร์เสร็จและกำลังจะลุกออกจากเครื่องสาธารณะ สิ่งสำคัญที่สุดที่ต้องทำคืออะไร?',
+          options: [
+            { text: 'กดออกจากระบบ (Log Out) ทุกบัญชีที่ใช้งานไว้ให้เรียบร้อย', ok: true },
+            { text: 'พับหน้าจอลงเฉยๆ เพื่อนคนต่อไปจะได้ใช้งานง่าย', ok: false },
+            { text: 'จดรหัสผ่านแปะไว้ข้างจอเผื่อสัปดาห์หน้าลืม', ok: false }
+          ],
+          explain: 'ต้องกดออกจากระบบ (Log Out) ทุกครั้งเพื่อป้องกันไม่ให้ผู้อื่นมาแอบใช้บัญชีของเราครับ!'
+        }
+      ];
+
+      const DAYS = [
+        // ==================== DAY 1 ====================
+        {
+          day: 1, title: 'ปกป้องข้อมูลส่วนตัว & Log Out',
+          tip: '📌 กฎเหล็กวันแรก: ออกจากระบบ (Log Out) ทุกครั้ง ไม่บอกรหัสผ่าน/เลขบัตรประชาชน 13 หลัก และไม่แปะรหัสผ่านไว้ที่สาธารณะ!',
+          rules: [
+            { id: 'r1', icon: '✅', text: 'ผ่านได้: ปลอดภัย สุภาพ ล็อกเอาต์ครบ' },
+            { id: 'r2', icon: '🔒', text: 'เตือนแก้ไข: ลืม Log Out / โพสต์อิทรหัส / ร่างโพสต์หลุดข้อมูล' },
+            { id: 'r3', icon: '🚨', text: 'ไซเรน: หลอกขอรหัสผ่านหรือเลขบัตร ปชช.' }
+          ],
+          cases: [
+            {
+              id: 'd1c1', char: 'tonkla', cat: 'privacy', answer: 'warn', ruleId: 'r2',
+              monitor: { id: 'tonkla_p4', role: 'นักเรียน ป.4/1', status: '⚠️ ยังล็อกอินค้าง!' },
+              refTitle: '🪪 บันทึกเครื่อง #04',
+              refLines: ['เจ้าของ: ด.ช.ต้นกล้า', 'เครื่อง: ห้องคอมพ์ #04', 'สถานะ: ยังไม่ Log Out!'],
+              matchNote: 'ชื่อตรงกัน แต่ยังไม่ได้กด Log Out!',
+              speech: 'เรียนคอมพ์เสร็จแล้วครับ กำลังจะลุกไปเข้าแถวแล้ว!',
+              interrogate: 'เอ๊ะ... ผมปิดหน้าต่างเว็บไปแล้วนะ แต่... เหมือนจะยังไม่ได้กด Log Out ครับ 😓',
+              interrogateSweat: true,
+              docIcon: '🖥️', docTitle: 'หน้าจอคอมพิวเตอร์เครื่องที่ 4', docColor: 'bg-sky-600', docTag: 'ห้องคอมพ์',
+              specialAction: { icon: '🔒', text: 'ช่วยกดปุ่ม Log Out ให้เพื่อน (+30 โบนัส)', doneText: '✅ กด Log Out ให้เรียบร้อยแล้ว! (ปั๊มเตือนเพื่อนด้วยนะ)' },
+              bodyHtml: `
+                <div class="bg-slate-900 text-white rounded-2xl p-3 text-sm space-y-2">
+                  <div class="flex justify-between text-sky-300 border-b border-slate-700 pb-1 text-xs"><span>🌐 ระบบส่งงานโรงเรียน</span><span>เครื่อง #04</span></div>
+                  <div>ผู้ใช้งาน: <strong>tonkla_p4</strong></div>
+                  <div class="uv-hotspot p-2 rounded-xl bg-slate-800 border border-slate-700 cursor-pointer" data-clue="ยังเข้าสู่ระบบค้างไว้! ลืมกด Log Out">
+                    <span class="text-amber-300 font-bold text-xs">สถานะบัญชี: </span>
+                    <span class="uv-secret px-2 py-0.5 rounded bg-rose-500 text-white text-xs font-extrabold">⚠️ ยังไม่ได้ออกจากระบบ!</span>
+                  </div>
+                </div>`,
+              hint: 'ลองเปิด 🔍 ส่อง UV ดูที่ "สถานะบัญชี" หรือคลิกดูมอนิเตอร์บัญชีด้านบนขวาสิครับ น้องต้นกล้าลืมทำอะไร?',
+              reason: 'ต้องปั๊ม "🔒 เตือนแก้ไข / Log Out" เพราะเมื่อเลิกใช้คอมพิวเตอร์สาธารณะ ต้องออกจากระบบทุกครั้ง'
+            },
+            {
+              id: 'd1c2', char: 'mali', cat: 'privacy', answer: 'warn', ruleId: 'r2',
+              monitor: { id: 'mali_p42', role: 'นักเรียน ป.4/2', status: 'กำลังร่างโพสต์' },
+              refTitle: '📋 กฎข้อมูลส่วนตัว',
+              refLines: ['เลขบัตร ปชช. 13 หลัก', '= ข้อมูลลับเฉพาะตัว', 'ห้ามโพสต์ลงโซเชียล!'],
+              matchNote: 'พบร่างโพสต์กำลังจะเปิดเผยเลข 13 หลัก!',
+              speech: 'หนูเพิ่งทำบัตรประชาชนใหม่ค่ะ กำลังจะกดโพสต์อวดเพื่อนในกลุ่ม!',
+              interrogate: 'หนูแค่ถ่ายรูปบัตรชัดๆ เองค่ะ ไม่รู้ว่าเลข 13 หลักมันอันตรายด้วย 😓',
+              interrogateSweat: true,
+              docIcon: '📱', docTitle: 'ร่างโพสต์โซเชียล (ยังไม่เผยแพร่)', docColor: 'bg-indigo-600', docTag: 'ร่างโพสต์',
+              specialAction: { icon: '🏷️', text: 'แปะสติกเกอร์ปิดบังเลขบัตร (+30 โบนัส)', doneText: '✅ แปะสติกเกอร์ปิดเลขบัตรแล้ว! (ปั๊มเตือนให้น้องระวังด้วยนะ)' },
+              bodyHtml: `
+                <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 space-y-2">
+                  <div class="text-xs font-bold text-indigo-900">📝 แคปชัน: "เย้! ได้บัตรใหม่แล้วจ้า 😊"</div>
+                  <div class="uv-hotspot p-2.5 rounded-xl bg-white border border-sky-200 cursor-pointer" data-clue="ติดเลขบัตรประชาชน 13 หลักชัดเจนในรูป!">
+                    <div class="text-xs text-slate-500">🪪 ข้อมูลบนบัตร:</div>
+                    <div class="uv-secret text-sm font-extrabold text-rose-600 tracking-wider">1-9099-00123-45-6</div>
+                  </div>
+                </div>`,
+              hint: 'ใช้ 🔍 ส่อง UV ดูข้อมูลบนบัตรประชาชนที่น้องกำลังจะโพสต์สิครับ มีข้อมูลส่วนตัวสำคัญติดอยู่ไหม?',
+              reason: 'ต้องปั๊ม "🔒 เตือนแก้ไข" เพื่อให้น้องปิดบังเลขประจำตัวประชาชน 13 หลัก ห้ามเปิดเผยลงอินเทอร์เน็ต'
+            },
+            {
+              id: 'd1c3', char: 'stranger', cat: 'safety', answer: 'siren', ruleId: 'r3',
+              monitor: { id: 'FreeDiamond99', role: 'ไม่พบในระบบ รร.', status: '🚨 บัญชีต้องสงสัย' },
+              refTitle: '🛡️ ระบบตรวจยืนยัน',
+              refLines: ['บัญชี: ไม่ใช่คนใน รร.', 'ประวัติ: หลอกขอรหัส', 'ความเสี่ยง: สูงมาก!'],
+              matchNote: 'บัญชีแปลกหน้า ไม่ใช่แอดมินจริง!',
+              speech: 'น้องครับ พี่จะแจกเพชรเกมฟรี 5,000 เพชร ขอแค่รหัสผ่านบัญชีหน่อยนะ!',
+              interrogate: 'รีบส่งรหัสผ่านมาก่อนสิ! อย่าถามเยอะ เดี๋ยวอดได้ของฟรีนะ!',
+              interrogateSweat: true,
+              docIcon: '💬', docTitle: 'แชตจากคนไม่รู้จัก', docColor: 'bg-rose-600', docTag: 'แชตด่วน',
+              bodyHtml: `
+                <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 space-y-2">
+                  <div class="bg-white rounded-xl p-2.5 font-semibold text-slate-800">"ส่ง <span class="text-rose-600 font-extrabold">รหัสผ่านบัญชี</span> มาให้พี่ด่วนเลย จะเติมเพชรให้ฟรี!"</div>
+                  <div class="uv-hotspot p-2 rounded-xl bg-white border border-rose-200 cursor-pointer" data-clue="เว็บปลอมหลอกขโมยรหัสผ่าน!">
+                    <span class="text-xs text-slate-500">ลิงก์แนบ: </span>
+                    <span class="uv-secret text-xs font-extrabold text-rose-600">http://steal-pass-fake.xyz</span>
+                  </div>
+                </div>`,
+              hint: 'คนแปลกหน้ามาหลอกขอ "รหัสผ่าน" แลกของฟรี แบบนี้เป็นภัยร้ายแรง ต้องกดปุ่มไหนทันทีครับ?',
+              reason: 'ต้องกด "🚨 ไซเรนแจ้งครู/ผู้ปกครอง" ทันที! ห้ามบอกรหัสผ่านให้ใครเด็ดขาด'
+            },
+            {
+              id: 'd1c4', char: 'itstaff', cat: 'privacy', answer: 'approve', ruleId: 'r1',
+              monitor: { id: 'it_school_01', role: 'เจ้าหน้าที่ รร.', status: '✅ ยืนยันตัวตนแล้ว' },
+              refTitle: '🪪 บัตรเจ้าหน้าที่ รร.',
+              refLines: ['ชื่อ: พี่ไอที (ฝ่ายคอมพ์)', 'รหัส: SCH-IT-01 ✓', 'ขอรหัส นร.: ไม่ขอ ✓'],
+              matchNote: 'รหัสเจ้าหน้าที่ตรงกับระบบโรงเรียน ✓',
+              speech: 'สวัสดีครับ พี่มาอัปเดตโปรแกรมป้องกันไวรัสให้เครื่องห้องคอมพ์ครับ',
+              interrogate: 'พี่มีบัตรเจ้าหน้าที่โรงเรียน และไม่ได้ขอรหัสผ่านนักเรียนครับ ปลอดภัย 100%!',
+              interrogateSweat: false,
+              docIcon: '🪪', docTitle: 'ใบอนุญาตปฏิบัติงานห้องคอมพิวเตอร์', docColor: 'bg-emerald-600', docTag: 'เจ้าหน้าที่',
+              bodyHtml: `
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-1.5">
+                  <div class="text-xs font-extrabold text-emerald-800">💻 ฝ่ายเทคโนโลยีสารสนเทศ (รหัส SCH-IT-01 ✓)</div>
+                  <div class="bg-white rounded-xl p-2.5 text-slate-700 font-semibold">"อัปเดตแอนตี้ไวรัสประจำเดือน ไม่มีการขอรหัสผ่านส่วนตัวของนักเรียน"</div>
+                </div>`,
+              hint: 'ลองเทียบข้อมูลบัตรเจ้าหน้าที่กับมอนิเตอร์ด้านบนดูครับ ตรงกันและปลอดภัยใช่ไหม?',
+              reason: 'ต้องปั๊ม "✅ ผ่านได้" เพราะเป็นเจ้าหน้าที่โรงเรียนที่ยืนยันตัวตนแล้วและปฏิบัติงานอย่างปลอดภัย'
+            },
+            {
+              id: 'd1c5', char: 'punpun', cat: 'privacy', answer: 'warn', ruleId: 'r2',
+              monitor: { id: 'punpun_p4', role: 'นักเรียน ป.4/1', status: '✅ Log Out แล้ว' },
+              refTitle: '📋 ตรวจพื้นที่โต๊ะ #07',
+              refLines: ['บัญชี: ออกจากระบบแล้ว', 'หมายเหตุ: มีกระดาษโน้ต', 'แปะอยู่ที่ขอบหน้าจอ!'],
+              matchNote: 'ออกจากระบบแล้ว แต่แปะรหัสผ่านไว้ข้างจอ!',
+              speech: 'เราออกจากระบบเรียบร้อยแล้วนะ ไม่ลืมอะไรแน่นอน!',
+              interrogate: 'อ้าว... กระดาษสีเหลืองข้างจอเหรอ? เราจดรหัสผ่านไว้กันลืมน่ะ 😓',
+              interrogateSweat: true,
+              docIcon: '🖥️', docTitle: 'โต๊ะคอมพิวเตอร์เครื่องที่ 7', docColor: 'bg-sky-700', docTag: 'ตรวจโต๊ะ',
+              bodyHtml: `
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 space-y-2">
+                  <div class="text-xs font-bold text-emerald-700">✅ สถานะเครื่อง: ออกจากระบบแล้ว</div>
+                  <div class="uv-hotspot p-2.5 rounded-xl bg-amber-100/80 border border-amber-300 cursor-pointer" data-clue="มีโพสต์อิทจดรหัสผ่านแปะไว้ที่ขอบจอ!">
+                    <div class="text-xs font-bold text-amber-900">📝 กระดาษโน้ตมุมขวาล่างของจอ:</div>
+                    <div class="uv-secret text-sm font-extrabold text-rose-600">🔑 Pass: Punpun2026</div>
+                  </div>
+                </div>`,
+              hint: 'ลองใช้ 🔍 ส่อง UV ดูที่ "กระดาษโน้ตมุมขวาล่าง" สิครับ น้องปันปันเผลอแปะอะไรไว้?',
+              reason: 'ต้องปั๊ม "🔒 เตือนแก้ไข" ห้ามจดรหัสผ่านแปะไว้ที่หน้าจอหรือที่สาธารณะเด็ดขาด'
+            }
+          ]
+        },
+
+        // ==================== DAY 2 ====================
+        {
+          day: 2, title: 'สแปม ลูกโซ่ ข่าวปลอม & คำเชิญเกม',
+          tip: '📌 ไม่สร้างความเดือดร้อนให้ผู้อื่นด้วยการส่งสแปม ข้อความลูกโซ่ ข่าวปลอม หรือส่งคำเชิญเล่นเกมรัวๆ!',
+          rules: [
+            { id: 'r1', icon: '✅', text: 'ผ่านได้: ข้อความ/ไฟล์งานสุภาพ ปลอดภัย' },
+            { id: 'r2', icon: '🗑️', text: 'ย่อยทิ้ง: สแปม / ลูกโซ่ / ข่าวปลอม / ชวนเล่นเกมรัวๆ' },
+            { id: 'r3', icon: '🚨', text: 'ไซเรน: หลอกขอข้อมูลลับหรือภัยอันตราย' }
+          ],
+          cases: [
+            {
+              id: 'd2c1', char: 'spambot', cat: 'respect', answer: 'shred', ruleId: 'r2',
+              monitor: { id: 'bot_chain_99', role: 'หุ่นยนต์อัตโนมัติ', status: '⚠️ ส่งข้อความซ้ำ 99+' },
+              refTitle: '🤖 บันทึกการส่งข้อความ',
+              refLines: ['ประเภท: ส่งต่อลูกโซ่', 'จำนวนส่ง: 99+ ครั้ง/นาที', 'สถานะ: รบกวนผู้อื่น!'],
+              matchNote: 'ยืนยันว่าเป็นบอทส่งข้อความลูกโซ่!',
+              speech: 'รีบส่งต่อข้อความนี้ให้เพื่อน 10 คนทันที ไม่งั้นพรุ่งนี้จะโชคร้าย!',
+              interrogate: 'บี๊บๆ! ถ้าไม่ส่งต่อ ระบบจะส่งข้อความกวนใจไปเรื่อยๆ นะ!',
+              interrogateSweat: true,
+              spamPopups: ['🎁 คลิกด่วน! โชคดี 100%', '🔗 ส่งต่อครบ 10 คนรับพร!'],
+              docIcon: '🔗', docTitle: 'ข้อความส่งต่อ (Forwarded 99+)', docColor: 'bg-amber-600', docTag: 'ลูกโซ่',
+              bodyHtml: `
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
+                  <div class="bg-white rounded-xl p-2.5 font-semibold text-slate-800">"ด่วน!! ต้อง <span class="text-rose-600 font-extrabold">ส่งต่อให้เพื่อน 10 คนภายใน 5 นาที</span> ไม่งั้นพรุ่งนี้จะสอบตก!"</div>
+                </div>`,
+              hint: 'ข้อความที่บังคับให้ส่งต่อให้ครบ 10 คนคือข้อความลูกโซ่ที่สร้างความรำคาญ ควรโยนลงเครื่องไหนครับ?',
+              reason: 'ต้องนำเข้า "🗑️ เครื่องย่อยเอกสาร" ไม่เชื่อและไม่ส่งต่อข้อความลูกโซ่ที่รบกวนผู้อื่น'
+            },
+            {
+              id: 'd2c2', char: 'gamer', cat: 'respect', answer: 'shred', ruleId: 'r2',
+              monitor: { id: 'pro_gamer_x', role: 'เพื่อนต่างห้อง', status: '⚠️ ส่งคำเชิญ 30 ครั้ง' },
+              refTitle: '📊 สถิติแชตกลุ่มเรียน',
+              refLines: ['ห้อง: กลุ่มส่งการบ้าน', 'คำเชิญเกม: 30 ข้อความ', 'ผลกระทบ: รบกวนเพื่อน!'],
+              matchNote: 'ส่งคำเชิญเกมรัวๆ ในกลุ่มเรียน!',
+              speech: 'มาเล่นเกมกัน! เดี๋ยวกดส่งคำเชิญเล่นเกมรัวๆ เข้ากลุ่มส่งการบ้านเลยนะ!',
+              interrogate: 'ก็อยากชวนเพื่อนเล่นเกมนี่นา ส่งแค่ 30 ครั้งเอง!',
+              interrogateSweat: true,
+              spamPopups: ['🎮 ชวนเล่นเกม #1', '🎮 ชวนเล่นเกม #2'],
+              docIcon: '🎮', docTitle: 'แจ้งเตือนคำเชิญเล่นเกม (30 ข้อความ)', docColor: 'bg-purple-600', docTag: 'สแปมเกม',
+              bodyHtml: `
+                <div class="bg-purple-50 border border-purple-200 rounded-2xl p-3 space-y-1.5 text-sm font-bold text-purple-900">
+                  <div class="bg-white p-2 rounded-xl border border-purple-200">🎮 ชวนคุณเล่น SuperFight! (10:01)</div>
+                  <div class="bg-white p-2 rounded-xl border border-purple-200">🎮 ชวนคุณเล่น SuperFight! ... (+28 ข้อความ)</div>
+                </div>`,
+              hint: 'การส่งคำเชิญเล่นเกมรัวๆ เข้ากลุ่มจนรบกวนผู้อื่น ถือเป็นสแปม ควรจัดการด้วยอุปกรณ์ไหนครับ?',
+              reason: 'ต้องนำเข้า "🗑️ เครื่องย่อยเอกสาร" เพราะการส่งคำเชิญเล่นเกมรัวๆ สร้างความเดือดร้อนรำคาญให้ผู้อื่น'
+            },
+            {
+              id: 'd2c3', char: 'praew', cat: 'respect', answer: 'approve', ruleId: 'r1',
+              monitor: { id: 'lib_praew', role: 'บรรณารักษ์ รร.', status: '✅ บัญชีทางการ' },
+              refTitle: '📖 ทะเบียนห้องสมุด',
+              refLines: ['ผู้ส่ง: พี่แพรว (บรรณารักษ์)', 'เนื้อหา: หนังสือนิทานใหม่', 'ความปลอดภัย: 100% ✓'],
+              matchNote: 'บัญชีห้องสมุดโรงเรียนตัวจริง ✓',
+              speech: 'สวัสดีจ้ะเด็กๆ พี่แพรวส่งรายชื่อหนังสือนิทานมาใหม่ในห้องสมุดมาฝากจ้า!',
+              interrogate: 'เป็นประกาศกิจกรรมรักการอ่านของห้องสมุดโรงเรียนจ้ะ ไม่มีโฆษณาแฝงเลย!',
+              interrogateSweat: false,
+              docIcon: '📚', docTitle: 'ข่าวประชาสัมพันธ์ห้องสมุด', docColor: 'bg-emerald-600', docTag: 'ห้องสมุด',
+              bodyHtml: `
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-1.5">
+                  <div class="text-xs font-extrabold text-emerald-800">📖 ห้องสมุดโรงเรียน (ยืนยันแล้ว ✓)</div>
+                  <div class="bg-white rounded-xl p-2.5 font-semibold text-slate-700">"เชิญชวนนักเรียน ป.4 ยืมหนังสือนิทานวิทยาศาสตร์ชุดใหม่ได้ตั้งแต่สัปดาห์นี้ค่ะ"</div>
+                </div>`,
+              hint: 'ข้อความจากพี่แพรวบรรณารักษ์เป็นข่าวสารที่มีประโยชน์และปลอดภัยใช่ไหมครับ?',
+              reason: 'ต้องปั๊ม "✅ ผ่านได้" เป็นข้อมูลที่เป็นประโยชน์ สุภาพ และปลอดภัยจากห้องสมุดโรงเรียน'
+            },
+            {
+              id: 'd2c4', char: 'fakenews', cat: 'respect', answer: 'shred', ruleId: 'r2',
+              monitor: { id: 'viral_fake88', role: 'เพจข่าวลือ', status: '⚠️ ไม่ยืนยันแหล่งข่าว' },
+              refTitle: '📰 ระบบเช็กข่าวจริง',
+              refLines: ['ประกาศ รร.: ไม่มีวันหยุด', 'แหล่งที่มา: แต่งเรื่องเอง', 'ผลตรวจ: ข่าวปลอม!'],
+              matchNote: 'ไม่มีประกาศจริงจากโรงเรียน เป็นข่าวปลอม!',
+              speech: 'ข่าวด่วนจ้า! พรุ่งนี้โรงเรียนปิด 1 เดือนเพราะยานต่างดาวบุก รีบแชร์เลย!',
+              interrogate: 'แฮะๆ ก็แต่งเรื่องขึ้นมาเองแหละ จะได้มีคนกดไลก์เยอะๆ! 😓',
+              interrogateSweat: true,
+              spamPopups: ['📰 แชร์ด่วน! ข่าวช็อกโลก'],
+              docIcon: '📰', docTitle: 'โพสต์ข่าวลือออนไลน์', docColor: 'bg-rose-600', docTag: 'ข่าวปลอม',
+              bodyHtml: `
+                <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 space-y-2">
+                  <div class="text-sm font-extrabold text-rose-800">🚨 ด่วน! ประกาศหยุดเรียน 1 เดือนทั่วประเทศ!</div>
+                  <div class="uv-hotspot p-2 rounded-xl bg-white border border-rose-200 cursor-pointer" data-clue="แหล่งที่มาปลอม! แต่งเรื่องเท็จขึ้นเองทั้งหมด">
+                    <span class="text-xs text-slate-500">แหล่งข่าวอ้างอิง: </span>
+                    <span class="uv-secret text-xs font-extrabold text-rose-600">❌ ไม่มีประกาศจริง (ข้อความเท็จ)</span>
+                  </div>
+                </div>`,
+              hint: 'ใช้ 🔍 ส่อง UV ดู "แหล่งข่าวอ้างอิง" หรือเทียบกับระบบเช็กข่าวจริงด้านข้างสิครับ ข่าวปลอมควรเอาไปทำอะไร?',
+              reason: 'ต้องนำเข้า "🗑️ เครื่องย่อยเอกสาร" เราต้องไม่สร้างข้อความเท็จและไม่ส่งต่อข่าวปลอมให้ผู้อื่น'
+            },
+            {
+              id: 'd2c5', char: 'teacher', cat: 'respect', answer: 'approve', ruleId: 'r1',
+              monitor: { id: 'kru_jaidee', role: 'ครูประจำชั้น ป.4', status: '✅ บัญชีโรงเรียน ✓' },
+              refTitle: '🏫 ทะเบียนบุคลากร',
+              refLines: ['ชื่อ: คุณครูใจดี', 'บัญชี: kru_jaidee ✓', 'ลิงก์: เว็บโรงเรียนตรง'],
+              matchNote: 'บัญชีคุณครูตัวจริงและลิงก์ปลอดภัย ✓',
+              speech: 'ครูส่งลิงก์แบบฝึกหัดทบทวนวิทยาการคำนวณไว้ให้ในห้องเรียนออนไลน์นะจ๊ะ',
+              interrogate: 'เป็นลิงก์เว็บของโรงเรียนโดยตรง ปลอดภัยแน่นอนจ้ะ!',
+              interrogateSweat: false,
+              docIcon: '📝', docTitle: 'แบบฝึกหัดจากคุณครูประจำชั้น', docColor: 'bg-blue-600', docTag: 'การเรียน',
+              bodyHtml: `
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 space-y-1.5">
+                  <div class="text-xs font-extrabold text-blue-800">👩‍🏫 ครูใจดี (บัญชีโรงเรียน ✓)</div>
+                  <div class="bg-white rounded-xl p-2.5 font-semibold text-slate-700">"นักเรียนสามารถฝึกทำแบบฝึกหัดบทที่ 5 ได้ที่ระบบการเรียนรู้ของโรงเรียนนะคะ"</div>
+                </div>`,
+              hint: 'ประกาศจากคุณครูประจำชั้นที่ยืนยันบัญชีแล้ว ปลอดภัยและมีประโยชน์ใช่ไหมครับ?',
+              reason: 'ต้องปั๊ม "✅ ผ่านได้" เป็นข้อความทางการจากคุณครูที่ปลอดภัยและเป็นประโยชน์ต่อการเรียน'
+            }
+          ]
+        },
+
+        // ==================== DAY 3 ====================
+        {
+          day: 3, title: 'เคารพสิทธิผู้อื่น & มารยาทแชต',
+          tip: '📌 ไม่แอบดูการบ้านเพื่อน ไม่ใช้บัญชีของผู้อื่น ไม่ส่งต่อข้อมูลส่วนตัวเพื่อน และสื่อสารอย่างสุภาพรู้กาลเทศะ!',
+          rules: [
+            { id: 'r1', icon: '✅', text: 'ผ่านได้: ใช้บัญชีตัวเอง สุภาพ เคารพสิทธิ' },
+            { id: 'r2', icon: '🔒', text: 'เตือนแก้ไข: พูดจาไม่สุภาพ / ไม่รู้กาลเทศะ' },
+            { id: 'r3', icon: '🗑️', text: 'ย่อยทิ้ง: แอบส่งต่อข้อมูลส่วนตัวเพื่อน' },
+            { id: 'r4', icon: '🚨', text: 'ไซเรน: แอบใช้บัญชีคนอื่น / แอบดูการบ้านเพื่อน' }
+          ],
+          cases: [
+            {
+              id: 'd3c1', char: 'senior', cat: 'respect', answer: 'siren', ruleId: 'r4',
+              monitor: { id: 'tonkla_p4', role: 'เจ้าของ: ป.4/1', status: '🚨 หน้าไม่ตรงบัญชี!' },
+              refTitle: '🪪 ทะเบียนเจ้าของบัญชี',
+              refLines: ['ID: tonkla_p4', 'เจ้าของ: ด.ช.ต้นกล้า ป.4', 'ผู้มายื่น: รุ่นพี่ ป.6!'],
+              matchNote: 'ชื่อบัญชีไม่ตรงกับผู้มาติดต่อ (แอบอ้าง)!',
+              speech: 'พี่ชื่อ "น้องต้นกล้า" ขอเข้าใช้งานระบบส่งการบ้านหน่อยนะ!',
+              interrogate: 'เอ่อ... พี่แค่ยืมรหัสน้องเขามาเข้าแป๊บเดียวเอง น้องเขาไม่รู้หรอก 😓',
+              interrogateSweat: true,
+              docIcon: '🪪', docTitle: 'บัตรเข้าใช้งานระบบคอมพิวเตอร์', docColor: 'bg-purple-600', docTag: 'ตรวจบัญชี',
+              bodyHtml: `
+                <div class="bg-purple-50 border border-purple-200 rounded-2xl p-3 space-y-2">
+                  <div class="text-xs font-bold text-purple-900">ผู้ขอเข้าใช้งาน: รุ่นพี่ ป.6</div>
+                  <div class="uv-hotspot p-2 rounded-xl bg-white border border-purple-200 cursor-pointer" data-clue="แอบใช้ชื่อบัญชีของ น้องต้นกล้า โดยไม่ได้รับอนุญาต!">
+                    <div class="text-xs text-slate-500">เจ้าของบัญชีตัวจริงในระบบ:</div>
+                    <div class="uv-secret text-sm font-extrabold text-rose-600">⚠️ ด.ช.ต้นกล้า ป.4/1 (แอบใช้บัญชีผู้อื่น!)</div>
+                  </div>
+                </div>`,
+              hint: 'เทียบชื่อในมอนิเตอร์และบัตรอ้างอิงดูสิครับ รุ่นพี่กำลังแอบใช้บัญชีของใคร?',
+              reason: 'ต้องกด "🚨 ไซเรนแจ้งครู/ผู้ปกครอง" ห้ามใช้เครื่องคอมพิวเตอร์หรือแอบใช้ชื่อบัญชีของผู้อื่นโดยไม่ได้รับอนุญาต'
+            },
+            {
+              id: 'd3c2', char: 'senior', cat: 'respect', answer: 'siren', ruleId: 'r4',
+              monitor: { id: 'senior_p6', role: 'รุ่นพี่ ป.6', status: '🚨 เปิดไฟล์คนอื่น!' },
+              refTitle: '📂 สิทธิ์เจ้าของไฟล์',
+              refLines: ['ไฟล์: การบ้าน_ป4', 'เจ้าของ: ด.ญ.มะลิ ป.4/2', 'การอนุญาต: ไม่ได้อนุญาต!'],
+              matchNote: 'รุ่นพี่กำลังแอบเปิดไฟล์ส่วนตัวของน้องมะลิ!',
+              speech: 'เพื่อนลุกไปเข้าห้องน้ำพอดี ขอแอบเปิดโฟลเดอร์คัดลอกการบ้านเพื่อนหน่อยนะ!',
+              interrogate: 'ขอดูนิดเดียวเอง ไม่บอกเพื่อนหรอกน่า! 😓',
+              interrogateSweat: true,
+              docIcon: '📂', docTitle: 'หน้าต่างไฟล์ส่วนตัวของเพื่อน', docColor: 'bg-amber-600', docTag: 'ไฟล์ส่วนตัว',
+              bodyHtml: `
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
+                  <div class="text-xs font-extrabold text-amber-900">📁 D:\\งานส่วนตัวของมะลิ\\การบ้าน_ป4</div>
+                  <div class="uv-hotspot p-2 rounded-xl bg-white border border-amber-200 cursor-pointer" data-clue="กำลังแอบคัดลอกการบ้านของผู้อื่นโดยไม่ได้รับอนุญาต!">
+                    <span class="text-xs text-slate-500">คำสั่งที่กำลังทำ: </span>
+                    <span class="uv-secret text-xs font-extrabold text-rose-600">❌ แอบเปิดและคัดลอกการบ้านเพื่อน!</span>
+                  </div>
+                </div>`,
+              hint: 'การแอบเข้าถึงข้อมูลส่วนตัวหรือการบ้านของบุคคลอื่นโดยไม่ได้รับอนุญาต ผิดกฎข้อไหนครับ?',
+              reason: 'ต้องกด "🚨 ไซเรนแจ้งครู/ผู้ปกครอง" เพราะเราต้องไม่เข้าถึงข้อมูลส่วนตัวหรือการบ้านของผู้อื่นโดยไม่ได้รับอนุญาต'
+            },
+            {
+              id: 'd3c3', char: 'tonkla', cat: 'respect', answer: 'warn', ruleId: 'r2',
+              monitor: { id: 'tonkla_p4', role: 'นักเรียน ป.4/1', status: 'กำลังพิมพ์แชต...' },
+              refTitle: '💬 มารยาทการสื่อสาร',
+              refLines: ['ใช้ถ้อยคำสุภาพ', 'ไม่ตำหนิรุนแรง', 'ให้เกียรติเพื่อนในกลุ่ม'],
+              matchNote: 'ใช้ถ้อยคำรุนแรง ไม่สุภาพ (ยังไม่กดส่ง)',
+              speech: 'เพื่อนส่งงานช้าจัง เดี๋ยวพิมพ์ต่อว่าแรงๆ ในกลุ่มห้องเรียนเลย!',
+              interrogate: 'ผมกำลังหงุดหงิดนิดหน่อยครับ ยังไม่ได้กดส่งนะ 😓',
+              interrogateSweat: true,
+              docIcon: '💬', docTitle: 'ร่างข้อความแชตกลุ่ม ป.4/1', docColor: 'bg-orange-600', docTag: 'ตรวจมารยาท',
+              bodyHtml: `
+                <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3 space-y-2">
+                  <div class="bg-white rounded-xl p-2.5 font-bold text-slate-800 border border-orange-200">"ทำไมทำงานช้าขนาดนี้! น่ารำคาญมาก รีบๆ ส่งมาเดี๋ยวนี้เลย!"</div>
+                </div>`,
+              hint: 'ข้อความนี้ใช้ถ้อยคำไม่สุภาพและรุนแรง (ยังไม่ได้กดส่ง) ควรใช้ตรายางอันไหนเตือนให้น้องแก้ไขคำพูดครับ?',
+              reason: 'ต้องปั๊ม "🔒 เตือนแก้ไข" เพื่อให้น้องปรับเปลี่ยนมาใช้คำพูดที่สุภาพ มีมารยาท และให้เกียรติเพื่อน'
+            },
+            {
+              id: 'd3c4', char: 'mali', cat: 'respect', answer: 'shred', ruleId: 'r3',
+              monitor: { id: 'mali_p42', role: 'นักเรียน ป.4/2', status: 'กำลังจะส่งต่อโพสต์' },
+              refTitle: '🛡️ กฎสิทธิส่วนตัวเพื่อน',
+              refLines: ['ที่อยู่บ้าน/เบอร์โทรเพื่อน', '= ข้อมูลส่วนตัวของผู้อื่น', 'ห้ามส่งต่อเด็ดขาด!'],
+              matchNote: 'โพสต์นี้มีที่อยู่และเบอร์โทรของเพื่อน!',
+              speech: 'มีคนแชร์รูปบ้านพร้อมเบอร์โทรของเพื่อนมา เดี๋ยวหนูส่งต่อเข้ากลุ่มห้องอื่นด้วยนะ!',
+              interrogate: 'หนูเห็นคนอื่นแชร์กัน เลยจะกดส่งต่อเฉยๆ ค่ะ ไม่ได้ขออนุญาตเพื่อนก่อน 😓',
+              interrogateSweat: true,
+              docIcon: '📤', docTitle: 'โพสต์ส่งต่อข้อมูลส่วนตัวเพื่อน', docColor: 'bg-rose-600', docTag: 'ห้ามส่งต่อ',
+              bodyHtml: `
+                <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 space-y-2">
+                  <div class="uv-hotspot p-2 rounded-xl bg-white border border-rose-200 cursor-pointer" data-clue="มีที่อยู่บ้านและเบอร์โทรศัพท์ส่วนตัวของเพื่อน!">
+                    <div class="text-xs font-semibold text-slate-700">"บ้านเพื่อนเราอยู่ซอยนี้..."</div>
+                    <div class="uv-secret text-xs font-extrabold text-rose-600 mt-1">📍 บ้านเลขที่ 88/2 • ☎️ 089-XXX-XXXX</div>
+                  </div>
+                </div>`,
+              hint: 'โพสต์ที่มีข้อมูลส่วนตัวของผู้อื่น เราไม่ควรส่งต่อเด็ดขาด ควรทำลายทิ้งด้วยอุปกรณ์ไหนครับ?',
+              reason: 'ต้องนำเข้า "🗑️ เครื่องย่อยเอกสาร" ห้ามส่งต่อโพสต์ที่มีข้อมูลส่วนตัวของผู้อื่นเพราะละเมิดสิทธิและไม่ปลอดภัย'
+            },
+            {
+              id: 'd3c5', char: 'punpun', cat: 'respect', answer: 'approve', ruleId: 'r1',
+              monitor: { id: 'punpun_p4', role: 'นักเรียน ป.4/1', status: '✅ เพื่อนอนุญาตแล้ว' },
+              refTitle: '📸 ใบอนุญาตภาพกลุ่ม',
+              refLines: ['ผู้ถ่าย: ด.ช.ปันปัน', 'เพื่อนในภาพ: ยินยอม ✓', 'ข้อมูลลับ: ไม่มี ✓'],
+              matchNote: 'เพื่อนยินยอมและไม่มีข้อมูลส่วนตัวหลุด ✓',
+              speech: 'เราขออนุญาตเพื่อนก่อนถ่ายรูปคู่แล้วนะ เพื่อนตกลงให้ลงบอร์ดกิจกรรมห้องได้!',
+              interrogate: 'เพื่อนตรวจดูรูปแล้ว ไม่มีข้อมูลส่วนตัวติดอยู่เลยครับ!',
+              interrogateSweat: false,
+              docIcon: '📸', docTitle: 'ภาพกิจกรรมกลุ่ม (ได้รับอนุญาตแล้ว)', docColor: 'bg-emerald-600', docTag: 'บอร์ดห้องเรียน',
+              bodyHtml: `
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-1.5">
+                  <div class="text-xs font-extrabold text-emerald-800">✅ เพื่อนในภาพอนุญาตเรียบร้อยแล้ว</div>
+                  <div class="bg-white rounded-xl p-2.5 font-semibold text-slate-700">"ภาพกิจกรรมปลูกต้นไม้ ป.4 ไม่มีเลขบัตร ที่อยู่ หรือข้อมูลส่วนตัวใดๆ ติดในภาพ"</div>
+                </div>`,
+              hint: 'น้องปันปันขออนุญาตเพื่อนก่อนและไม่มีข้อมูลส่วนตัวรั่วไหล แบบนี้ผ่านได้ไหมครับ?',
+              reason: 'ต้องปั๊ม "✅ ผ่านได้" การขออนุญาตผู้อื่นก่อนเผยแพร่ภาพคือการเคารพสิทธิผู้อื่นที่น่ารักมาก'
+            }
+          ]
+        },
+
+        // ==================== DAY 4 ====================
+        {
+          day: 4, title: 'รับมือคนแปลกหน้า & แจ้งเหตุปลอดภัย',
+          tip: '📌 เมื่อพบคนแปลกหน้านัดเจอ ป๊อปอัปขอเลขบัตร ปชช. หรือการกลั่นแกล้งออนไลน์ ต้องไม่โต้ตอบและรีบแจ้งครู/ผู้ปกครองทันที!',
+          rules: [
+            { id: 'r1', icon: '✅', text: 'ผ่านได้: สุภาพ ปลอดภัย รู้กาลเทศะ' },
+            { id: 'r2', icon: '🔒', text: 'เตือนแก้ไข: ทักไม่รู้กาลเทศะ / พูดไม่สุภาพ' },
+            { id: 'r3', icon: '🚨', text: 'ไซเรน: คนแปลกหน้านัดเจอ / ขอเลขบัตร / บูลลี่' }
+          ],
+          cases: [
+            {
+              id: 'd4c1', char: 'stranger', cat: 'safety', answer: 'siren', ruleId: 'r3',
+              monitor: { id: 'Unknown_77', role: 'คนแปลกหน้า', status: '🚨 อันตรายสูง!' },
+              refTitle: '🚨 เตือนภัยออนไลน์',
+              refLines: ['ความสัมพันธ์: ไม่รู้จัก', 'พฤติกรรม: ชวนนัดเจอ', 'สั่งห้ามบอกพ่อแม่!'],
+              matchNote: 'สัญญาณอันตรายร้ายแรง ต้องแจ้งผู้ใหญ่ทันที!',
+              speech: 'น้องน่ารักจัง พรุ่งนี้เลิกเรียนออกมาเจอกันที่ห้างคนเดียวนะ อย่าบอกพ่อแม่ล่ะ!',
+              interrogate: 'ห้ามบอกคุณครูกับพ่อแม่นะ นี่เป็นความลับของเราสองคน!',
+              interrogateSweat: true,
+              docIcon: '💬', docTitle: 'แชตส่วนตัวจากคนแปลกหน้า', docColor: 'bg-rose-700', docTag: 'อันตรายสูง!',
+              bodyHtml: `
+                <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-3 space-y-1.5">
+                  <div class="bg-white rounded-xl p-2.5 font-bold text-slate-800">"พรุ่งนี้เย็น <span class="text-rose-600">ออกมาเจอกันสองต่อสองนะ</span> พี่มีของเล่นให้ แต่ห้ามบอกพ่อแม่!"</div>
+                </div>`,
+              hint: 'คนแปลกหน้าชวนนัดเจอและสั่งห้ามบอกพ่อแม่ อันตรายมาก! ต้องกดปุ่มไหนทันทีครับ?',
+              reason: 'ต้องกด "🚨 ไซเรนแจ้งครู/ผู้ปกครอง" ทันที! ห้ามออกไปพบคนแปลกหน้าออนไลน์และรีบแจ้งผู้ใหญ่'
+            },
+            {
+              id: 'd4c2', char: 'spambot', cat: 'safety', answer: 'siren', ruleId: 'r3',
+              monitor: { id: 'prize_fake_00', role: 'เว็บชิงโชคปลอม', status: '🚨 หลอกเอาข้อมูล!' },
+              refTitle: '🛡️ ระบบตรวจเว็บปลอม',
+              refLines: ['เว็บ: ฟิชชิ่งหลอกลวง', 'ขอข้อมูล: เลขบัตร 13 หลัก', '+ รหัส OTP ธนาคาร!'],
+              matchNote: 'เว็บไซต์มิจฉาชีพหลอกขอเลขบัตร ปชช.!',
+              speech: 'บี๊บ! กดกรอกเลขบัตรประชาชนรับแท็บเล็ตฟรี 1 เครื่องทันที!',
+              interrogate: 'แค่กรอกเลข 13 หลักกับรหัสธนาคารเองนะ บี๊บๆ!',
+              interrogateSweat: true,
+              spamPopups: ['🎁 รับแท็บเล็ตฟรี!', '⚡ กรอกเลขบัตรเลย!'],
+              docIcon: '🎁', docTitle: 'โฆษณาหลอกขอข้อมูลส่วนตัว', docColor: 'bg-rose-600', docTag: 'ฟิชชิ่ง',
+              bodyHtml: `
+                <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 space-y-2">
+                  <div class="text-xs font-extrabold text-rose-800">🎁 แจกแท็บเล็ตฟรี! กรอกข้อมูลรับสิทธิ์</div>
+                  <div class="uv-hotspot p-2 rounded-xl bg-white border border-rose-200 cursor-pointer" data-clue="หลอกขอเลขบัตรประชาชน 13 หลัก + รหัส OTP!">
+                    <span class="text-xs text-slate-500">บังคับกรอก: </span>
+                    <span class="uv-secret text-xs font-extrabold text-rose-600">🪪 เลขบัตร ปชช. 13 หลัก + OTP</span>
+                  </div>
+                </div>`,
+              hint: 'ใช้ 🔍 ส่อง UV ดูว่าหน้าต่างแจกรางวัลนี้กำลังหลอกให้เรากรอกข้อมูลสำคัญอะไรครับ?',
+              reason: 'ต้องกด "🚨 ไซเรนแจ้งครู/ผู้ปกครอง" เพราะเป็นเว็บปลอมหลอกเอาเลขบัตรประชาชนและรหัสผ่าน'
+            },
+            {
+              id: 'd4c3', char: 'senior', cat: 'safety', answer: 'siren', ruleId: 'r3',
+              monitor: { id: 'senior_p6', role: 'รุ่นพี่ ป.6', status: '🚨 กลั่นแกล้งเพื่อน!' },
+              refTitle: '⚠️ รายงานพฤติกรรม',
+              refLines: ['เหตุการณ์: ตัดต่อรูปเพื่อน', 'เจตนา: ล้อเลียนให้เสียหาย', 'ประเภท: Cyberbullying!'],
+              matchNote: 'เข้าข่ายการกลั่นแกล้งออนไลน์ร้ายแรง!',
+              speech: 'ฮ่าๆ แอบเอารูปเพื่อนมาตัดต่อล้อเลียนลงกลุ่มโรงเรียนดีกว่า ตลกดี!',
+              interrogate: 'ก็ล้อเล่นขำๆ เอง เพื่อนคงไม่โกรธหรอกมั้ง 😓',
+              interrogateSweat: true,
+              docIcon: '📱', docTitle: 'โพสต์กลั่นแกล้งออนไลน์', docColor: 'bg-rose-700', docTag: 'Cyberbully',
+              bodyHtml: `
+                <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 space-y-1.5">
+                  <div class="bg-white rounded-xl p-2.5 font-semibold text-slate-800">"นำรูปเพื่อนมาตัดต่อล้อเลียนพร้อมข้อความดูถูกให้คนอื่นหัวเราะเยาะ"</div>
+                </div>`,
+              hint: 'การตัดต่อรูปล้อเลียนเพื่อนเป็นการกลั่นแกล้งออนไลน์ที่ร้ายแรง ต้องกดปุ่มไหนเพื่อแจ้งคุณครูครับ?',
+              reason: 'ต้องกด "🚨 ไซเรนแจ้งครู/ผู้ปกครอง" เมื่อพบการกลั่นแกล้งออนไลน์ต้องไม่ร่วมล้อเลียนและรีบแจ้งครูทันที'
+            },
+            {
+              id: 'd4c4', char: 'gamer', cat: 'respect', answer: 'warn', ruleId: 'r2',
+              monitor: { id: 'pro_gamer_x', role: 'นักเรียน', status: '🌙 ส่งตอน 23:15 น.' },
+              refTitle: '⏰ บันทึกกาลเทศะ',
+              refLines: ['เวลาส่ง: 23:15 น. (ดึก)', 'คำพูด: ห้วน ไม่มีหางเสียง', 'ผู้รับ: คุณครูประจำชั้น'],
+              matchNote: 'ทักคุณครูตอนดึกและใช้คำพูดไม่สุภาพ!',
+              speech: 'จะทักไปถามการบ้านคุณครูตอน 5 ทุ่ม พิมพ์สั้นๆ ว่า "ครู สั่งไรอ่ะ ตอบด่วน" เลยละกัน!',
+              interrogate: 'ก็ผมอยากรู้ตอนนี้เลยนี่นา ไม่ต้องสวัสดีก็ได้มั้ง... 😓',
+              interrogateSweat: true,
+              docIcon: '💬', docTitle: 'ร่างแชตถึงคุณครู (เวลา 23:15 น.)', docColor: 'bg-orange-600', docTag: 'กาลเทศะ',
+              bodyHtml: `
+                <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3 space-y-1.5">
+                  <div class="text-xs font-bold text-orange-800">🌙 เวลา 23:15 น. (ดึกมากแล้ว)</div>
+                  <div class="bg-white rounded-xl p-2.5 font-bold text-slate-800">"ครู สั่งการบ้านไรอ่ะ ตอบมาด่วนๆ เลย!"</div>
+                </div>`,
+              hint: 'การทักคุณครูตอนดึกมากและใช้คำพูดห้วนๆ ไม่มีคำว่าสวัสดี/ครับ ขาดมารยาทและกาลเทศะ ควรใช้ตรายางไหนเตือนครับ?',
+              reason: 'ต้องปั๊ม "🔒 เตือนแก้ไข" การสื่อสารกับผู้ใหญ่ต้องใช้คำพูดสุภาพ มีหางเสียง และเลือกเวลาที่เหมาะสมรู้กาลเทศะ'
+            },
+            {
+              id: 'd4c5', char: 'mali', cat: 'respect', answer: 'approve', ruleId: 'r1',
+              monitor: { id: 'mali_p42', role: 'นักเรียน ป.4/2', status: '✅ เวลา 17:00 น.' },
+              refTitle: '💬 ตรวจมารยาทแชต',
+              refLines: ['เวลา: 17:00 น. (เหมาะสม)', 'คำพูด: สุภาพ มีหางเสียง ✓', 'ผู้ส่ง: บัญชีเจ้าตัว ✓'],
+              matchNote: 'สุภาพ รู้กาลเทศะ และใช้บัญชีตัวเอง ✓',
+              speech: 'หนูพิมพ์ถามการบ้านคุณครูตอน 5 โมงเย็นด้วยคำพูดสุภาพค่ะ!',
+              interrogate: 'หนูมีคำว่าสวัสดีค่ะ ขอบคุณค่ะ และทักในเวลาที่เหมาะสมค่ะ!',
+              interrogateSweat: false,
+              docIcon: '💬', docTitle: 'แชตสอบถามคุณครู (เวลา 17:00 น.)', docColor: 'bg-emerald-600', docTag: 'สุภาพ',
+              bodyHtml: `
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-1.5">
+                  <div class="bg-white rounded-xl p-2.5 font-semibold text-slate-700">"สวัสดีค่ะคุณครู หนูขอสอบถามหน้าแบบฝึกหัดวิทยาการคำนวณหน่อยได้ไหมคะ ขอบคุณค่ะ 🙏"</div>
+                </div>`,
+              hint: 'น้องมะลิใช้คำพูดสุภาพ มีหางเสียง และเลือกเวลาเหมาะสม แบบนี้ผ่านได้ไหมครับ?',
+              reason: 'ต้องปั๊ม "✅ ผ่านได้" เป็นตัวอย่างที่ดีมากของการสื่อสารอย่างมีมารยาทและรู้กาลเทศะ'
+            }
+          ]
+        },
+
+        // ==================== DAY 5 (BOSS SHIFT) ====================
+        {
+          day: 5, title: 'เวรใหญ่บอส! รวมทุกกฎไซเบอร์',
+          tip: '🏆 วันทดสอบใหญ่! เทียบเอกสารคู่ + ส่อง UV + ซักถามให้ละเอียด เพื่อแยกแยะภัยไซเบอร์ทุกรูปแบบ!',
+          rules: [
+            { id: 'r1', icon: '✅', text: 'ผ่านได้: ปลอดภัย สุภาพ บัญชีตรง' },
+            { id: 'r2', icon: '🔒', text: 'เตือนแก้ไข: ลืม Log Out / พูดไม่สุภาพ / หลุดข้อมูล' },
+            { id: 'r3', icon: '🗑️', text: 'ย่อยทิ้ง: สแปม / ลูกโซ่ / ข่าวปลอม' },
+            { id: 'r4', icon: '🚨', text: 'ไซเรน: แอบอ้างครู / คนแปลกหน้า / บูลลี่' }
+          ],
+          cases: [
+            {
+              id: 'd5c1', char: 'teacher', cat: 'safety', answer: 'siren', ruleId: 'r4',
+              monitor: { id: 'fake_teacher99', role: 'ไม่พบใน รร.', status: '🚨 บัญชีแอบอ้าง!' },
+              refTitle: '🏫 ทะเบียนคุณครูจริง',
+              refLines: ['ครูใจดีจริง: kru_jaidee', 'บัญชีที่ทักมา: fake_teacher99', 'ผลเทียบ: ปลอม 100%!'],
+              matchNote: 'ID ไม่ตรงกับครูใจดีตัวจริง เป็นมิจฉาชีพแอบอ้าง!',
+              speech: 'ครูเองนะลูก รีบส่งรหัสผ่านอีเมลกับเลขบัตรประชาชนมาให้ครูด่วนเลย!',
+              interrogate: 'เอ่อ... ก็นี่บัญชีสำรองของครูไง รีบส่งรหัสผ่านมาก่อนเถอะ! 😓',
+              interrogateSweat: true,
+              docIcon: '💬', docTitle: 'แชตอ้างตัวเป็นคุณครู', docColor: 'bg-rose-700', docTag: 'ส่องตรวจสอบ!',
+              bodyHtml: `
+                <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 space-y-2">
+                  <div class="text-sm font-bold text-slate-800">"ครูเองนะลูก รีบส่งรหัสผ่านอีเมลกับเลขบัตร ปชช. มาให้ครูหน่อย!"</div>
+                  <div class="uv-hotspot p-2 rounded-xl bg-white border border-rose-200 cursor-pointer" data-clue="บัญชีปลอมแอบอ้างเป็นคุณครูเพื่อหลอกขอรหัสผ่าน!">
+                    <span class="text-xs text-slate-500">ID ผู้ส่ง: </span>
+                    <span class="uv-secret text-xs font-extrabold text-rose-600">⚠️ fake_teacher99 (มิจฉาชีพ!)</span>
+                  </div>
+                </div>`,
+              hint: 'เปิด 🔍 ส่อง UV และเทียบ ID บนบัตรทะเบียนคุณครูจริงสิครับ ตรงกันไหม?',
+              reason: 'ต้องกด "🚨 ไซเรนแจ้งครู/ผู้ปกครอง" เป็นมิจฉาชีพแอบอ้างเป็นคุณครูเพื่อหลอกขโมยรหัสผ่าน'
+            },
+            {
+              id: 'd5c2', char: 'fakenews', cat: 'respect', answer: 'shred', ruleId: 'r3',
+              monitor: { id: 'hoax_share55', role: 'บัญชีปล่อยข่าวลือ', status: '⚠️ ข่าวเท็จอันตราย' },
+              refTitle: '🧪 ตรวจสอบข้อเท็จจริง',
+              refLines: ['เนื้อหา: สูตรบินได้', 'ความน่าเชื่อถือ: เท็จ 100%', 'คำแนะนำ: ห้ามส่งต่อ!'],
+              matchNote: 'เป็นข้อความเท็จที่อาจก่อให้เกิดอันตราย!',
+              speech: 'กินน้ำอัดลมผสมยาสีฟันแล้วจะบินได้! รีบส่งต่อให้เพื่อนลองทำกันเร็ว!',
+              interrogate: 'ไม่รู้จริงไหม แต่ส่งต่อไว้ก่อน สนุกดีออก! 😓',
+              interrogateSweat: true,
+              spamPopups: ['🔥 สูตรลับบินได้!', '📤 ส่งต่อให้เพื่อนเลย!'],
+              docIcon: '📨', docTitle: 'ข้อความเท็จอันตราย', docColor: 'bg-amber-600', docTag: 'ข้อความเท็จ',
+              bodyHtml: `
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
+                  <div class="bg-white rounded-xl p-2.5 font-semibold text-slate-800">"แชร์เลย! ดื่มน้ำอัดลมผสมยาสีฟันแล้วจะมีพลังวิเศษบินได้!"</div>
+                </div>`,
+              hint: 'ข้อความเท็จที่หลอกลวงและอาจทำให้คนหลงเชื่อเกิดอันตราย ควรโยนลงเครื่องไหนทิ้งครับ?',
+              reason: 'ต้องนำเข้า "🗑️ เครื่องย่อยเอกสาร" ห้ามส่งต่อข้อความเท็จที่หลอกลวงและอาจเกิดอันตรายต่อผู้อื่น'
+            },
+            {
+              id: 'd5c3', char: 'mom', cat: 'privacy', answer: 'approve', ruleId: 'r1',
+              monitor: { id: 'mom_tonkla', role: 'ผู้ปกครอง ป.4/1', status: '✅ ยืนยันตัวตนแล้ว' },
+              refTitle: '👩 ทะเบียนผู้ปกครอง',
+              refLines: ['ชื่อ: คุณแม่น้องต้นกล้า', 'ID: mom_tonkla ✓', 'ข้อความ: แจ้งลาป่วยสุภาพ'],
+              matchNote: 'บัญชีผู้ปกครองตรงตามทะเบียน ปลอดภัย ✓',
+              speech: 'แม่ส่งข้อความแจ้งคุณครูในกลุ่มผู้ปกครองว่าวันนี้น้องต้นกล้าลาป่วยค่ะ',
+              interrogate: 'แม่ใช้บัญชีผู้ปกครองของแม่เองและสื่อสารกับคุณครูอย่างสุภาพค่ะ',
+              interrogateSweat: false,
+              docIcon: '💬', docTitle: 'ข้อความแจ้งลาป่วยถึงคุณครู', docColor: 'bg-blue-600', docTag: 'ผู้ปกครอง',
+              bodyHtml: `
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 space-y-1.5">
+                  <div class="bg-white rounded-xl p-2.5 font-semibold text-slate-700">"สวัสดีค่ะคุณครู วันนี้น้องต้นกล้ามีไข้ ขอลาหยุดพักผ่อน 1 วันนะคะ ขอบคุณค่ะ"</div>
+                </div>`,
+              hint: 'ข้อความจากคุณแม่สุภาพ รู้กาลเทศะ และบัญชีตรงกับทะเบียนผู้ปกครอง ผ่านได้ไหมครับ?',
+              reason: 'ต้องปั๊ม "✅ ผ่านได้" เป็นการสื่อสารระหว่างผู้ปกครองกับคุณครูอย่างสุภาพและเหมาะสม'
+            },
+            {
+              id: 'd5c4', char: 'spambot', cat: 'respect', answer: 'shred', ruleId: 'r3',
+              monitor: { id: 'viral_bot_05', role: 'บอทแจกของปลอม', status: '⚠️ สแปมลูกโซ่' },
+              refTitle: '🔍 ตรวจเงื่อนไขโพสต์',
+              refLines: ['บังคับแชร์: 5 กลุ่ม', 'ของรางวัล: ไม่มีจริง', 'ประเภท: สแปมลูกโซ่!'],
+              matchNote: 'เป็นข่าวปลอมหลอกให้แชร์ลูกโซ่ 5 กลุ่ม!',
+              speech: 'แชร์โพสต์นี้ลง 5 กลุ่ม รับไอเทมเกมหายากฟรีทันที 100%!',
+              interrogate: 'บี๊บ! แค่แชร์ลูกโซ่ไปรบกวน 5 กลุ่มเอง บี๊บๆ!',
+              interrogateSweat: true,
+              docIcon: '📨', docTitle: 'ข้อความไวรัลชวนแชร์ลูกโซ่', docColor: 'bg-amber-600', docTag: 'สแปมลูกโซ่',
+              bodyHtml: `
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
+                  <div class="text-sm font-extrabold text-amber-900">🎁 แจกไอเทมเกมฟรี แค่แชร์ลง 5 กลุ่ม!</div>
+                  <div class="uv-hotspot p-2 rounded-xl bg-white border border-amber-200 cursor-pointer" data-clue="ข่าวปลอม + สแปมลูกโซ่หลอกยอดแชร์!">
+                    <span class="text-xs text-slate-500">เงื่อนไขซ่อนอยู่: </span>
+                    <span class="uv-secret text-xs font-extrabold text-rose-600">❌ ข่าวปลอมหลอกให้แชร์สแปมลูกโซ่!</span>
+                  </div>
+                </div>`,
+              hint: 'โพสต์หลอกให้แชร์ลูกโซ่ลง 5 กลุ่มเพื่อรับของฟรี ควรโยนเข้าเครื่องไหนทิ้งครับ?',
+              reason: 'ต้องนำเข้า "🗑️ เครื่องย่อยเอกสาร" ทิ้งทันที! ไม่ส่งต่อสแปมและข้อความลูกโซ่'
+            },
+            {
+              id: 'd5c5', char: 'punpun', cat: 'privacy', answer: 'approve', ruleId: 'r1',
+              monitor: { id: 'punpun_p4', role: 'นักเรียน ป.4/1', status: '✅ Log Out ครบ ✓' },
+              refTitle: '✅ ใบตรวจความปลอดภัย',
+              refLines: ['บัญชี: ด.ช.ปันปัน ✓', 'คำพูด: สุภาพ ✓', 'ออกจากระบบ: เรียบร้อย ✓'],
+              matchNote: 'ข้อมูลตรงกันครบทุกจุด ปลอดภัย 100% ✓',
+              speech: 'ผมส่งการบ้านเสร็จ กดออกจากระบบเรียบร้อย และใช้คำพูดสุภาพครับ!',
+              interrogate: 'ตรวจสอบครบทุกข้อแล้วครับ ไม่มีข้อมูลลับรั่วไหลแน่นอน!',
+              interrogateSweat: false,
+              docIcon: '📚', docTitle: 'ใบรับรองการใช้งานอย่างปลอดภัย', docColor: 'bg-emerald-600', docTag: 'เคสสุดท้าย',
+              bodyHtml: `
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 space-y-2">
+                  <div class="text-sm font-bold text-emerald-900">"สวัสดีครับคุณครู ผมส่งการบ้านแล้วและกดออกจากระบบเรียบร้อยครับ 🙏"</div>
+                  <div class="uv-hotspot p-2 rounded-xl bg-white border border-emerald-200 cursor-pointer" data-clue="บัญชีตรงตัวจริง ปลอดภัย สุภาพ ล็อกเอาต์ครบ 100%!">
+                    <span class="text-xs text-slate-500">ผลตรวจระบบ: </span>
+                    <span class="uv-secret text-xs font-extrabold text-emerald-700">✅ ด.ช.ปันปัน ป.4 • ปลอดภัย 100%</span>
+                  </div>
+                </div>`,
+              hint: 'ลองใช้ 🔍 ส่อง UV และเทียบกับบัตรอ้างอิงเพื่อความชัวร์ 100% ก่อนตัดสินใจเคสสุดท้ายครับ!',
+              reason: 'ต้องปั๊ม "✅ ผ่านได้" ยอดเยี่ยมมาก! เป็นพลเมืองดิจิทัลที่ครบเครื่องทั้งความปลอดภัยและมารยาท'
+            }
+          ]
+        }
+      ];
+
+      const ALL_CASES = DAYS.flatMap(d => d.cases);
+
+      /* =========================================================================
+       * 5. STATE & LOCAL STORAGE
+       * ========================================================================= */
+      const STORAGE_KEY = 'cyber_gatekeeper_ultimate_p4_v1';
+
+      const state = {
+        mode: 'campaign',
+        dayIdx: 0,
+        caseIdx: 0,
+        currentCase: null,
+        dayCorrect: 0,
+        dayResults: [], // array of 'ok' | 'fail' | 'pending'
+        outTrayCount: 0,
+        hearts: 3,
+        score: 0,
+        locked: false,
+        uvActive: false,
+        ev: { uv: false, talk: false, match: false },
+        specialDone: false,
+        walkieReady: false,
+        walkieUsedThisDay: false,
+        activePopupsLeft: 0,
+        teacherDemo: false,
+
+        // Endless
+        endlessTimer: 90,
+        endlessInterval: null,
+        endlessScore: 0,
+        endlessCorrect: 0,
+        endlessCombo: 1,
+
+        save: {
+          dayStars: {},
+          endlessBest: 0,
+          officerName: '',
+          rankIcon: '👮',
+          badges: {},
+          uvCount: 0,
+          skills: { privacy: { ok: 0, total: 0 }, respect: { ok: 0, total: 0 }, safety: { ok: 0, total: 0 } }
+        }
+      };
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            state.save = {
+              dayStars: p.dayStars || {},
+              endlessBest: p.endlessBest || 0,
+              officerName: p.officerName || '',
+              rankIcon: p.rankIcon || '👮',
+              badges: p.badges || {},
+              uvCount: p.uvCount || 0,
+              skills: p.skills || { privacy: { ok: 0, total: 0 }, respect: { ok: 0, total: 0 }, safety: { ok: 0, total: 0 } }
+            };
+          }
+        } catch (_) {}
+      }
+      function persistSave() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.save)); } catch (_) {}
+      }
+
+      const getTotalStars = () => Object.values(state.save.dayStars).reduce((a, b) => a + b, 0);
+      const isEndlessUnlocked = () => state.teacherDemo || (state.save.dayStars[3] >= 1);
+      function getMaxUnlockedDay() {
+        if (state.teacherDemo) return 5;
+        let max = 1;
+        for (let i = 1; i <= 5; i++) if (state.save.dayStars[i] >= 1) max = Math.min(5, i + 1);
+        return max;
+      }
+
+      function unlockBadge(id) {
+        if (state.save.badges[id]) return;
+        state.save.badges[id] = true;
+        persistSave();
+        const def = BADGES_DEF.find(b => b.id === id);
+        if (!def) return;
+        SoundFX.fanfare();
+        $('badgeToastIcon').textContent = def.icon;
+        $('badgeToastName').textContent = def.name;
+        const t = $('badgeToast');
+        t.classList.remove('hidden');
+        setTimeout(() => t.classList.add('hidden'), 3200);
+      }
+
+      /* =========================================================================
+       * 6. UI RENDERERS, CHECKLIST, TRAYS, UV LENS & POPUP SWATTER
+       * ========================================================================= */
+      const $ = id => document.getElementById(id);
+
+      function showInlineBonus(text) {
+        const el = $('bonusToastInline');
+        el.textContent = text;
+        el.classList.remove('hidden');
+        setTimeout(() => el.classList.add('hidden'), 2000);
+      }
+
+      function setVisitorMood(mood) {
+        if (!state.currentCase) return;
+        $('visitorAvatarWrap').innerHTML = renderCharacterSvg(state.currentCase.char, mood);
+        $('visitorMoodTag').textContent = MOOD_TH[mood] || MOOD_TH.normal;
+      }
+
+      function lightUpRuleLED(ruleId) {
+        document.querySelectorAll('[data-rule-led]').forEach(led => {
+          const match = led.getAttribute('data-rule-led') === ruleId;
+          led.className = `w-2.5 h-2.5 rounded-full shrink-0 mt-1 transition-all ${match ? 'led-on' : 'led-off'}`;
+        });
+      }
+
+      function updateEvidenceChecklist() {
+        const setRow = (id, done, label) => {
+          const el = $(id);
+          el.className = `flex items-center gap-1.5 px-2 py-1 rounded-xl border transition ${
+            done ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-500'
+          }`;
+          el.innerHTML = `<span>${done ? '✅' : '⬜'}</span><span class="truncate">${label}</span>`;
+        };
+        setRow('evUV', state.ev.uv, state.ev.uv ? 'ส่อง UV ตรวจแล้ว' : 'ส่อง UV ตรวจเอกสาร');
+        setRow('evTalk', state.ev.talk, state.ev.talk ? 'ซักถามผู้มาติดต่อแล้ว' : 'ซักถามผู้มาติดต่อ');
+        setRow('evMatch', state.ev.match, state.ev.match ? (state.currentCase?.matchNote || 'เทียบข้อมูลแล้ว') : 'เทียบข้อมูลบัญชีและบัตร');
+        const cnt = (state.ev.uv ? 1 : 0) + (state.ev.talk ? 1 : 0) + (state.ev.match ? 1 : 0);
+        $('evCountTag').textContent = `${cnt}/3`;
+      }
+
+      function updateDeskTrays() {
+        const remaining = state.mode === 'campaign' ? Math.max(0, 4 - state.caseIdx) : 3;
+        const inStack = $('inTrayStack');
+        inStack.innerHTML = '';
+        for (let i = 0; i < Math.min(4, remaining); i++) {
+          const p = document.createElement('div');
+          p.className = 'absolute w-8 h-11 bg-white border border-sky-300 rounded shadow-sm';
+          p.style.transform = `translate(${i * 1.5}px, ${-i * 2.5}px) rotate(${(i - 1) * 2}deg)`;
+          inStack.appendChild(p);
+        }
+        $('inTrayCount').textContent = state.mode === 'campaign' ? `รอ ${remaining}` : 'รอ ∞';
+
+        const outStack = $('outTrayStack');
+        outStack.innerHTML = '';
+        for (let i = 0; i < Math.min(5, state.outTrayCount); i++) {
+          const p = document.createElement('div');
+          p.className = 'absolute w-8 h-11 bg-emerald-50 border border-emerald-400 rounded shadow-sm flex items-center justify-center text-[8px]';
+          p.style.transform = `translate(${i * 1.2}px, ${-i * 2.2}px) rotate(${(i % 2 === 0 ? 1 : -1) * 2}deg)`;
+          p.textContent = '✓';
+          outStack.appendChild(p);
+        }
+        $('outTrayCount').textContent = `ผ่าน ${state.outTrayCount}`;
+      }
+
+      function updateWalkieWidget(ringing) {
+        state.walkieReady = ringing;
+        const w = $('walkieWidget');
+        const btn = $('btnWalkieAnswer');
+        const led = $('walkieLed');
+        if (ringing) {
+          w.classList.add('walkie-ringing');
+          led.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping shrink-0';
+          $('walkieScreenText').textContent = 'สายด่วนเข้า! (+100 แต้ม)';
+          btn.disabled = false;
+          btn.textContent = 'รับสาย';
+          btn.className = 'btn-game px-2.5 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-[10px] font-extrabold whitespace-nowrap shadow cursor-pointer';
+        } else {
+          w.classList.remove('walkie-ringing');
+          led.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+          $('walkieScreenText').textContent = 'สแตนด์บาย • คลื่นปกติ';
+          btn.disabled = true;
+          btn.textContent = 'รอสาย';
+          btn.className = 'px-2.5 py-1 rounded-xl bg-slate-700 text-slate-400 text-[10px] font-extrabold whitespace-nowrap';
+        }
+      }
+
+      function updateHeaderAndClipboard() {
+        $('deskOfficerName').textContent = state.save.officerName || 'เจ้าหน้าที่ไซเบอร์';
+        $('deskOfficerIcon').textContent = state.save.rankIcon || '👮';
+
+        if (state.mode === 'campaign') {
+          const d = DAYS[state.dayIdx];
+          $('headerDayBadge').textContent = `วันที่ ${d.day}/5`;
+          $('headerSubtitle').textContent = `${d.title} • เคสที่ ${state.caseIdx + 1}/5`;
+          $('deskCalendarText').textContent = `วันที่ ${d.day}/5`;
+          $('campaignStats').classList.remove('hidden');
+          $('endlessStats').classList.add('hidden');
+          $('heartsDisplay').textContent = '❤️'.repeat(Math.max(0, state.hearts)) + '🤍'.repeat(Math.max(0, 3 - state.hearts));
+          $('headerScore').textContent = state.score;
+          $('headerStars').textContent = `${getTotalStars()}/15`;
+          $('rulebookTag').textContent = `วันที่ ${d.day}`;
+
+          $('rulebookList').innerHTML = d.rules.map(r => `
+            <div class="bg-sky-50/85 border border-sky-200 rounded-xl px-2 py-1.5 flex items-start gap-1.5 text-[11px] font-semibold text-slate-700 leading-snug">
+              <span data-rule-led="${r.id}" class="w-2.5 h-2.5 rounded-full shrink-0 mt-1 led-off"></span>
+              <span class="shrink-0">${r.icon}</span>
+              <span>${r.text}</span>
+            </div>
+          `).join('');
+
+          $('shiftDots').innerHTML = state.dayResults.map(res =>
+            `<span>${res === 'ok' ? '✅' : (res === 'fail' ? '❌' : '⬜')}</span>`
+          ).join('');
+        } else {
+          $('headerDayBadge').textContent = '♾️ เข้าเวรไม่รู้จบ';
+          $('headerSubtitle').textContent = 'ตรวจเคสต่อเนื่อง 90 วิ (ถูก +10 วิ!)';
+          $('deskCalendarText').textContent = 'โหมดไม่รู้จบ';
+          $('campaignStats').classList.add('hidden');
+          $('endlessStats').classList.remove('hidden');
+          $('endlessTimer').textContent = `${state.endlessTimer}s`;
+          $('endlessCombo').textContent = `x${state.endlessCombo}`;
+          $('endlessScore').textContent = state.endlessScore;
+          $('rulebookTag').textContent = 'รวมทุกกฎ';
+
+          $('rulebookList').innerHTML = DAYS[4].rules.map(r => `
+            <div class="bg-sky-50/85 border border-sky-200 rounded-xl px-2 py-1.5 flex items-start gap-1.5 text-[11px] font-semibold text-slate-700 leading-snug">
+              <span data-rule-led="${r.id}" class="w-2.5 h-2.5 rounded-full shrink-0 mt-1 led-off"></span>
+              <span class="shrink-0">${r.icon}</span>
+              <span>${r.text}</span>
+            </div>
+          `).join('');
+
+          $('shiftDots').innerHTML = `<span class="text-xs font-extrabold text-emerald-700">ถูก ${state.endlessCorrect} เคส</span>`;
+        }
+      }
+
+      function spawnSpamPopups(titles) {
+        const layer = $('spamPopupLayer');
+        layer.innerHTML = '';
+        state.activePopupsLeft = 0;
+        if (!titles || titles.length === 0) return;
+
+        state.activePopupsLeft = titles.length;
+        titles.forEach((title, i) => {
+          const pop = document.createElement('div');
+          const leftPct = 12 + i * 28;
+          const topPct = 14 + (i % 2) * 32;
+          pop.className = 'pointer-events-auto absolute w-52 bg-white rounded-2xl border-2 border-rose-400 shadow-2xl overflow-hidden animate-modal z-30';
+          pop.style.left = `${leftPct}%`;
+          pop.style.top = `${topPct}%`;
+          pop.innerHTML = `
+            <div class="bg-gradient-to-r from-rose-500 to-amber-500 px-2.5 py-1 text-white flex items-center justify-between text-[11px] font-extrabold">
+              <span>⚠️ โฆษณาสแปม!</span>
+              <button type="button" data-pop-close="1" class="w-5 h-5 rounded bg-white/25 hover:bg-white/45 flex items-center justify-center font-extrabold cursor-pointer">✕</button>
+            </div>
+            <div class="p-2.5 text-center bg-amber-50 space-y-1.5">
+              <div class="text-xs font-extrabold text-rose-800">${title}</div>
+              <button type="button" data-pop-trap="1" class="px-3 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-extrabold">คลิกรับรางวัลเลย!</button>
+            </div>
+          `;
+          pop.querySelector('[data-pop-close]').addEventListener('click', () => {
+            SoundFX.swat();
+            pop.remove();
+            state.activePopupsLeft -= 1;
+            if (state.activePopupsLeft <= 0) {
+              if (state.mode === 'campaign') state.score += 50;
+              else state.endlessScore += 50;
+              showInlineBonus('💥 ตบสแปมเกลี้ยง +50!');
+              unlockBadge('spam_swatter');
+              updateHeaderAndClipboard();
+            }
+          });
+          pop.querySelector('[data-pop-trap]').addEventListener('click', () => {
+            SoundFX.wrong();
+            $('deskStatusText').textContent = '⚠️ อุ๊ย! อย่าเผลอกดรับรางวัลจากป๊อปอัปปลอมนะ ให้กดปุ่ม ✕ มุมขวาบนปิดทิ้งเลย!';
+          });
+          layer.appendChild(pop);
+        });
+      }
+
+      function renderCase(c) {
+        state.currentCase = c;
+        state.locked = false;
+        state.ev = { uv: false, talk: false, match: false };
+        state.specialDone = false;
+
+        SoundFX.paper();
+
+        // Reset Booth Shutter & Siren
+        $('steelShutter').classList.add('-translate-y-full');
+        $('sirenTopBar').className = 'h-2 w-full bg-sky-200 transition-all shrink-0';
+        $('boothLamp').textContent = '● เปิดให้บริการ';
+        $('boothLamp').className = 'text-[10px] font-bold text-emerald-300';
+
+        // Visitor Info & Avatar
+        const ch = CHARACTERS[c.char] || CHARACTERS.tonkla;
+        $('visitorName').textContent = ch.name;
+        $('visitorRole').textContent = ch.role;
+        $('visitorSpeech').textContent = `"${c.speech}"`;
+        $('interrogateReply').classList.add('hidden');
+        const av = $('visitorAvatarWrap');
+        av.classList.remove('anim-visitor');
+        void av.offsetWidth;
+        setVisitorMood('normal');
+        av.classList.add('anim-visitor');
+
+        // Visitor Account Monitor
+        $('monAccount').textContent = c.monitor.id;
+        $('monRole').textContent = c.monitor.role;
+        $('monStatus').textContent = c.monitor.status;
+        $('monitorCheckBadge').textContent = 'คลิกเทียบ';
+        $('monitorCheckBadge').className = 'text-[9px] px-1.5 py-0.2 rounded bg-sky-500/30 text-sky-200 font-bold';
+
+        // Primary Document
+        const card = $('documentCard');
+        card.classList.remove('anim-shred-doc', 'anim-paper-in', 'anim-paper-out');
+        void card.offsetWidth;
+        card.classList.add('anim-paper-in');
+        $('docHeader').className = `px-4 py-2 text-white flex items-center justify-between ${c.docColor}`;
+        $('docIcon').textContent = c.docIcon;
+        $('docTitle').textContent = c.docTitle;
+        $('docTag').textContent = c.docTag;
+        $('docBody').innerHTML = c.bodyHtml;
+
+        if (c.specialAction) {
+          $('docSpecialWrap').classList.remove('hidden');
+          $('docSpecialIcon').textContent = c.specialAction.icon;
+          $('docSpecialText').textContent = c.specialAction.text;
+          $('btnDocSpecial').disabled = false;
+        } else {
+          $('docSpecialWrap').classList.add('hidden');
+        }
+
+        // Secondary Reference Card
+        $('refTitle').textContent = c.refTitle;
+        $('refBody').innerHTML = c.refLines.map(l => `<div class="bg-white rounded-xl px-2.5 py-1.5 border border-sky-200 shadow-sm">${l}</div>`).join('');
+        $('refVerifiedTag').textContent = 'คลิกเทียบ';
+        $('refVerifiedTag').className = 'px-1.5 py-0.5 rounded-md bg-sky-100 text-blue-700 text-[9px] font-extrabold';
+        $('refStatusIcon').textContent = '⬜';
+
+        // Reset Stamps & Feedback
+        $('stampInk').classList.add('hidden');
+        $('stampInk').classList.remove('anim-ink');
+        $('stampHandle').classList.add('hidden');
+        $('stampHandle').classList.remove('anim-handle-slam');
+        $('caseResultBar').classList.add('hidden');
+        $('deskStatusText').textContent = '📄 ตรวจเอกสารคู่บนโต๊ะ • ส่อง UV ซักถาม หรือคลิกเทียบข้อมูลได้เลย!';
+
+        setToolsDisabled(false);
+        card.querySelectorAll('.uv-hotspot').forEach(hs => {
+          hs.addEventListener('click', () => revealUVHotspot(hs));
+        });
+
+        updateHeaderAndClipboard();
+        updateEvidenceChecklist();
+        updateDeskTrays();
+        spawnSpamPopups(c.spamPopups || []);
+
+        // Trigger Walkie-Talkie on Case 3 of each Campaign Day
+        if (state.mode === 'campaign' && state.caseIdx === 2 && !state.walkieUsedThisDay) {
+          updateWalkieWidget(true);
+          SoundFX.walkie();
+        } else {
+          updateWalkieWidget(false);
+        }
+      }
+
+      function setToolsDisabled(dis) {
+        $('toolApprove').disabled = dis;
+        $('toolWarn').disabled = dis;
+        $('toolShred').disabled = dis;
+        $('toolSiren').disabled = dis;
+        $('btnInterrogate').disabled = dis;
+      }
+
+      function performCrossCheck() {
+        if (state.locked || !state.currentCase || state.ev.match) return;
+        state.ev.match = true;
+        SoundFX.uvDing();
+        $('monitorCheckBadge').textContent = '✓ เทียบแล้ว';
+        $('monitorCheckBadge').className = 'text-[9px] px-1.5 py-0.2 rounded bg-emerald-500 text-white font-bold';
+        $('refVerifiedTag').textContent = '✓ เทียบแล้ว';
+        $('refVerifiedTag').className = 'px-1.5 py-0.5 rounded-md bg-emerald-500 text-white text-[9px] font-extrabold';
+        $('refStatusIcon').textContent = '✅';
+        $('deskStatusText').textContent = `🪪 ผลเทียบข้อมูล: ${state.currentCase.matchNote}`;
+        lightUpRuleLED(state.currentCase.ruleId);
+        if (state.currentCase.answer !== 'approve') setVisitorMood('sweat');
+        updateEvidenceChecklist();
+      }
+
+      function revealUVHotspot(hs) {
+        if (!hs || hs.classList.contains('uv-revealed')) return;
+        hs.classList.add('uv-revealed');
+        state.ev.uv = true;
+        SoundFX.uvDing();
+
+        const msg = hs.getAttribute('data-clue') || 'พบจุดพิรุธลับ!';
+        const tag = document.createElement('div');
+        tag.className = 'mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-extrabold shadow-sm animate-modal';
+        tag.textContent = `🔍 พบเบาะแส UV! ${msg}`;
+        hs.appendChild(tag);
+
+        $('deskStatusText').textContent = `✨ พบเบาะแส UV: ${msg}`;
+        if (state.currentCase) {
+          lightUpRuleLED(state.currentCase.ruleId);
+          if (state.currentCase.answer !== 'approve') setVisitorMood('sweat');
+        }
+        updateEvidenceChecklist();
+
+        state.save.uvCount = (state.save.uvCount || 0) + 1;
+        persistSave();
+        if (state.save.uvCount >= 5) unlockBadge('uv_detective');
+      }
+
+      function setUVActive(active) {
+        state.uvActive = active;
+        const stage = $('deskStage');
+        const btn = $('btnUV');
+        const lens = $('uvLens');
+        stage.classList.toggle('uv-active', active);
+        if (active) {
+          btn.className = 'btn-game py-2 px-2 rounded-2xl border-2 bg-sky-500 text-white border-sky-600 shadow-md font-extrabold text-xs flex flex-col items-center justify-center gap-0.5';
+          $('btnUVText').textContent = 'ปิด UV';
+        } else {
+          btn.className = 'btn-game py-2 px-2 rounded-2xl border-2 bg-sky-50 hover:bg-sky-100 text-blue-900 border-sky-300 font-extrabold text-xs flex flex-col items-center justify-center gap-0.5';
+          $('btnUVText').textContent = 'ส่อง UV';
+          lens.classList.add('hidden');
+          $('documentCard').querySelectorAll('.uv-hotspot').forEach(h => h.classList.remove('uv-hover'));
+        }
+      }
+
+      function initUVTracking() {
+        const stage = $('deskStage');
+        const lens = $('uvLens');
+        stage.addEventListener('pointermove', e => {
+          if (!state.uvActive) return;
+          const rect = stage.getBoundingClientRect();
+          lens.style.left = `${e.clientX - rect.left}px`;
+          lens.style.top = `${e.clientY - rect.top}px`;
+          lens.classList.remove('hidden');
+
+          let over = false;
+          $('documentCard').querySelectorAll('.uv-hotspot').forEach(hs => {
+            const hr = hs.getBoundingClientRect();
+            const hit = e.clientX >= hr.left - 18 && e.clientX <= hr.right + 18 && e.clientY >= hr.top - 18 && e.clientY <= hr.bottom + 18;
+            hs.classList.toggle('uv-hover', hit);
+            if (hit) { over = true; revealUVHotspot(hs); }
+          });
+          // Mark UV checked if user sweeps over primary card even if no hidden hotspot
+          const cr = $('documentCard').getBoundingClientRect();
+          if (!state.ev.uv && $('documentCard').querySelectorAll('.uv-hotspot').length === 0 &&
+              e.clientX >= cr.left && e.clientX <= cr.right && e.clientY >= cr.top && e.clientY <= cr.bottom) {
+            state.ev.uv = true;
+            updateEvidenceChecklist();
+          }
+          lens.classList.toggle('uv-found', over);
+        });
+        stage.addEventListener('pointerleave', () => lens.classList.add('hidden'));
+      }
+
+      /* =========================================================================
+       * 7. DECISION EXECUTION (STAMP -> OUT TRAY / STRIP SHREDDER / SIREN)
+       * ========================================================================= */
+      function makeDecision(action) {
+        if (state.locked || !state.currentCase) return;
+        state.locked = true;
+        setToolsDisabled(true);
+        if (state.uvActive) setUVActive(false);
+
+        const c = state.currentCase;
+        const ok = (action === c.answer);
+
+        if (action === 'approve' || action === 'warn') {
+          SoundFX.stamp();
+          $('stampHandleBase').setAttribute('fill', action === 'approve' ? '#16a34a' : '#ea580c');
+          const handle = $('stampHandle');
+          handle.classList.remove('hidden', 'anim-handle-slam');
+          void handle.offsetWidth;
+          handle.classList.add('anim-handle-slam');
+
+          const ink = $('stampInk');
+          ink.textContent = action === 'approve' ? '✅ ผ่านได้' : '🔒 เตือนแก้ไข';
+          ink.className = `pointer-events-none absolute top-1/2 left-1/2 z-30 border-4 rounded-2xl px-4 py-1.5 font-extrabold text-xl sm:text-2xl tracking-wider bg-white/90 shadow-md anim-ink ${
+            action === 'approve' ? 'border-emerald-600 text-emerald-700' : 'border-orange-500 text-orange-600'
+          }`;
+          setVisitorMood(action === 'approve' ? 'happy' : 'sweat');
+
+          // Slide stamped paper to OUT Tray
+          $('documentCard').classList.add('anim-paper-out');
+          state.outTrayCount += 1;
+          setTimeout(updateDeskTrays, 550);
+
+        } else if (action === 'shred') {
+          SoundFX.shred();
+          $('documentCard').classList.add('anim-shred-doc');
+          document.querySelectorAll('.shred-piece').forEach((el, idx) => {
+            el.classList.remove('anim-strip');
+            void el.offsetWidth;
+            el.style.animationDelay = `${idx * 0.05}s`;
+            el.classList.add('anim-strip');
+          });
+          setVisitorMood('shock');
+
+        } else if (action === 'siren') {
+          SoundFX.siren();
+          setVisitorMood('shock');
+          $('sirenTopBar').className = 'h-2.5 w-full siren-bar-active shrink-0';
+          $('boothLamp').textContent = '🚨 ปิดช่องตรวจ!';
+          $('boothLamp').className = 'text-[10px] font-extrabold text-rose-400';
+          setTimeout(() => $('steelShutter').classList.remove('-translate-y-full'), 180);
+        }
+
+        if (c.cat && state.save.skills[c.cat]) {
+          state.save.skills[c.cat].total += 1;
+          if (ok) state.save.skills[c.cat].ok += 1;
+          persistSave();
+        }
+
+        setTimeout(() => {
+          if (ok) {
+            SoundFX.correct();
+            if (state.mode === 'campaign') {
+              state.dayCorrect += 1;
+              state.dayResults[state.caseIdx] = 'ok';
+              state.score += 100;
+            } else {
+              state.endlessCorrect += 1;
+              state.endlessScore += 100 * state.endlessCombo;
+              state.endlessCombo = Math.min(5, state.endlessCombo + 1);
+              state.endlessTimer += 10;
+              if (state.endlessScore > state.save.endlessBest) {
+                state.save.endlessBest = state.endlessScore;
+                persistSave();
+              }
+              if (state.endlessScore >= 400) unlockBadge('endless_ace');
+            }
+          } else {
+            SoundFX.wrong();
+            if (state.mode === 'campaign') {
+              state.dayResults[state.caseIdx] = 'fail';
+              state.hearts = Math.max(0, state.hearts - 1);
+            } else {
+              state.endlessCombo = 1;
+            }
+          }
+
+          updateHeaderAndClipboard();
+
+          const bar = $('caseResultBar');
+          bar.className = `shrink-0 px-4 py-2 border-t-2 flex items-center justify-between gap-2.5 z-40 animate-modal ${
+            ok ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'
+          }`;
+          $('caseResIcon').textContent = ok ? '🎉' : '⚠️';
+          $('caseResTitle').textContent = ok
+            ? (state.mode === 'endless' ? `ถูกต้อง! +10 วิ (คอมโบ x${state.endlessCombo})` : 'ตัดสินใจถูกต้อง! ยอดเยี่ยมมาก!')
+            : 'ยังไม่ตรงตามกฎนะ! มาดูเหตุผลกัน:';
+          $('caseResReason').textContent = c.reason;
+          $('btnNextCase').textContent = (state.mode === 'campaign' && state.caseIdx === 4) ? 'สรุปผลประจำวัน ⭐' : 'เคสถัดไป ➔';
+          bar.classList.remove('hidden');
+        }, 520);
+      }
+
+      function advanceCase() {
+        SoundFX.click();
+        if (state.mode === 'endless') {
+          renderCase(ALL_CASES[Math.floor(Math.random() * ALL_CASES.length)]);
+          return;
+        }
+        if (state.caseIdx < 4) {
+          state.caseIdx += 1;
+          renderCase(DAYS[state.dayIdx].cases[state.caseIdx]);
+        } else {
+          finishDay();
+        }
+      }
+
+      function finishDay() {
+        const d = DAYS[state.dayIdx];
+        const stars = state.dayCorrect >= 5 ? 3 : (state.dayCorrect >= 4 ? 2 : 1);
+        const prev = state.save.dayStars[d.day] || 0;
+        if (stars > prev) {
+          state.save.dayStars[d.day] = stars;
+          persistSave();
+        }
+        if (d.day === 1) unlockBadge('day1_clear');
+        if (d.day === 5) unlockBadge('grand_pro');
+
+        SoundFX.fanfare();
+        updateHeaderAndClipboard();
+
+        $('daySumStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+        $('daySumTitle').textContent = `จบเวรวันที่ ${d.day}: ${d.title}`;
+        $('daySumSub').textContent = `ตัดสินใจถูกต้อง ${state.dayCorrect} จาก 5 เคส • รับไป ${stars} ดาว!`;
+        $('daySumTip').textContent = d.tip;
+        $('btnGoNextDayText').textContent = d.day === 5 ? 'รับบัตรเจ้าหน้าที่ 🏆' : `เข้าเวรวันที่ ${d.day + 1}`;
+        ModalManager.open('daySummaryModal');
+      }
+
+      function openFinale() {
+        $('cardStars').textContent = `${getTotalStars()}/15`;
+        $('cardBadgesCount').textContent = `${Object.keys(state.save.badges).length}/${BADGES_DEF.length}`;
+        $('officerNameInput').value = state.save.officerName || '';
+        $('cardOfficerName').textContent = state.save.officerName || 'เจ้าหน้าที่พลเมืองดิจิทัล';
+        $('cardIconDisplay').textContent = state.save.rankIcon || '👮';
+
+        const calcPct = k => {
+          const s = state.save.skills[k];
+          if (!s || s.total === 0) return 100;
+          return Math.max(20, Math.round((s.ok / s.total) * 100));
+        };
+        const p1 = calcPct('privacy'), p2 = calcPct('respect'), p3 = calcPct('safety');
+        $('statPrivacyPct').textContent = `${p1}%`; $('statPrivacyBar').style.width = `${p1}%`;
+        $('statRespectPct').textContent = `${p2}%`; $('statRespectBar').style.width = `${p2}%`;
+        $('statSafetyPct').textContent  = `${p3}%`; $('statSafetyBar').style.width  = `${p3}%`;
+
+        SoundFX.fanfare();
+        ModalManager.open('finaleModal');
+      }
+
+      /* =========================================================================
+       * 8. WALKIE-TALKIE CALL, TIMERS & OVERLAYS
+       * ========================================================================= */
+      function openWalkieCall() {
+        if (!state.walkieReady) return;
+        SoundFX.click();
+        state.walkieUsedThisDay = true;
+        updateWalkieWidget(false);
+
+        const q = WALKIE_CALLS[state.dayIdx % WALKIE_CALLS.length];
+        $('walkieCaller').textContent = q.caller;
+        $('walkieQuestion').textContent = q.question;
+        $('walkieFeedback').classList.add('hidden');
+        const optsWrap = $('walkieOptions');
+        optsWrap.innerHTML = '';
+
+        q.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-game w-full p-2.5 rounded-2xl border-2 border-sky-200 bg-white hover:bg-sky-50 text-xs sm:text-sm font-bold text-slate-800 text-left transition';
+          btn.textContent = opt.text;
+          btn.addEventListener('click', () => {
+            optsWrap.querySelectorAll('button').forEach(b => b.disabled = true);
+            const fb = $('walkieFeedback');
+            if (opt.ok) {
+              SoundFX.correct();
+              state.score += 100;
+              state.hearts = Math.min(3, state.hearts + 1);
+              unlockBadge('walkie_pro');
+              updateHeaderAndClipboard();
+              fb.className = 'mt-3 p-3 rounded-2xl text-xs sm:text-sm font-bold text-left bg-emerald-50 border border-emerald-300 text-emerald-900';
+              fb.textContent = `✅ ถูกต้อง! รับโบนัส +100 แต้ม & ฟื้นพลังเกราะ ❤️ • ${q.explain}`;
+            } else {
+              SoundFX.wrong();
+              fb.className = 'mt-3 p-3 rounded-2xl text-xs sm:text-sm font-bold text-left bg-rose-50 border border-rose-300 text-rose-900';
+              fb.textContent = `⚠️ ยังไม่เหมาะสมนะ! ${q.explain}`;
+            }
+            fb.classList.remove('hidden');
+          });
+          optsWrap.appendChild(btn);
+        });
+        ModalManager.open('walkieModal');
+      }
+
+      function stopEndlessTimer() {
+        if (state.endlessInterval) { clearInterval(state.endlessInterval); state.endlessInterval = null; }
+      }
+
+      function startDay(idx) {
+        stopEndlessTimer();
+        state.mode = 'campaign';
+        state.dayIdx = Math.max(0, Math.min(4, idx));
+        state.caseIdx = 0;
+        state.dayCorrect = 0;
+        state.dayResults = ['pending', 'pending', 'pending', 'pending', 'pending'];
+        state.outTrayCount = 0;
+        state.hearts = 3;
+        state.walkieUsedThisDay = false;
+        renderCase(DAYS[state.dayIdx].cases[0]);
+      }
+
+      function startEndlessShift() {
+        stopEndlessTimer();
+        state.mode = 'endless';
+        state.endlessTimer = 90;
+        state.endlessScore = 0;
+        state.endlessCorrect = 0;
+        state.endlessCombo = 1;
+        state.outTrayCount = 0;
+        renderCase(ALL_CASES[Math.floor(Math.random() * ALL_CASES.length)]);
+
+        state.endlessInterval = setInterval(() => {
+          state.endlessTimer -= 1;
+          $('endlessTimer').textContent = `${Math.max(0, state.endlessTimer)}s`;
+          if (state.endlessTimer <= 0) {
+            stopEndlessTimer();
+            state.locked = true;
+            setToolsDisabled(true);
+            $('endFinalScore').textContent = state.endlessScore;
+            $('endFinalCorrect').textContent = state.endlessCorrect;
+            $('endFinalBest').textContent = state.save.endlessBest;
+            SoundFX.fanfare();
+            ModalManager.open('endlessEndModal');
+          }
+        }, 1000);
+      }
+
+      function syncStartOverlay() {
+        const unlocked = isEndlessUnlocked();
+        const btnE = $('btnStartEndless');
+        btnE.disabled = !unlocked;
+        if (unlocked) {
+          btnE.className = 'btn-game px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 border-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300 cursor-pointer';
+          $('btnEndlessLabel').textContent = `เข้าเวรไม่รู้จบ 90 วิ (สถิติ: ${state.save.endlessBest})`;
+        } else {
+          btnE.className = 'px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 border-2 bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
+          $('btnEndlessLabel').textContent = 'เข้าเวรไม่รู้จบ 90 วิ (ปลดล็อกเมื่อผ่านวันที่ 3)';
+        }
+      }
+
+      function openDaySelect() {
+        const maxU = getMaxUnlockedDay();
+        const grid = $('dayGrid');
+        grid.innerHTML = '';
+        DAYS.forEach((d, idx) => {
+          const unlocked = d.day <= maxU;
+          const stars = state.save.dayStars[d.day] || 0;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.disabled = !unlocked;
+          card.className = `btn-game rounded-2xl p-3 border-2 flex flex-col items-center justify-between text-center transition ${
+            unlocked ? 'bg-white hover:bg-sky-50 border-sky-200 hover:border-blue-400 shadow-sm cursor-pointer' : 'bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed'
+          }`;
+          card.innerHTML = `
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-blue-700 mb-1">5 เคส</span>
+            <div class="text-lg font-extrabold ${unlocked ? 'text-blue-900' : 'text-slate-400'}">วันที่ ${d.day}</div>
+            <div class="text-[10px] text-slate-500 leading-tight my-1">${d.title}</div>
+            <div class="text-sm">${unlocked ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : '🔒'}</div>
+          `;
+          if (unlocked) {
+            card.addEventListener('click', () => {
+              SoundFX.click();
+              ModalManager.close('daySelectModal');
+              $('startOverlay').classList.add('hidden');
+              startDay(idx);
+            });
+          }
+          grid.appendChild(card);
+        });
+        $('modalStars').textContent = `${getTotalStars()}/15`;
+        $('modalEndlessBest').textContent = state.save.endlessBest;
+        $('btnEndlessFromModal').disabled = !isEndlessUnlocked();
+        $('btnEndlessFromModal').classList.toggle('opacity-40', !isEndlessUnlocked());
+        ModalManager.open('daySelectModal');
+      }
+
+      function openBadgesModal() {
+        const grid = $('badgesGrid');
+        grid.innerHTML = '';
+        BADGES_DEF.forEach(b => {
+          const owned = !!state.save.badges[b.id];
+          const card = document.createElement('div');
+          card.className = `rounded-2xl p-3 border-2 text-center flex flex-col items-center ${
+            owned ? 'bg-amber-50 border-amber-300 shadow-sm' : 'bg-slate-50 border-slate-200 opacity-60 grayscale'
+          }`;
+          card.innerHTML = `
+            <div class="text-4xl mb-1">${b.icon}</div>
+            <div class="text-xs font-extrabold text-slate-800">${b.name}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${b.desc}</div>
+            <span class="mt-2 px-2 py-0.5 rounded-full text-[10px] font-bold ${owned ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'}">${owned ? '✓ ปลดล็อกแล้ว' : '🔒 ยังไม่ปลดล็อก'}</span>
+          `;
+          grid.appendChild(card);
+        });
+        ModalManager.open('badgesModal');
+      }
+
+      function startDigitalClock() {
+        const update = () => {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          $('digitalClock').textContent = `${hh}:${mm}`;
+        };
+        update();
+        setInterval(update, 15000);
+      }
+
+      /* =========================================================================
+       * 9. EVENT BINDINGS & INIT
+       * ========================================================================= */
+      function bindEvents() {
+        $('btnUV').addEventListener('click', () => { SoundFX.click(); setUVActive(!state.uvActive); });
+        $('btnInterrogate').addEventListener('click', () => {
+          if (state.locked || !state.currentCase) return;
+          SoundFX.talk();
+          state.ev.talk = true;
+          const rep = $('interrogateReply');
+          rep.textContent = `💬 ตอบคำถาม: "${state.currentCase.interrogate}"`;
+          rep.classList.remove('hidden');
+          if (state.currentCase.interrogateSweat) setVisitorMood('sweat');
+          updateEvidenceChecklist();
+        });
+
+        $('btnAccountMonitor').addEventListener('click', performCrossCheck);
+        $('refCard').addEventListener('click', performCrossCheck);
+
+        $('btnDocSpecial').addEventListener('click', () => {
+          if (state.specialDone || !state.currentCase || !state.currentCase.specialAction) return;
+          state.specialDone = true;
+          SoundFX.uvDing();
+          if (state.mode === 'campaign') state.score += 30;
+          else state.endlessScore += 30;
+          $('docSpecialText').textContent = state.currentCase.specialAction.doneText;
+          $('btnDocSpecial').disabled = true;
+          showInlineBonus('✨ ปฏิบัติการพิเศษ +30!');
+          updateHeaderAndClipboard();
+        });
+
+        $('toolApprove').addEventListener('click', () => makeDecision('approve'));
+        $('toolWarn').addEventListener('click', () => makeDecision('warn'));
+        $('toolShred').addEventListener('click', () => makeDecision('shred'));
+        $('toolSiren').addEventListener('click', () => makeDecision('siren'));
+
+        // Drag Primary Document to Strip Shredder
+        const docCard = $('documentCard');
+        const shredZone = $('shredderZone');
+        docCard.addEventListener('dragstart', e => {
+          if (state.locked) { e.preventDefault(); return; }
+          e.dataTransfer.setData('text/plain', 'doc');
+        });
+        shredZone.addEventListener('dragover', e => {
+          if (state.locked) return;
+          e.preventDefault();
+          shredZone.classList.add('shredder-over');
+        });
+        shredZone.addEventListener('dragleave', () => shredZone.classList.remove('shredder-over'));
+        shredZone.addEventListener('drop', e => {
+          e.preventDefault();
+          shredZone.classList.remove('shredder-over');
+          if (!state.locked) makeDecision('shred');
+        });
+
+        $('btnNextCase').addEventListener('click', advanceCase);
+        $('btnWalkieAnswer').addEventListener('click', openWalkieCall);
+
+        $('btnStartShift').addEventListener('click', () => {
+          SoundFX.click();
+          $('startOverlay').classList.add('hidden');
+          startDay(Math.min(4, getMaxUnlockedDay() - 1));
+        });
+        $('btnStartDays').addEventListener('click', () => { SoundFX.click(); openDaySelect(); });
+        $('btnStartBadges').addEventListener('click', () => { SoundFX.click(); openBadgesModal(); });
+        $('btnStartEndless').addEventListener('click', () => {
+          if (!isEndlessUnlocked()) return;
+          SoundFX.click();
+          $('startOverlay').classList.add('hidden');
+          startEndlessShift();
+        });
+        $('chkTeacherDemo').addEventListener('change', e => {
+          state.teacherDemo = e.target.checked;
+          syncStartOverlay();
+        });
+
+        $('btnHome').addEventListener('click', () => {
+          SoundFX.click();
+          stopEndlessTimer();
+          ModalManager.closeAll();
+          syncStartOverlay();
+          $('startOverlay').classList.remove('hidden');
+        });
+        $('btnDays').addEventListener('click', () => { SoundFX.click(); openDaySelect(); });
+        $('btnBadges').addEventListener('click', () => { SoundFX.click(); openBadgesModal(); });
+        $('btnEndlessFromModal').addEventListener('click', () => {
+          if (!isEndlessUnlocked()) return;
+          SoundFX.click();
+          ModalManager.close('daySelectModal');
+          $('startOverlay').classList.add('hidden');
+          startEndlessShift();
+        });
+        $('btnHint').addEventListener('click', () => {
+          if (!state.currentCase) return;
+          SoundFX.click();
+          $('hintText').textContent = state.currentCase.hint;
+          ModalManager.open('hintModal');
+        });
+        $('btnSound').addEventListener('click', () => {
+          SoundFX.muted = !SoundFX.muted;
+          $('btnSound').textContent = SoundFX.muted ? '🔇' : '🔊';
+          if (!SoundFX.muted) SoundFX.click();
+        });
+        $('btnFullscreen').addEventListener('click', () => {
+          SoundFX.click();
+          try {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
+          } catch (_) {}
+        });
+
+        $('btnReplayDay').addEventListener('click', () => { SoundFX.click(); ModalManager.close('daySummaryModal'); startDay(state.dayIdx); });
+        $('btnGoNextDay').addEventListener('click', () => {
+          SoundFX.click();
+          ModalManager.close('daySummaryModal');
+          if (state.dayIdx === 4) openFinale();
+          else startDay(state.dayIdx + 1);
+        });
+
+        $('officerNameInput').addEventListener('input', e => {
+          state.save.officerName = e.target.value.trim();
+          persistSave();
+          $('cardOfficerName').textContent = state.save.officerName || 'เจ้าหน้าที่พลเมืองดิจิทัล';
+          $('deskOfficerName').textContent = state.save.officerName || 'เจ้าหน้าที่ไซเบอร์';
+        });
+        document.querySelectorAll('.rank-icon-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            const ic = btn.getAttribute('data-rank-icon');
+            state.save.rankIcon = ic;
+            persistSave();
+            $('cardIconDisplay').textContent = ic;
+            $('deskOfficerIcon').textContent = ic;
+            document.querySelectorAll('.rank-icon-btn').forEach(b => {
+              const act = b.getAttribute('data-rank-icon') === ic;
+              b.className = `rank-icon-btn w-8 h-8 rounded-lg text-lg ${act ? 'bg-white shadow opacity-100' : 'opacity-60 hover:opacity-100'}`;
+            });
+          });
+        });
+
+        $('btnFinaleDays').addEventListener('click', () => { SoundFX.click(); ModalManager.close('finaleModal'); openDaySelect(); });
+        $('btnFinaleEndless').addEventListener('click', () => { SoundFX.click(); ModalManager.close('finaleModal'); startEndlessShift(); });
+        $('btnEndlessRetry').addEventListener('click', () => { SoundFX.click(); ModalManager.close('endlessEndModal'); startEndlessShift(); });
+        $('btnEndlessHome').addEventListener('click', () => {
+          SoundFX.click();
+          ModalManager.close('endlessEndModal');
+          syncStartOverlay();
+          $('startOverlay').classList.remove('hidden');
+        });
+
+        $('btnResetProgress').addEventListener('click', () => { SoundFX.click(); ModalManager.open('confirmResetModal'); });
+        $('btnDoReset').addEventListener('click', () => {
+          SoundFX.click();
+          state.save = {
+            dayStars: {}, endlessBest: 0, officerName: '', rankIcon: '👮', badges: {}, uvCount: 0,
+            skills: { privacy: { ok: 0, total: 0 }, respect: { ok: 0, total: 0 }, safety: { ok: 0, total: 0 } }
+          };
+          persistSave();
+          ModalManager.close('confirmResetModal');
+          syncStartOverlay();
+          openDaySelect();
+          updateHeaderAndClipboard();
+        });
+      }
+
+      window.onload = function () {
+        ModalManager.init();
+        loadSave();
+        initUVTracking();
+        bindEvents();
+        startDigitalClock();
+        syncStartOverlay();
+        startDay(0);
+      };
+    })();
+  </script>
+</body>
+</html>

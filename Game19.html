@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>หน่วยกู้ภัยบั๊กสแกร็ตช์ (Scratch Bug Busters) • ว 4.2 ป.4/2</title>
+  <!-- Google Fonts: Prompt อ่านง่าย คมชัดสำหรับนักเรียน ป.4 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Zero-Scroll 100vw x 100vh */
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 52%, #dbeafe 100%);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* สไตล์บล็อก Scratch 3.0 */
+    .sc-block {
+      position: relative;
+      border-radius: 12px;
+      font-weight: 700;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .sc-event   { background: #ffbf00; border: 2px solid #cc9900; color: #422006; border-top-left-radius: 22px; border-top-right-radius: 22px; }
+    .sc-motion  { background: #4c97ff; border: 2px solid #3373cc; color: #ffffff; }
+    .sc-action  { background: #9966ff; border: 2px solid #774dcb; color: #ffffff; }
+    .sc-control { background: #ffab19; border: 2px solid #cf8b17; color: #ffffff; }
+
+    /* สถานะบล็อกขณะรัน (เรืองแสงสีเหลือง) */
+    @keyframes activeBlockGlow {
+      0%, 100% { box-shadow: 0 0 0 3px #facc15, 0 0 14px rgba(250, 204, 21, 0.9); }
+      50%      { box-shadow: 0 0 0 5px #fde047, 0 0 22px rgba(250, 204, 21, 1); }
+    }
+    .sc-running {
+      animation: activeBlockGlow 0.65s ease-in-out infinite;
+      transform: scale(1.02);
+      z-index: 10;
+    }
+
+    /* สถานะบล็อกที่เกิดบั๊ก (กะพริบสีแดง) */
+    @keyframes bugFlash {
+      0%, 100% { box-shadow: 0 0 0 3px #ef4444, 0 0 14px rgba(239, 68, 68, 0.9); transform: translateX(0); }
+      25%      { box-shadow: 0 0 0 5px #f87171, 0 0 20px rgba(239, 68, 68, 1); transform: translateX(-3px); }
+      75%      { box-shadow: 0 0 0 5px #f87171, 0 0 20px rgba(239, 68, 68, 1); transform: translateX(3px); }
+    }
+    .sc-bug {
+      animation: bugFlash 0.5s ease-in-out infinite;
+      border-color: #dc2626 !important;
+      z-index: 15;
+    }
+
+    /* C-Block Loop container */
+    .sc-loop-body {
+      border-left: 10px solid #ffab19;
+      background: rgba(255, 251, 235, 0.85);
+      border-bottom-left-radius: 10px;
+      border-top-right-radius: 8px;
+      border-bottom-right-radius: 8px;
+    }
+    .sc-loop-target {
+      outline: 3px dashed #f59e0b;
+      outline-offset: 2px;
+      background: #fef3c7 !important;
+    }
+
+    /* ปุ่มเกม 3 มิติ */
+    .btn-game {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+    .btn-game:active:not(:disabled) { transform: translateY(2px); }
+
+    .btn-primary-3d {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      box-shadow: 0 4px 0 #1d4ed8, 0 8px 16px rgba(37, 99, 235, 0.28);
+    }
+    .btn-primary-3d:hover:not(:disabled) { background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%); }
+    .btn-primary-3d:active:not(:disabled) { box-shadow: 0 1px 0 #1d4ed8; }
+
+    .btn-success-3d {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      box-shadow: 0 4px 0 #15803d, 0 8px 16px rgba(22, 163, 74, 0.28);
+    }
+    .btn-success-3d:hover:not(:disabled) { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); }
+    .btn-success-3d:active:not(:disabled) { box-shadow: 0 1px 0 #15803d; }
+
+    .btn-amber-3d {
+      background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+      box-shadow: 0 4px 0 #b45309, 0 6px 14px rgba(245, 158, 11, 0.28);
+    }
+    .btn-amber-3d:hover:not(:disabled) { background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%); }
+    .btn-amber-3d:active:not(:disabled) { box-shadow: 0 1px 0 #b45309; }
+
+    /* แอนิเมชัน Modal */
+    @keyframes modalPop {
+      0% { transform: scale(0.9) translateY(10px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-modal { animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* Scrollbar ขนาดเล็กเฉพาะใน Workspace / Modal */
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 999px; }
+
+    canvas#stageCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- ==================== 1. MAIN SHELL (100vw x 100vh) ==================== -->
+  <div id="app" class="w-screen h-screen flex flex-col overflow-hidden relative">
+
+    <!-- TOP HEADER BAR (56px) -->
+    <header class="h-[56px] shrink-0 bg-white/95 backdrop-blur border-b-2 border-sky-200 px-3 sm:px-4 flex items-center justify-between gap-2 shadow-sm z-20">
+      <!-- Left: Logo & Level Info -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btnHome" type="button" title="กลับหน้าแรก" class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-md hover:scale-105 transition shrink-0 text-lg">
+          🐞
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-xs sm:text-base font-extrabold text-blue-900 truncate">หน่วยกู้ภัยบั๊กสแกร็ตช์</h1>
+            <span id="headerLevelBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700 border border-blue-200 whitespace-nowrap">ด่าน 1/15</span>
+          </div>
+          <p id="headerZoneText" class="text-[10px] sm:text-xs font-medium text-sky-700 truncate">โซน 1: นักเขียนโค้ดฝึกหัด • ก้าวแรกไปโรงเรียน</p>
+        </div>
+      </div>
+
+      <!-- Center: Block Quota & Stars -->
+      <div class="hidden md:flex items-center gap-3 bg-sky-50 border border-sky-200 rounded-2xl px-3.5 py-1 shadow-inner">
+        <div class="flex items-center gap-1.5" title="โควตาบล็อกสำหรับ 3 ดาว">
+          <span class="text-xs font-bold text-slate-600">🧩 บล็อกที่ใช้:</span>
+          <span id="headerQuota" class="text-sm font-extrabold text-blue-700">0/3</span>
+        </div>
+        <div class="w-px h-4 bg-sky-200"></div>
+        <div class="flex items-center gap-1" title="ดาวสะสมทั้งหมด">
+          <span class="text-amber-400 text-base leading-none">★</span>
+          <span id="headerStars" class="text-xs font-extrabold text-slate-700">0/45</span>
+        </div>
+      </div>
+
+      <!-- Right: Action Buttons -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnLevels" type="button" class="btn-game px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-blue-800 border border-sky-200 text-xs font-bold flex items-center gap-1">
+          <span>📋</span><span class="hidden sm:inline">เลือกด่าน</span>
+        </button>
+        <button id="btnHint" type="button" class="btn-game px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold flex items-center gap-1">
+          <span>💡</span><span class="hidden sm:inline">เพื่อนคู่คิด</span>
+        </button>
+        <button id="btnSound" type="button" title="เปิด/ปิดเสียง" class="btn-game w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center text-sm">
+          🔊
+        </button>
+        <button id="btnFullscreen" type="button" title="เต็มหน้าจอ" class="btn-game w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center text-sm">
+          ⛶
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 min-h-0 flex gap-2.5 p-2.5 overflow-hidden">
+
+      <!-- ==================== LEFT PANEL: SCRATCH 3.0 WORKSPACE ==================== -->
+      <aside class="w-[41%] min-w-[300px] max-w-[490px] h-full bg-white/95 rounded-3xl border-2 border-sky-200 shadow-md flex flex-col overflow-hidden shrink-0">
+        <!-- Workspace Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-sky-500 px-3.5 py-2 text-white flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-lg">🧩</span>
+            <div class="min-w-0">
+              <h2 class="text-xs sm:text-sm font-extrabold leading-tight truncate">พื้นที่ต่อบล็อกสแกร็ตช์</h2>
+              <p id="targetIndicatorText" class="text-[10px] text-sky-100 truncate">กำลังเพิ่มบล็อกลงใน: สคริปต์หลัก</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btnRestoreInitial" type="button" title="คืนค่าโค้ดเริ่มต้นของด่าน" class="hidden px-2 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 text-[11px] font-extrabold shadow-sm transition">
+              🔄 คืนค่าเริ่มต้น
+            </button>
+            <button id="btnClearCode" type="button" title="ล้างบล็อกทั้งหมด" class="px-2 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold transition">
+              🗑 ล้าง
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Quota Pill -->
+        <div class="md:hidden px-3 py-1 bg-sky-50 border-b border-sky-100 flex items-center justify-between text-[11px] font-bold text-blue-800 shrink-0">
+          <span>🧩 โควตาบล็อก: <strong id="mobileQuota">0/3</strong></span>
+          <span>⭐ ดาว: <strong id="mobileStars">0/45</strong></span>
+        </div>
+
+        <!-- Mission Brief Box -->
+        <div id="missionBriefBox" class="px-3 py-2 bg-sky-50/90 border-b border-sky-200 text-xs font-semibold text-slate-700 flex items-start gap-2 shrink-0">
+          <span id="missionBriefIcon" class="text-base leading-none mt-0.5">🎯</span>
+          <span id="missionBriefText" class="leading-snug">ต่อบล็อกคำสั่งเพื่อพาหุ่นยนต์แมวเดินไปถึงธงเส้นชัย!</span>
+        </div>
+
+        <!-- Script Area (Scrollable inside panel only) -->
+        <div id="scriptArea" class="flex-1 min-h-0 p-3 overflow-y-auto thin-scroll bg-slate-50/70 flex flex-col gap-1.5">
+          <!-- Locked Event Hat Block -->
+          <div id="rootTargetHeader" class="sc-block sc-event px-3.5 py-2 text-xs sm:text-sm flex items-center justify-between cursor-pointer" title="คลิกที่นี่เพื่อเพิ่มบล็อกต่อท้ายสคริปต์หลัก">
+            <span class="flex items-center gap-1.5">🚩 <strong>เมื่อคลิกธงเขียว</strong></span>
+            <span id="rootTargetBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-900/15 text-amber-950">⬇ จุดเพิ่มบล็อก</span>
+          </div>
+
+          <!-- Dynamic Blocks Container -->
+          <div id="blocksList" class="flex flex-col gap-1.5 pl-1 pb-2">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Block Palette (Click to Add — Super Easy for Grade 4) -->
+        <div class="p-2.5 bg-white border-t-2 border-sky-200 shrink-0">
+          <div class="flex items-center justify-between mb-1.5 px-0.5">
+            <span class="text-[11px] font-extrabold text-slate-600">📦 คลังบล็อกคำสั่ง (คลิกเพื่อเพิ่มลงสคริปต์)</span>
+            <span id="paletteTargetChip" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">ลงสคริปต์หลัก</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            <button type="button" data-add-block="move" class="btn-game sc-block sc-motion px-2.5 py-2 text-xs flex items-center justify-center gap-1">
+              <span>⬆️</span><span>เดินหน้า 1 ช่อง</span>
+            </button>
+            <button type="button" data-add-block="left" class="btn-game sc-block sc-motion px-2.5 py-2 text-xs flex items-center justify-center gap-1">
+              <span>↩️</span><span>หันซ้าย 90°</span>
+            </button>
+            <button type="button" data-add-block="right" class="btn-game sc-block sc-motion px-2.5 py-2 text-xs flex items-center justify-center gap-1">
+              <span>↪️</span><span>หันขวา 90°</span>
+            </button>
+            <button type="button" data-add-block="collect" class="btn-game sc-block sc-action px-2.5 py-2 text-xs flex items-center justify-center gap-1">
+              <span>♻️</span><span>เก็บขยะ</span>
+            </button>
+            <button type="button" data-add-block="repeat" id="btnAddRepeat" class="btn-game sc-block sc-control px-2.5 py-2 text-xs col-span-2 flex items-center justify-center gap-1">
+              <span>🔁</span><span>ทำซ้ำ [3] ครั้ง { ... }</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ==================== RIGHT PANEL: 2.5D GRID STAGE + CONTROLS ==================== -->
+      <section class="flex-1 min-w-0 h-full flex flex-col gap-2.5 overflow-hidden">
+
+        <!-- 2.5D Canvas Container -->
+        <div id="stageContainer" class="flex-1 min-h-0 bg-gradient-to-b from-sky-100 via-sky-50 to-emerald-50 rounded-3xl border-2 border-sky-200 shadow-md relative overflow-hidden">
+          <canvas id="stageCanvas"></canvas>
+
+          <!-- Top-Left Status Pills (Trash Counter / Endless Streak) -->
+          <div class="absolute top-3 left-3 z-10 flex items-center gap-2 pointer-events-none">
+            <div id="trashPill" class="bg-white/90 backdrop-blur border border-sky-200 px-3 py-1 rounded-2xl shadow-sm text-xs font-extrabold text-emerald-700 flex items-center gap-1.5">
+              <span>♻️ ขยะที่เก็บ:</span>
+              <span id="trashCounter">0/0</span>
+            </div>
+            <div id="endlessPill" class="hidden bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1 rounded-2xl shadow-md text-xs font-extrabold flex items-center gap-2">
+              <span>🔥 ต่อเนื่อง: <strong id="endlessStreak">0</strong></span>
+              <span class="opacity-70">|</span>
+              <span>🏆 สูงสุด: <strong id="endlessBest">0</strong></span>
+            </div>
+          </div>
+
+          <!-- Top-Right Speed Toggle -->
+          <div class="absolute top-3 right-3 z-10 flex items-center gap-1 bg-white/90 backdrop-blur border border-sky-200 rounded-2xl p-1 shadow-sm">
+            <span class="text-[11px] font-bold text-slate-500 pl-1.5">ความเร็ว:</span>
+            <button id="btnSpeed1x" type="button" class="px-2 py-0.5 rounded-xl text-xs font-extrabold bg-blue-600 text-white">1x</button>
+            <button id="btnSpeed2x" type="button" class="px-2 py-0.5 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-sky-100">2x</button>
+          </div>
+
+          <!-- Legend Bottom-Left -->
+          <div class="hidden sm:flex absolute bottom-2.5 left-3 z-10 bg-white/80 backdrop-blur px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-600 border border-white/70 gap-3 pointer-events-none">
+            <span>🚧 สิ่งกีดขวาง</span>
+            <span>♻️ ขยะรีไซเคิล</span>
+            <span>🏁 เส้นชัย</span>
+          </div>
+        </div>
+
+        <!-- Live Trace Log Bar -->
+        <div id="traceBar" class="shrink-0 bg-white/95 rounded-2xl border-2 border-sky-200 px-3.5 py-2 shadow-sm flex items-center gap-2.5 min-h-[44px]">
+          <span id="traceIcon" class="text-xl shrink-0">🤖</span>
+          <div class="min-w-0 flex-1">
+            <div id="traceText" class="text-xs sm:text-sm font-bold text-slate-700 truncate">พร้อมปฏิบัติภารกิจ! กด "🚩 รันทั้งหมด" หรือ "⏯ รันทีละขั้น" เพื่อทดสอบโค้ด</div>
+          </div>
+          <span id="stepBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-extrabold whitespace-nowrap">ขั้นที่ 0</span>
+        </div>
+
+        <!-- Big Execution Controls -->
+        <div class="shrink-0 bg-white/95 rounded-3xl border-2 border-sky-200 px-3 py-2.5 shadow-md flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-1">
+            <button id="btnRunAll" type="button" class="btn-game btn-success-3d flex-1 sm:flex-none text-white font-extrabold text-sm sm:text-base px-4 sm:px-6 py-2.5 rounded-2xl flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <span id="btnRunAllIcon">🚩</span><span id="btnRunAllText">รันทั้งหมด</span>
+            </button>
+            <button id="btnStep" type="button" class="btn-game btn-primary-3d flex-1 sm:flex-none text-white font-extrabold text-sm sm:text-base px-4 sm:px-5 py-2.5 rounded-2xl flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <span>⏯</span><span>รันทีละขั้น (จับบั๊ก)</span>
+            </button>
+          </div>
+          <button id="btnResetStage" type="button" class="btn-game px-3.5 sm:px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-200 font-bold text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap">
+            <span>↺</span><span class="hidden sm:inline">รีเซ็ตตัวละคร</span>
+          </button>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== 2. START SCREEN OVERLAY ==================== -->
+  <div id="startOverlay" class="fixed inset-0 z-50 bg-gradient-to-br from-blue-700/95 via-sky-600/95 to-indigo-900/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[2rem] shadow-2xl border-4 border-sky-200 max-w-2xl w-full p-6 sm:p-8 text-center animate-modal relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-2.5 bg-gradient-to-r from-amber-400 via-sky-400 to-emerald-400"></div>
+
+      <div class="flex items-center justify-center gap-3 mb-3">
+        <div class="w-16 h-16 rounded-2xl bg-sky-100 border-2 border-sky-300 flex items-center justify-center text-4xl shadow-sm">🤖</div>
+        <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 border-4 border-amber-200 flex items-center justify-center text-5xl shadow-lg -mt-2">🐞</div>
+        <div class="w-16 h-16 rounded-2xl bg-emerald-100 border-2 border-emerald-300 flex items-center justify-center text-4xl shadow-sm">♻️</div>
+      </div>
+
+      <span class="inline-block px-3.5 py-1 rounded-full bg-sky-100 text-blue-700 text-xs sm:text-sm font-bold mb-2 border border-sky-200">
+        วิทยาการคำนวณ ป.4 • มฐ. ว 4.2 ป.4/2
+      </span>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-blue-950 tracking-tight mb-2">
+        หน่วยกู้ภัยบั๊กสแกร็ตช์
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 font-medium mb-5 max-w-lg mx-auto leading-relaxed">
+        ออกแบบอัลกอริทึม ต่อบล็อกคำสั่งสแกร็ตช์ และใช้ปุ่ม <strong class="text-blue-700">"รันทีละขั้น"</strong><br class="hidden sm:inline">
+        เพื่อตรวจหาข้อผิดพลาด (Bug) และแก้ไขให้ภารกิจสำเร็จ!
+      </p>
+
+      <div class="grid grid-cols-3 gap-2.5 mb-6 text-left">
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-2.5">
+          <div class="text-xs font-extrabold text-sky-700">ด่าน 1–5 • โซน 1</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">นักเขียนโค้ดฝึกหัด</div>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-2.5">
+          <div class="text-xs font-extrabold text-rose-700">ด่าน 6–10 • โซน 2</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">หน่วยล่าบั๊ก (Debugging)</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5">
+          <div class="text-xs font-extrabold text-amber-800">ด่าน 11–15 • โซน 3</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">โค้ดวนซ้ำ & ด่านบอส</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="btnStartPlay" type="button" class="btn-game btn-primary-3d w-full sm:w-auto text-white font-extrabold text-lg px-8 py-3.5 rounded-2xl flex items-center justify-center gap-2">
+          <span>🚩</span><span>เริ่มภารกิจ (15 ด่าน)</span>
+        </button>
+        <button id="btnStartLevels" type="button" class="btn-game w-full sm:w-auto bg-sky-100 hover:bg-sky-200 text-blue-800 border-2 border-sky-300 font-bold text-base px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2">
+          <span>📋</span><span>เลือกด่าน</span>
+        </button>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="btnStartEndless" type="button" class="btn-game px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 border-2 transition">
+          <span>♾️</span><span id="btnEndlessLabel">โหมดสุ่มด่านล่าบั๊ก (ปลดล็อกเมื่อผ่านด่าน 10)</span>
+        </button>
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer hover:text-blue-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+          <input type="checkbox" id="chkTeacherDemo" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer" />
+          <span>👩‍🏫 โหมดครู (ปลดล็อกทุกด่าน)</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. LEVEL SELECT MODAL (15 LEVELS) ==================== -->
+  <div id="levelSelectModal" data-modal="true" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-sky-200 max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-modal">
+      <div class="bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-3.5 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-lg font-extrabold">📋 เลือกด่านภารกิจ (15 ด่าน • 3 โซน)</h2>
+          <p class="text-xs text-sky-100">ใช้บล็อกไม่เกินโควตาเพื่อรับ 3 ดาวเต็มทุกด่าน!</p>
+        </div>
+        <button type="button" data-close-modal="levelSelectModal" aria-label="ปิดหน้าต่าง" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/35 flex items-center justify-center font-bold text-lg cursor-pointer">✕</button>
+      </div>
+      <div id="levelGrid" class="p-4 grid grid-cols-3 sm:grid-cols-5 gap-2.5 overflow-y-auto thin-scroll"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="text-xs text-slate-600 font-medium">
+          ดาวสะสม: <strong id="modalTotalStars" class="text-amber-600">0/45</strong> • สถิติสุ่มล่าบั๊ก: <strong id="modalEndlessBest" class="text-blue-600">0</strong>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnResetProgress" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200">🗑 ล้างสถิติ</button>
+          <button id="btnLaunchEndlessModal" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-amber-500 hover:bg-amber-600">♾️ สุ่มด่านล่าบั๊ก</button>
+          <button type="button" data-close-modal="levelSelectModal" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-200 hover:bg-slate-300">ปิด</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. HINT MODAL (เพื่อนคู่คิด 2 ระดับ) ==================== -->
+  <div id="hintModal" data-modal="true" class="hidden fixed inset-0 z-[65] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-amber-300 max-w-md w-full p-6 text-center animate-modal relative">
+      <button type="button" data-close-modal="hintModal" aria-label="ปิดคำใบ้" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-lg flex items-center justify-center cursor-pointer">✕</button>
+      <div class="w-16 h-16 mx-auto mb-2 rounded-2xl bg-amber-100 text-4xl flex items-center justify-center shadow-inner">💡</div>
+      <h3 class="text-xl font-extrabold text-amber-800 mb-2">คำถามนำจากเพื่อนคู่คิด</h3>
+      <div id="hintStage1" class="text-sm sm:text-base text-slate-700 leading-relaxed bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-3 font-medium text-left"></div>
+      <div id="hintStage2" class="hidden text-sm text-blue-900 leading-relaxed bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 mb-4 font-medium text-left"></div>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+        <button id="btnMoreHint" type="button" class="btn-game px-4 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-blue-800 border border-sky-300 font-bold text-sm cursor-pointer">
+          🔍 ขอดูคำใบ้เพิ่มเติม
+        </button>
+        <button type="button" data-close-modal="hintModal" class="btn-game btn-amber-300 text-white font-extrabold px-6 py-2.5 rounded-2xl text-sm cursor-pointer">
+          เข้าใจแล้ว ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. LEVEL CLEAR MODAL ==================== -->
+  <div id="resultModal" data-modal="true" class="hidden fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-emerald-300 max-w-lg w-full p-5 sm:p-6 text-center animate-modal relative">
+      <button type="button" data-close-modal="resultModal" aria-label="ปิดหน้าต่าง" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-lg flex items-center justify-center cursor-pointer">✕</button>
+      <div id="resultStarsDisplay" class="text-4xl sm:text-5xl tracking-widest mb-1">⭐⭐⭐</div>
+      <h2 id="resultHeading" class="text-2xl font-extrabold text-emerald-700 mb-1">ภารกิจสำเร็จ!</h2>
+      <p id="resultSubtext" class="text-xs sm:text-sm text-slate-500 font-medium mb-4">เขียนโค้ดได้กระชับและแม่นยำ รับไปเลย 3 ดาวเต็ม!</p>
+
+      <div class="grid grid-cols-2 gap-2.5 mb-4">
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-2.5">
+          <div class="text-[11px] font-bold text-sky-700">บล็อกที่ใช้ / โควตา</div>
+          <div id="resultQuotaStat" class="text-xl font-extrabold text-blue-800">3 / 3</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2.5">
+          <div class="text-[11px] font-bold text-emerald-700">จำนวนครั้งที่รัน</div>
+          <div id="resultRunStat" class="text-xl font-extrabold text-emerald-700">1 ครั้ง</div>
+        </div>
+      </div>
+
+      <div id="resultTakeaway" class="bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-amber-950 font-medium mb-5 text-left"></div>
+
+      <div class="flex items-center justify-center gap-3">
+        <button id="btnReplayLevel" type="button" class="btn-game px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">↺ เล่นซ้ำ</button>
+        <button id="btnNextLevel" type="button" class="btn-game btn-primary-3d text-white font-extrabold px-7 py-2.5 rounded-2xl text-base flex items-center gap-2">
+          <span id="btnNextText">ด่านถัดไป</span><span>➔</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. MISSION COMPLETE MODAL (จบด่าน 15) ==================== -->
+  <div id="completeModal" data-modal="true" class="hidden fixed inset-0 z-[70] bg-blue-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-[2rem] shadow-2xl border-4 border-amber-300 max-w-xl w-full p-6 text-center animate-modal relative">
+      <button type="button" data-close-modal="completeModal" aria-label="ปิดหน้าต่าง" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-lg flex items-center justify-center cursor-pointer">✕</button>
+      <div class="text-5xl mb-2">🏆</div>
+      <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mb-1">พิชิตครบทั้ง 15 ด่าน!</span>
+      <h2 id="completeTitleBadge" class="text-2xl sm:text-3xl font-extrabold text-blue-900 mb-3">หัวหน้าหน่วยกู้ภัยบั๊กระดับตำนาน</h2>
+
+      <div class="grid grid-cols-3 gap-2.5 mb-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+          <div class="text-xs text-amber-700 font-bold">ดาวสะสม</div>
+          <div id="completeStars" class="text-2xl font-extrabold text-amber-600">45/45</div>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3">
+          <div class="text-xs text-blue-700 font-bold">ด่าน 3 ดาว</div>
+          <div id="completeThreeStars" class="text-2xl font-extrabold text-blue-700">15/15</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+          <div class="text-xs text-emerald-700 font-bold">สถิติสุ่มล่าบั๊ก</div>
+          <div id="completeEndless" class="text-2xl font-extrabold text-emerald-600">0</div>
+        </div>
+      </div>
+
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 text-left text-xs sm:text-sm text-slate-700 mb-5 leading-relaxed">
+        <div class="font-extrabold text-blue-800 mb-1">📌 สรุปความรู้ (มฐ. ว 4.2 ป.4/2):</div>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>การเขียนโปรแกรมคือการเรียงลำดับคำสั่ง (อัลกอริทึม) ให้คอมพิวเตอร์ทำงานตรงตามเป้าหมาย</li>
+          <li>เมื่อเกิดข้อผิดพลาด (Bug) การ <strong>ตรวจสอบการทำงานทีละคำสั่ง</strong> ช่วยให้ค้นพบจุดผิดและแก้ไขได้อย่างแม่นยำ</li>
+          <li>การใช้คำสั่ง <strong>ทำซ้ำ (Loop)</strong> ช่วยลดความซ้ำซ้อนและทำให้โปรแกรมสั้นกระชับขึ้น</li>
+        </ul>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="btnCompleteLevels" type="button" class="btn-game w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-blue-800 font-bold text-sm">📋 เก็บดาวเพิ่ม</button>
+        <button id="btnCompleteEndless" type="button" class="btn-game btn-amber-300 w-full sm:w-auto text-white font-extrabold px-6 py-2.5 rounded-2xl text-base">♾️ ลุยโหมดสุ่มด่านล่าบั๊ก!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. CONFIRM RESET MODAL ==================== -->
+  <div id="confirmResetModal" data-modal="true" class="hidden fixed inset-0 z-[75] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-rose-200 max-w-sm w-full p-5 text-center animate-modal relative">
+      <button type="button" data-close-modal="confirmResetModal" aria-label="ปิด" class="absolute top-3 right-3 w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <div class="text-4xl mb-2">⚠️</div>
+      <h3 class="text-lg font-extrabold text-slate-800 mb-1">ยืนยันการล้างสถิติ?</h3>
+      <p class="text-sm text-slate-600 mb-4">ดาวและสถิติทั้งหมดจะถูกรีเซ็ตกลับเป็นเริ่มต้น</p>
+      <div class="flex justify-center gap-2.5">
+        <button type="button" data-close-modal="confirmResetModal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">ยกเลิก</button>
+        <button id="btnDoReset" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">ยืนยันล้างสถิติ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================================
+       * 1. WEB AUDIO API SYNTHESIZER (เสียงสังเคราะห์ในตัว 100%)
+       * ========================================================================= */
+      const SoundFX = {
+        ctx: null,
+        muted: false,
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        },
+        play(freq, dur = 0.1, type = 'sine', vol = 0.12, delay = 0) {
+          if (this.muted) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+          } catch (_) {}
+        },
+        click()   { this.play(560, 0.055, 'triangle', 0.1); },
+        snap()    { this.play(440, 0.06, 'sine', 0.11, 0); this.play(660, 0.07, 'sine', 0.11, 0.035); },
+        del()     { this.play(320, 0.07, 'triangle', 0.09); },
+        step()    { this.play(420, 0.07, 'sine', 0.09); },
+        turn()    { this.play(520, 0.06, 'triangle', 0.08); },
+        collect() { this.play(660, 0.09, 'triangle', 0.13, 0); this.play(990, 0.13, 'triangle', 0.13, 0.06); },
+        bug()     { this.play(210, 0.16, 'sawtooth', 0.08, 0); this.play(155, 0.24, 'sawtooth', 0.08, 0.11); },
+        win()     { [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.play(n, 0.2, 'triangle', 0.14, i * 0.085)); }
+      };
+
+      /* =========================================================================
+       * 2. CENTRALIZED MODAL MANAGER (ปิดได้ครบทุกวิธี: ✕, ปุ่มปิด, Backdrop, ESC)
+       * ========================================================================= */
+      const ModalManager = {
+        open(id) { const el = document.getElementById(id); if (el) el.classList.remove('hidden'); },
+        close(id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); },
+        closeAll() { document.querySelectorAll('[data-modal="true"]').forEach(m => m.classList.add('hidden')); },
+        init() {
+          document.querySelectorAll('[data-close-modal]').forEach(btn => {
+            btn.addEventListener('click', e => {
+              e.stopPropagation();
+              SoundFX.click();
+              this.close(btn.getAttribute('data-close-modal'));
+            });
+          });
+          document.querySelectorAll('[data-modal="true"]').forEach(overlay => {
+            overlay.addEventListener('click', e => {
+              if (e.target === overlay) {
+                SoundFX.click();
+                overlay.classList.add('hidden');
+              }
+            });
+          });
+          document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+              const opens = Array.from(document.querySelectorAll('[data-modal="true"]')).filter(m => !m.classList.contains('hidden'));
+              if (opens.length > 0) {
+                SoundFX.click();
+                opens[opens.length - 1].classList.add('hidden');
+              }
+            }
+          });
+        }
+      };
+
+      /* =========================================================================
+       * 3. 15 VERIFIED LEVELS (3 ZONES)
+       * Direction: 0=East(ขวา), 1=South(ลง), 2=West(ซ้าย), 3=North(ขึ้น)
+       * ========================================================================= */
+      const DX = [1, 0, -1, 0];
+      const DY = [0, 1, 0, -1];
+      const DIR_TH = ['ขวา (ตะวันออก)', 'ลง (ใต้)', 'ซ้าย (ตะวันตก)', 'ขึ้น (เหนือ)'];
+
+      let uidCounter = 1;
+      const mkBlock = (type, count = 3, children = []) => ({
+        id: 'b' + (uidCounter++),
+        type,
+        ...(type === 'repeat' ? { count, children: children.map(c => mkBlock(c.type, c.count, c.children)) } : {})
+      });
+      const cloneTemplate = arr => (arr || []).map(b => mkBlock(b.type, b.count, b.children));
+
+      const LEVELS = [
+        // ==================== โซน 1: นักเขียนโค้ดฝึกหัด (ด่าน 1–5) ====================
+        {
+          id: 1, zone: 'โซน 1: นักเขียนโค้ดฝึกหัด', name: 'ก้าวแรกไปโรงเรียน',
+          size: 5, start: { x: 1, y: 2, dir: 0 }, goal: { x: 4, y: 2 },
+          trash: [], obstacles: [[1,1,'tree'],[2,1,'tree'],[3,1,'tree'],[1,3,'cone'],[2,3,'cone'],[3,3,'cone']],
+          quota: 3, initialCode: [], allowRepeat: false,
+          brief: 'ต่อบล็อก "เดินหน้า 1 ช่อง" พาหุ่นยนต์แมวเดินตรงไปถึงธงโรงเรียน 🏁',
+          hint1: 'ลองนับช่องว่างจากหุ่นยนต์แมวไปจนถึงธง 🏁 ดูสิครับ ต้องเดินหน้ากี่ช่อง?',
+          hint2: 'คลิกเพิ่มบล็อก "เดินหน้า 1 ช่อง" ทั้งหมด 3 บล็อก แล้วกด "🚩 รันทั้งหมด" ได้เลย!',
+          takeaway: '💡 การเขียนโปรแกรมเริ่มต้นจากการเรียงลำดับคำสั่งทีละขั้นอย่างชัดเจน'
+        },
+        {
+          id: 2, zone: 'โซน 1: นักเขียนโค้ดฝึกหัด', name: 'เลี้ยวขวาข้ามทางม้าลาย',
+          size: 5, start: { x: 1, y: 1, dir: 0 }, goal: { x: 3, y: 3 },
+          trash: [], obstacles: [[1,2,'cone'],[2,2,'cone'],[4,1,'tree'],[4,2,'tree']],
+          quota: 5, initialCode: [], allowRepeat: false,
+          brief: 'เดินตรงไปที่มุมถนน แล้วเลี้ยวขวาลงมาให้ถึงธงเส้นชัย 🏁',
+          hint1: 'หุ่นยนต์แมวต้องเดินไปทางขวากี่ช่องก่อนจึงจะเลี้ยวลงด้านล่างได้โดยไม่ชนกรวยจราจร?',
+          hint2: 'ลองเรียงคำสั่ง: เดินหน้า 2 ครั้ง → หันขวา 90° → เดินหน้าอีก 2 ครั้ง ครับ!',
+          takeaway: '💡 ก่อนเดินลงด้านล่าง เราต้องสั่งให้ตัวละคร "หันหน้า" ไปในทิศทางที่ต้องการก่อนเสมอ'
+        },
+        {
+          id: 3, zone: 'โซน 1: นักเขียนโค้ดฝึกหัด', name: 'เก็บขยะรีไซเคิล',
+          size: 5, start: { x: 0, y: 2, dir: 0 }, goal: { x: 4, y: 2 },
+          trash: [[2,2]], obstacles: [[2,1,'tree'],[2,3,'tree'],[1,0,'cone'],[3,4,'cone']],
+          quota: 5, initialCode: [], allowRepeat: false,
+          brief: 'เดินไปเก็บขยะรีไซเคิล ♻️ กลางทางให้เรียบร้อย แล้วเดินต่อไปยังธงเส้นชัย!',
+          hint1: 'ขยะ ♻️ อยู่ห่างออกไปกี่ช่อง? เมื่อเดินไปยืนทับช่องขยะแล้วต้องใช้บล็อกสีม่วงอันไหนเอ่ย?',
+          hint2: 'เดินหน้า 2 ช่อง → เก็บขยะ ♻️ → เดินหน้าอีก 2 ช่อง ก็จะถึงธงพอดีครับ!',
+          takeaway: '💡 ลำดับการทำงานสำคัญมาก ต้องเดินไปถึงตำแหน่งขยะก่อนจึงจะสั่งเก็บขยะได้'
+        },
+        {
+          id: 4, zone: 'โซน 1: นักเขียนโค้ดฝึกหัด', name: 'ซิกแซกหลบกรวยจราจร',
+          size: 5, start: { x: 0, y: 3, dir: 0 }, goal: { x: 3, y: 2 },
+          trash: [], obstacles: [[2,3,'cone'],[1,1,'cone'],[2,4,'tree'],[0,1,'tree']],
+          quota: 6, initialCode: [], allowRepeat: false,
+          brief: 'ข้างหน้ามีกรวยจราจรขวางอยู่! ใช้ทั้ง "หันซ้าย" และ "หันขวา" หลบไปให้ถึงธง',
+          hint1: 'เมื่อเดินหน้า 1 ช่องแล้วเจอกรวยจราจร ถ้าอยากเดินขึ้นด้านบน ต้องหันซ้ายหรือหันขวาครับ?',
+          hint2: 'เดินหน้า → หันซ้าย → เดินหน้า → หันขวา → เดินหน้า → เดินหน้า ครับ!',
+          takeaway: '💡 การจินตนาการว่าเราเป็นตัวละครจะช่วยให้แยกทิศทาง "หันซ้าย" และ "หันขวา" ได้แม่นยำขึ้น'
+        },
+        {
+          id: 5, zone: 'โซน 1: นักเขียนโค้ดฝึกหัด', name: 'ภารกิจเก็บขยะ 2 จุด',
+          size: 5, start: { x: 1, y: 3, dir: 0 }, goal: { x: 3, y: 1 },
+          trash: [[2,3],[2,1]], obstacles: [[3,3,'cone'],[3,2,'cone'],[1,1,'tree'],[0,2,'tree']],
+          quota: 8, initialCode: [], allowRepeat: false,
+          brief: 'วางแผนอัลกอริทึมเก็บขยะรีไซเคิลให้ครบทั้ง 2 จุด แล้วไปที่ธงเส้นชัย!',
+          hint1: 'ลองแบ่งภารกิจเป็น 3 ช่วง: (1) เก็บขยะชิ้นแรก → (2) หันซ้ายเดินขึ้นเก็บชิ้นที่สอง → (3) หันขวาเข้าธง!',
+          hint2: 'เดินหน้า → เก็บขยะ → หันซ้าย → เดินหน้า 2 ครั้ง → เก็บขยะ → หันขวา → เดินหน้า ครับ!',
+          takeaway: '💡 การแบ่งปัญหาใหญ่เป็นขั้นตอนย่อยๆ (Decomposition) ช่วยให้ออกแบบอัลกอริทึมได้ง่ายขึ้น'
+        },
+
+        // ==================== โซน 2: หน่วยล่าบั๊ก (ด่าน 6–10 — Debugging) ====================
+        {
+          id: 6, zone: 'โซน 2: หน่วยล่าบั๊ก', name: 'บั๊กหันผิดทาง!',
+          size: 5, start: { x: 1, y: 1, dir: 0 }, goal: { x: 3, y: 3 },
+          trash: [], obstacles: [[3,0,'cone'],[2,2,'tree'],[1,2,'tree']],
+          quota: 5, allowRepeat: false, isDebug: true,
+          initialCode: [{type:'move'},{type:'move'},{type:'left'},{type:'move'},{type:'move'}],
+          brief: '🐞 โค้ดนี้มีบั๊ก 1 จุด! กด "⏯ รันทีละขั้น" เพื่อหาว่าตัวละครหันผิดตรงไหนแล้วแก้ไข',
+          hint1: 'ลองกดปุ่ม "⏯ รันทีละขั้น" แล้วสังเกตขั้นที่ 3 สิครับ ตัวละครหันขึ้นบนไปชนกรวยแทนที่จะหันลงล่าง!',
+          hint2: 'ลบบล็อก "หันซ้าย 90°" อันที่ 3 ออก แล้วใส่ "หันขวา 90°" แทนในตำแหน่งเดิมครับ!',
+          takeaway: '🐞 การรันทีละขั้นช่วยให้เราเห็นทันทีว่าบั๊กเกิดที่บล็อกคำสั่งไหน'
+        },
+        {
+          id: 7, zone: 'โซน 2: หน่วยล่าบั๊ก', name: 'บั๊กก้าวเกิน!',
+          size: 5, start: { x: 0, y: 2, dir: 0 }, goal: { x: 2, y: 4 },
+          trash: [], obstacles: [[3,2,'cone'],[1,3,'tree'],[3,3,'tree']],
+          quota: 5, allowRepeat: false, isDebug: true,
+          initialCode: [{type:'move'},{type:'move'},{type:'move'},{type:'right'},{type:'move'},{type:'move'}],
+          brief: '🐞 หุ่นยนต์เดินเลยทางเลี้ยวไปชนกรวยจราจร! ลองรันทีละขั้นแล้วลบบล็อกที่เกินออก',
+          hint1: 'ลองนับดูว่าก่อนถึงทางเลี้ยวลงด้านล่าง ต้องเดินหน้ากี่ช่อง? แต่ในโค้ดใส่ไว้กี่บล็อก?',
+          hint2: 'ในโค้ดมี "เดินหน้า 1 ช่อง" ติดกัน 3 บล็อกก่อนหันขวา ให้กดปุ่ม ✕ ลบออก 1 บล็อกครับ!',
+          takeaway: '🐞 บั๊กยอดฮิตอย่างหนึ่งคือการใส่คำสั่งซ้ำเกินจำนวน (Off-by-one) ตรวจสอบได้ด้วยการนับทีละก้าว'
+        },
+        {
+          id: 8, zone: 'โซน 2: หน่วยล่าบั๊ก', name: 'บั๊กลำดับสลับ!',
+          size: 5, start: { x: 0, y: 2, dir: 0 }, goal: { x: 3, y: 2 },
+          trash: [[2,2]], obstacles: [[1,1,'tree'],[2,1,'tree'],[1,3,'cone'],[2,3,'cone']],
+          quota: 4, allowRepeat: false, isDebug: true,
+          initialCode: [{type:'move'},{type:'collect'},{type:'move'},{type:'move'}],
+          brief: '🐞 หุ่นยนต์ก้มเก็บขยะในช่องว่างเปล่า! ใช้ปุ่ม ▲/▼ สลับลำดับบล็อกให้ถูกต้อง',
+          hint1: 'กด "⏯ รันทีละขั้น" ดูสิครับ บล็อก "เก็บขยะ" ทำงานตอนหุ่นยนต์อยู่ช่องไหน ขยะอยู่ช่องถัดไปใช่ไหม?',
+          hint2: 'กดปุ่ม ▼ ที่บล็อก "เก็บขยะ ♻️" เพื่อเลื่อนลงไปอยู่หลังบล็อก "เดินหน้า" อันที่ 2 ครับ!',
+          takeaway: '🐞 แม้บล็อกคำสั่งจะครบทุกชิ้น แต่ถ้าเรียงลำดับผิด (Logic Error) ผลลัพธ์ก็จะผิดพลาดทันที'
+        },
+        {
+          id: 9, zone: 'โซน 2: หน่วยล่าบั๊ก', name: 'บั๊กวนซ้ำผิดรอบ!',
+          size: 6, start: { x: 0, y: 2, dir: 0 }, goal: { x: 4, y: 4 },
+          trash: [[4,2]], obstacles: [[5,2,'cone'],[3,3,'tree'],[3,4,'tree'],[2,1,'tree']],
+          quota: 6, allowRepeat: true, isDebug: true,
+          initialCode: [
+            {type:'repeat', count:5, children:[{type:'move'}]},
+            {type:'collect'},
+            {type:'right'},
+            {type:'repeat', count:2, children:[{type:'move'}]}
+          ],
+          brief: '🐞 บล็อก "ทำซ้ำ" ด้านบนตั้งจำนวนรอบไว้มากเกินไปจนเดินชนกรวย! กดปุ่ม -/+ ปรับรอบให้ถูก',
+          hint1: 'นับจากจุดเริ่มต้นไปถึงช่องที่มีขยะ ♻️ ต้องเดินหน้ากี่ช่องกันนะ?',
+          hint2: 'กดปุ่ม "-" ที่บล็อก "ทำซ้ำ [5] ครั้ง" ด้านบน เปลี่ยนเลข 5 ให้เป็น 4 แล้วกดรันดูเลย!',
+          takeaway: '🐞 เมื่อใช้คำสั่งทำซ้ำ ต้องตรวจเช็กจำนวนรอบให้พอดีกับระยะทางเป้าหมายเสมอ'
+        },
+        {
+          id: 10, zone: 'โซน 2: หน่วยล่าบั๊ก', name: 'ล่าบั๊ก 2 จุดซ้อน!',
+          size: 5, start: { x: 1, y: 3, dir: 0 }, goal: { x: 3, y: 0 },
+          trash: [[3,3],[3,1]], obstacles: [[4,3,'cone'],[3,4,'cone'],[2,2,'tree'],[1,1,'tree']],
+          quota: 8, allowRepeat: true, isDebug: true,
+          initialCode: [
+            {type:'move'},{type:'move'},{type:'collect'},{type:'right'},{type:'move'},{type:'move'},{type:'move'}
+          ],
+          brief: '🐞 ด่านนี้มีบั๊กซ่อนอยู่ 2 จุด! (หันผิดด้าน 1 จุด และลืมเก็บขยะอีก 1 จุด) ลองรันทีละขั้น!',
+          hint1: 'แก้บั๊กแรกก่อน: หลังเก็บขยะชิ้นแรก หุ่นยนต์ต้องหันขึ้นด้านบน (หันซ้าย) แทนที่จะหันขวา!',
+          hint2: 'หลังเปลี่ยนเป็น "หันซ้าย" แล้ว อย่าลืมเพิ่มบล็อก "เก็บขยะ ♻️" ก่อนถึงธง 1 ช่องด้วยนะครับ!',
+          takeaway: '🐞 เมื่อโปรแกรมมีบั๊กหลายจุด ให้แก้ทีละจุดจากต้นทางแล้วรันทดสอบซ้ำจนกว่าจะผ่านสมบูรณ์'
+        },
+
+        // ==================== โซน 3: โค้ดอัจฉริยะ วนซ้ำ & ปราบบอส (ด่าน 11–15) ====================
+        {
+          id: 11, zone: 'โซน 3: โค้ดอัจฉริยะ', name: 'ทางตรงยาวไกล',
+          size: 6, start: { x: 0, y: 3, dir: 0 }, goal: { x: 5, y: 3 },
+          trash: [[1,3],[2,3],[3,3],[4,3]], obstacles: [[0,2,'tree'],[1,2,'tree'],[2,2,'tree'],[3,2,'tree'],[4,2,'tree'],[5,2,'tree']],
+          quota: 4, initialCode: [], allowRepeat: true,
+          brief: 'ขยะ 4 ชิ้นเรียงเป็นแถวยาว! ใช้บล็อก "ทำซ้ำ" ให้ประหยัดบล็อกไม่เกิน 4 บล็อกเพื่อรับ 3 ดาว!',
+          hint1: 'สังเกตรูปแบบที่ซ้ำกัน: "เดินหน้า 1 ช่อง → เก็บขยะ ♻️" ทำแบบนี้ซ้ำกันกี่ครั้งดี?',
+          hint2: 'เพิ่ม "ทำซ้ำ [4] ครั้ง" ใส่ "เดินหน้า" และ "เก็บขยะ" ข้างใน จากนั้นคลิก "เมื่อคลิก 🚩" แล้วเพิ่ม "เดินหน้า" ปิดท้าย 1 บล็อก!',
+          takeaway: '⭐ การหารูปแบบที่ทำซ้ำ (Pattern Recognition) แล้วใช้บล็อกทำซ้ำ ช่วยลดจำนวนบล็อกลงได้มาก!'
+        },
+        {
+          id: 12, zone: 'โซน 3: โค้ดอัจฉริยะ', name: 'บันไดรีไซเคิล',
+          size: 6, start: { x: 0, y: 1, dir: 0 }, goal: { x: 3, y: 4 },
+          trash: [[1,1],[2,2],[3,3]], obstacles: [[2,1,'cone'],[3,1,'cone'],[3,2,'cone'],[0,3,'tree'],[1,3,'tree'],[1,4,'tree']],
+          quota: 6, initialCode: [], allowRepeat: true,
+          brief: 'ขยะเรียงเป็นขั้นบันได 3 ขั้น! ใช้บล็อก "ทำซ้ำ [3] ครั้ง" (โควตา 6 บล็อก)',
+          hint1: 'คิดขั้นบันไดแค่ 1 ขั้นก่อน: เดินหน้า → เก็บขยะ → หันขวา → เดินหน้า → หันซ้าย เพื่อหันกลับมาทิศเดิม!',
+          hint2: 'เพิ่ม "ทำซ้ำ [3] ครั้ง" แล้วใส่คำสั่ง 5 บล็อกลงข้างใน: เดินหน้า, เก็บขยะ, หันขวา, เดินหน้า, หันซ้าย ครับ!',
+          takeaway: '⭐ การออกแบบ 1 รอบลูปให้ตัวละครหันกลับทิศเดิม จะทำให้สามารถวนซ้ำเป็นขั้นบันไดได้ทันที'
+        },
+        {
+          id: 13, zone: 'โซน 3: โค้ดอัจฉริยะ', name: 'สี่เหลี่ยมรอบสนาม',
+          size: 6, start: { x: 1, y: 1, dir: 0 }, goal: { x: 1, y: 4 },
+          trash: [[4,1],[4,4],[1,4]], obstacles: [[2,2,'tree'],[3,2,'tree'],[2,3,'tree'],[3,3,'tree']],
+          quota: 6, initialCode: [], allowRepeat: true,
+          brief: 'เดินวนรอบสนามหญ้า 3 ด้านเพื่อเก็บขยะทุกมุม! ใช้ "ทำซ้ำ [3] ครั้ง" (โควตา 6 บล็อก)',
+          hint1: 'แต่ละด้านของสนามต้องเดินหน้ากี่ช่องจึงจะถึงมุมที่มีขยะ แล้วต้องหันทางไหนเพื่อไปด้านต่อไป?',
+          hint2: 'เพิ่ม "ทำซ้ำ [3] ครั้ง" แล้วใส่ข้างใน: เดินหน้า 3 บล็อก → เก็บขยะ ♻️ → หันขวา 90° ครับ!',
+          takeaway: '⭐ การมองเห็นโครงสร้างรูปเรขาคณิต (เช่น ด้านละ 3 ช่องเท่ากัน) ช่วยให้เขียนลูปได้สั้นและสวยงาม'
+        },
+        {
+          id: 14, zone: 'โซน 3: โค้ดอัจฉริยะ', name: 'ซ่อมโค้ดลูปที่พัง',
+          size: 6, start: { x: 1, y: 4, dir: 3 }, goal: { x: 4, y: 1 },
+          trash: [[2,3],[3,2],[4,1]], obstacles: [[0,3,'cone'],[2,4,'tree'],[3,3,'tree'],[4,2,'tree']],
+          quota: 6, allowRepeat: true, isDebug: true,
+          initialCode: [
+            {type:'repeat', count:3, children:[{type:'move'},{type:'left'},{type:'move'},{type:'collect'},{type:'left'}]}
+          ],
+          brief: '🐞 โค้ดในลูปมีบั๊กทำให้หุ่นยนต์เลี้ยวซ้ายไปชนกรวย! รันทีละขั้นเพื่อหาและซ่อมคำสั่งในลูป',
+          hint1: 'หุ่นยนต์หันหน้าขึ้นด้านบน เดินหน้า 1 ช่องแล้วขยะอยู่ทางด้านขวา แต่โค้ดในลูปสั่งหันทางไหน?',
+          hint2: 'ลบบล็อก "หันซ้าย" อันแรกข้างในลูปออก แล้วเพิ่ม "หันขวา" ไว้เป็นบล็อกที่ 2 ของลูปแทนครับ!',
+          takeaway: '🐞 บั๊กเพียง 1 บล็อกภายในคำสั่งทำซ้ำ จะส่งผลผิดพลาดซ้ำๆ ทุกรอบ จึงต้องตรวจรอบแรกให้ดีที่สุด'
+        },
+        {
+          id: 15, zone: 'โซน 3: ด่านบอสสุดท้าย', name: 'พิทักษ์เมืองสีเขียว',
+          size: 6, start: { x: 0, y: 5, dir: 3 }, goal: { x: 4, y: 3 },
+          trash: [[0,1],[2,1],[4,1]],
+          obstacles: [[0,0,'cone'],[4,0,'cone'],[1,2,'tree'],[2,2,'tree'],[2,3,'tree'],[3,3,'tree'],[1,4,'tree'],[2,4,'tree'],[5,1,'cone'],[5,2,'cone']],
+          quota: 11, allowRepeat: true, isDebug: true,
+          initialCode: [
+            {type:'repeat', count:5, children:[{type:'move'}]},
+            {type:'collect'},
+            {type:'right'},
+            {type:'repeat', count:2, children:[{type:'move'},{type:'move'},{type:'collect'}]},
+            {type:'left'},
+            {type:'repeat', count:2, children:[{type:'move'}]}
+          ],
+          brief: '👑 ด่านบอส! ซ่อมบั๊ก 2 จุดในระบบควบคุมลูป เพื่อเก็บขยะ 3 ชิ้นและเข้าสู่เส้นชัยเมืองสีเขียว!',
+          hint1: 'ใช้ปุ่ม "⏯ รันทีละขั้น" ตรวจทีละส่วน: บล็อกทำซ้ำแรกเดินขึ้นมากเกินไปกี่รอบ? และตอนท้ายหุ่นยนต์หันผิดด้านตรงไหน?',
+          hint2: 'แก้ 2 จุด: (1) ลดรอบทำซ้ำอันแรกจาก 5 เหลือ 4 และ (2) เปลี่ยนบล็อก "หันซ้าย" ก่อนลูปสุดท้ายเป็น "หันขวา" ครับ!',
+          takeaway: '🏆 ยอดเยี่ยมมาก! คุณสามารถวิเคราะห์โค้ดที่มีหลายลูป ตรวจจับบั๊กทีละขั้น และแก้ไขได้ครบทุกจุด!'
+        }
+      ];
+
+      /* =========================================================================
+       * 4. ENDLESS BUG HUNT GENERATOR (รับประกันมีบั๊กจริงและแก้ได้จริง 100%)
+       * ========================================================================= */
+      function simulateHeadless(level, blocks) {
+        const queue = flattenBlocks(blocks);
+        let x = level.start.x, y = level.start.y, dir = level.start.dir;
+        const collected = new Set();
+        const trashSet = new Set(level.trash.map(t => `${t[0]},${t[1]}`));
+        const obsSet = new Set(level.obstacles.map(o => `${o[0]},${o[1]}`));
+
+        for (const step of queue) {
+          if (step.type === 'move') {
+            const nx = x + DX[dir], ny = y + DY[dir];
+            if (nx < 0 || nx >= level.size || ny < 0 || ny >= level.size || obsSet.has(`${nx},${ny}`)) {
+              return { ok: false, reason: 'collision' };
+            }
+            x = nx; y = ny;
+          } else if (step.type === 'left') {
+            dir = (dir + 3) % 4;
+          } else if (step.type === 'right') {
+            dir = (dir + 1) % 4;
+          } else if (step.type === 'collect') {
+            const k = `${x},${y}`;
+            if (!trashSet.has(k) || collected.has(k)) return { ok: false, reason: 'no_trash' };
+            collected.add(k);
+          }
+        }
+        const won = (x === level.goal.x && y === level.goal.y && collected.size === level.trash.length);
+        return { ok: won, reason: won ? 'win' : 'incomplete' };
+      }
+
+      function generateEndlessBugLevel(streak) {
+        const size = 5;
+        for (let attempt = 0; attempt < 40; attempt++) {
+          const startY = Math.floor(Math.random() * 3) + 1; // 1..3
+          const start = { x: 0, y: startY, dir: 0 };
+          let x = start.x, y = start.y, dir = 0;
+          const visited = new Set([`${x},${y}`]);
+          const pathCells = [[x, y]];
+          const correctCode = [];
+
+          // Step 1: move East 1 or 2 steps
+          const s1 = Math.random() < 0.5 ? 1 : 2;
+          for (let i = 0; i < s1; i++) {
+            x += DX[dir]; y += DY[dir];
+            visited.add(`${x},${y}`);
+            pathCells.push([x, y]);
+            correctCode.push({ type: 'move' });
+          }
+
+          // Step 2: turn up or down
+          const goUp = y >= 2 && (y >= 3 || Math.random() < 0.5);
+          const turn1 = goUp ? 'left' : 'right';
+          dir = goUp ? 3 : 1;
+          correctCode.push({ type: turn1 });
+
+          const s2 = Math.min(2, goUp ? y : (size - 1 - y));
+          if (s2 < 1) continue;
+          for (let i = 0; i < s2; i++) {
+            x += DX[dir]; y += DY[dir];
+            visited.add(`${x},${y}`);
+            pathCells.push([x, y]);
+            correctCode.push({ type: 'move' });
+          }
+
+          // Place trash here
+          const trash = [[x, y]];
+          correctCode.push({ type: 'collect' });
+
+          // Step 3: turn East again and walk 1-2 steps to goal
+          const turn2 = goUp ? 'right' : 'left';
+          dir = 0;
+          correctCode.push({ type: turn2 });
+
+          const s3 = Math.min(2, size - 1 - x);
+          if (s3 < 1) continue;
+          for (let i = 0; i < s3; i++) {
+            x += DX[dir]; y += DY[dir];
+            visited.add(`${x},${y}`);
+            pathCells.push([x, y]);
+            correctCode.push({ type: 'move' });
+          }
+          const goal = { x, y };
+
+          // Place decorative obstacles on non-path cells
+          const obstacles = [];
+          for (let oy = 0; oy < size; oy++) {
+            for (let ox = 0; ox < size; ox++) {
+              if (!visited.has(`${ox},${oy}`) && Math.random() < 0.28) {
+                obstacles.push([ox, oy, Math.random() < 0.55 ? 'cone' : 'tree']);
+              }
+            }
+          }
+
+          // Inject 1 bug (or 2 bugs on high streak)
+          const buggy = correctCode.map(b => ({ ...b }));
+          const bugType = Math.floor(Math.random() * 3);
+          if (bugType === 0) {
+            // Flip first turn
+            const tIdx = buggy.findIndex(b => b.type === 'left' || b.type === 'right');
+            if (tIdx !== -1) buggy[tIdx].type = buggy[tIdx].type === 'left' ? 'right' : 'left';
+          } else if (bugType === 1) {
+            // Swap collect with previous move
+            const cIdx = buggy.findIndex(b => b.type === 'collect');
+            if (cIdx > 0) {
+              const tmp = buggy[cIdx];
+              buggy[cIdx] = buggy[cIdx - 1];
+              buggy[cIdx - 1] = tmp;
+            }
+          } else {
+            // Extra move at start
+            buggy.unshift({ type: 'move' });
+          }
+
+          if (streak >= 3) {
+            // Add a second bug: remove last move
+            if (buggy[buggy.length - 1].type === 'move') buggy.pop();
+          }
+
+          const candidateLevel = {
+            id: 'endless',
+            zone: '♾️ โหมดสุ่มด่านล่าบั๊ก',
+            name: `ภารกิจสุ่ม #${streak + 1}`,
+            size, start, goal, trash, obstacles,
+            quota: correctCode.length,
+            allowRepeat: true,
+            isDebug: true,
+            initialCode: buggy,
+            brief: '🐞 โค้ดภารกิจสุ่มนี้มีบั๊กซ่อนอยู่! กด "⏯ รันทีละขั้น" เพื่อหาจุดผิดและซ่อมให้ผ่าน!',
+            hint1: 'ลองกด "⏯ รันทีละขั้น" ทีละคำสั่ง แล้วสังเกตว่าบล็อกไหนทำให้หุ่นยนต์เดินผิดทาง ชน หรือเก็บขยะพลาดครับ',
+            hint2: 'ตรวจสอบทิศทางหันซ้าย/ขวา จำนวนก้าวเดินหน้า และตำแหน่งของบล็อก "เก็บขยะ ♻️" ให้ตรงกับช่องขยะบนแผนที่ครับ!',
+            takeaway: '♾️ เยี่ยมมาก! ยิ่งฝึกจับบั๊กบ่อยๆ ยิ่งอ่านโค้ดและคาดการณ์ผลลัพธ์ได้แม่นยำขึ้น'
+          };
+
+          const testCorrect = simulateHeadless(candidateLevel, cloneTemplate(correctCode));
+          const testBuggy = simulateHeadless(candidateLevel, cloneTemplate(buggy));
+          if (testCorrect.ok && !testBuggy.ok) return candidateLevel;
+        }
+        return LEVELS[5];
+      }
+
+      /* =========================================================================
+       * 5. STATE & LOCAL STORAGE
+       * ========================================================================= */
+      const STORAGE_KEY = 'scratch_bug_busters_p4_v1';
+
+      const state = {
+        mode: 'campaign', // 'campaign' | 'endless'
+        currentLevelIdx: 0,
+        level: null,
+        blocks: [],
+        activeTarget: 'root', // 'root' or repeat block id
+        speedMult: 1,
+        runsThisLevel: 0,
+        endlessStreak: 0,
+        teacherDemo: false,
+
+        // Execution state
+        execState: 'idle', // 'idle' | 'running' | 'paused_step' | 'error' | 'won'
+        execQueue: [],
+        execStepIdx: 0,
+        activeBlockId: null,
+        bugBlockId: null,
+        runTimer: null,
+
+        // Robot & Stage visual state
+        robot: { x: 0, y: 0, dir: 0, vx: 0, vy: 0, vAngle: 0, shake: 0, dizzy: 0 },
+        collectedTrash: new Set(),
+        particles: [],
+
+        save: {
+          stars: {},
+          endlessBest: 0
+        }
+      };
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            state.save.stars = p.stars || {};
+            state.save.endlessBest = p.endlessBest || 0;
+          }
+        } catch (_) {}
+      }
+      function persistSave() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.save)); } catch (_) {}
+      }
+
+      const getTotalStars = () => Object.values(state.save.stars).reduce((a, b) => a + b, 0);
+      const isEndlessUnlocked = () => state.teacherDemo || (state.save.stars[10] >= 1);
+      function getMaxUnlockedLevel() {
+        if (state.teacherDemo) return 15;
+        let max = 1;
+        for (let i = 1; i <= 15; i++) {
+          if (state.save.stars[i] >= 1) max = Math.min(15, i + 1);
+        }
+        return max;
+      }
+
+      /* =========================================================================
+       * 6. BLOCK WORKSPACE HELPERS
+       * ========================================================================= */
+      function countBlocks(arr) {
+        let total = 0;
+        for (const b of arr) {
+          total += 1;
+          if (b.type === 'repeat' && b.children) total += countBlocks(b.children);
+        }
+        return total;
+      }
+
+      function flattenBlocks(arr) {
+        const out = [];
+        for (const b of arr) {
+          if (b.type === 'repeat') {
+            const reps = Math.max(1, Math.min(6, b.count || 2));
+            for (let r = 1; r <= reps; r++) {
+              for (const child of (b.children || [])) {
+                out.push({ blockId: child.id, parentId: b.id, iter: r, totalIter: reps, type: child.type });
+              }
+            }
+          } else {
+            out.push({ blockId: b.id, parentId: null, type: b.type });
+          }
+        }
+        return out;
+      }
+
+      function findBlockLocation(id, arr = state.blocks) {
+        for (let i = 0; i < arr.length; i++) {
+          if (arr[i].id === id) return { list: arr, index: i, block: arr[i] };
+          if (arr[i].type === 'repeat' && arr[i].children) {
+            const found = findBlockLocation(id, arr[i].children);
+            if (found) return found;
+          }
+        }
+        return null;
+      }
+
+      function addBlockToWorkspace(type) {
+        if (state.execState === 'running') return;
+        stopAndResetRobot(false);
+
+        // Prevent nested loops for Grade 4 simplicity
+        if (type === 'repeat' && state.activeTarget !== 'root') {
+          state.activeTarget = 'root';
+        }
+
+        const newB = mkBlock(type, 3, []);
+        if (state.activeTarget === 'root') {
+          state.blocks.push(newB);
+          // Auto-target newly added repeat block so kids can immediately add blocks inside!
+          if (type === 'repeat') state.activeTarget = newB.id;
+        } else {
+          const loc = findBlockLocation(state.activeTarget);
+          if (loc && loc.block.type === 'repeat') {
+            loc.block.children.push(newB);
+          } else {
+            state.activeTarget = 'root';
+            state.blocks.push(newB);
+          }
+        }
+        SoundFX.snap();
+        renderWorkspace();
+      }
+
+      function moveBlock(id, delta) {
+        if (state.execState === 'running') return;
+        stopAndResetRobot(false);
+        const loc = findBlockLocation(id);
+        if (!loc) return;
+        const ni = loc.index + delta;
+        if (ni < 0 || ni >= loc.list.length) return;
+        const [item] = loc.list.splice(loc.index, 1);
+        loc.list.splice(ni, 0, item);
+        SoundFX.click();
+        renderWorkspace();
+      }
+
+      function deleteBlock(id) {
+        if (state.execState === 'running') return;
+        stopAndResetRobot(false);
+        const loc = findBlockLocation(id);
+        if (!loc) return;
+        loc.list.splice(loc.index, 1);
+        if (state.activeTarget === id) state.activeTarget = 'root';
+        SoundFX.del();
+        renderWorkspace();
+      }
+
+      function adjustRepeatCount(id, delta) {
+        if (state.execState === 'running') return;
+        stopAndResetRobot(false);
+        const loc = findBlockLocation(id);
+        if (!loc || loc.block.type !== 'repeat') return;
+        loc.block.count = Math.max(2, Math.min(6, (loc.block.count || 2) + delta));
+        SoundFX.click();
+        renderWorkspace();
+      }
+
+      /* =========================================================================
+       * 7. RENDER WORKSPACE UI (SCRATCH 3.0 THAI BLOCKS)
+       * ========================================================================= */
+      const $ = id => document.getElementById(id);
+
+      const BLOCK_LABELS = {
+        move:    { cls: 'sc-motion',  icon: '⬆️', text: 'เดินหน้า 1 ช่อง' },
+        left:    { cls: 'sc-motion',  icon: '↩️', text: 'หันซ้าย 90°' },
+        right:   { cls: 'sc-motion',  icon: '↪️', text: 'หันขวา 90°' },
+        collect: { cls: 'sc-action',  icon: '♻️', text: 'เก็บขยะรีไซเคิล' }
+      };
+
+      function createSimpleBlockEl(b, idx, listLen) {
+        const meta = BLOCK_LABELS[b.type];
+        const isActive = state.activeBlockId === b.id;
+        const isBug = state.bugBlockId === b.id;
+
+        const el = document.createElement('div');
+        el.className = `sc-block ${meta.cls} px-3 py-1.5 text-xs sm:text-sm flex items-center justify-between gap-2 ${isActive ? 'sc-running' : ''} ${isBug ? 'sc-bug' : ''}`;
+        el.innerHTML = `
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span>${meta.icon}</span>
+            <span class="truncate">${meta.text}</span>
+            ${isBug ? '<span class="ml-1 px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold whitespace-nowrap shadow">🐞 บั๊กตรงนี้!</span>' : ''}
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-act="up" ${idx === 0 ? 'disabled' : ''} class="w-6 h-6 rounded-lg bg-black/15 hover:bg-black/25 disabled:opacity-30 text-[10px] font-bold flex items-center justify-center">▲</button>
+            <button type="button" data-act="down" ${idx === listLen - 1 ? 'disabled' : ''} class="w-6 h-6 rounded-lg bg-black/15 hover:bg-black/25 disabled:opacity-30 text-[10px] font-bold flex items-center justify-center">▼</button>
+            <button type="button" data-act="del" class="w-6 h-6 rounded-lg bg-black/20 hover:bg-rose-600 text-[11px] font-extrabold flex items-center justify-center">✕</button>
+          </div>
+        `;
+        el.querySelector('[data-act="up"]').addEventListener('click', e => { e.stopPropagation(); moveBlock(b.id, -1); });
+        el.querySelector('[data-act="down"]').addEventListener('click', e => { e.stopPropagation(); moveBlock(b.id, 1); });
+        el.querySelector('[data-act="del"]').addEventListener('click', e => { e.stopPropagation(); deleteBlock(b.id); });
+        return el;
+      }
+
+      function renderWorkspace() {
+        const p = state.level;
+        if (!p) return;
+
+        // Quota & Header Updates
+        const used = countBlocks(state.blocks);
+        const overQuota = used > p.quota;
+        const quotaStr = `${used}/${p.quota}`;
+        $('headerQuota').textContent = quotaStr;
+        $('headerQuota').className = `text-sm font-extrabold ${overQuota ? 'text-rose-600' : 'text-blue-700'}`;
+        $('mobileQuota').textContent = quotaStr;
+        $('headerStars').textContent = `${getTotalStars()}/45`;
+        $('mobileStars').textContent = `${getTotalStars()}/45`;
+
+        // Target indicator
+        const isRoot = state.activeTarget === 'root';
+        $('targetIndicatorText').textContent = isRoot ? 'กำลังเพิ่มบล็อกลงใน: สคริปต์หลัก' : 'กำลังเพิ่มบล็อกลงใน: บล็อกทำซ้ำ 🔁';
+        $('paletteTargetChip').textContent = isRoot ? '⬇ ลงสคริปต์หลัก' : '⬇ ลงในลูป 🔁';
+        $('paletteTargetChip').className = isRoot
+          ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700'
+          : 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900';
+        $('rootTargetBadge').textContent = isRoot ? '⬇ กำลังเลือกจุดนี้' : 'คลิกเพื่อสลับมาที่นี่';
+        $('rootTargetBadge').className = isRoot
+          ? 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white text-amber-900 shadow-sm'
+          : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-900/10 text-amber-950';
+
+        // Enable/disable Repeat button in palette
+        $('btnAddRepeat').disabled = !p.allowRepeat;
+        $('btnAddRepeat').classList.toggle('opacity-40', !p.allowRepeat);
+        $('btnAddRepeat').classList.toggle('cursor-not-allowed', !p.allowRepeat);
+
+        // Render blocks
+        const listEl = $('blocksList');
+        listEl.innerHTML = '';
+
+        if (state.blocks.length === 0) {
+          listEl.innerHTML = `
+            <div class="rounded-2xl border-2 border-dashed border-sky-300 bg-white/80 p-4 text-center text-xs text-slate-400 font-semibold mt-1">
+              คลิกบล็อกคำสั่งด้านล่างเพื่อเริ่มต่อโค้ดสแกร็ตช์!
+            </div>
+          `;
+          return;
+        }
+
+        state.blocks.forEach((b, idx) => {
+          if (b.type === 'repeat') {
+            const isTarget = state.activeTarget === b.id;
+            const wrap = document.createElement('div');
+            wrap.className = 'flex flex-col';
+
+            // Top C-Block Bar
+            const header = document.createElement('div');
+            header.className = `sc-block sc-control px-3 py-1.5 text-xs sm:text-sm flex items-center justify-between gap-1.5 rounded-b-none cursor-pointer`;
+            header.innerHTML = `
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span>🔁 ทำซ้ำ</span>
+                <div class="inline-flex items-center bg-amber-900/20 rounded-lg px-1 py-0.5 gap-1">
+                  <button type="button" data-rep="minus" class="w-5 h-5 rounded bg-white text-amber-900 font-extrabold text-xs leading-none hover:bg-amber-100">-</button>
+                  <span class="px-1.5 font-extrabold text-white text-sm">${b.count}</span>
+                  <button type="button" data-rep="plus" class="w-5 h-5 rounded bg-white text-amber-900 font-extrabold text-xs leading-none hover:bg-amber-100">+</button>
+                </div>
+                <span>ครั้ง</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-act="up" ${idx === 0 ? 'disabled' : ''} class="w-6 h-6 rounded-lg bg-black/15 hover:bg-black/25 disabled:opacity-30 text-[10px] font-bold flex items-center justify-center">▲</button>
+                <button type="button" data-act="down" ${idx === state.blocks.length - 1 ? 'disabled' : ''} class="w-6 h-6 rounded-lg bg-black/15 hover:bg-black/25 disabled:opacity-30 text-[10px] font-bold flex items-center justify-center">▼</button>
+                <button type="button" data-act="del" class="w-6 h-6 rounded-lg bg-black/20 hover:bg-rose-600 text-[11px] font-extrabold flex items-center justify-center">✕</button>
+              </div>
+            `;
+            header.addEventListener('click', () => { SoundFX.click(); state.activeTarget = b.id; renderWorkspace(); });
+            header.querySelector('[data-rep="minus"]').addEventListener('click', e => { e.stopPropagation(); adjustRepeatCount(b.id, -1); });
+            header.querySelector('[data-rep="plus"]').addEventListener('click', e => { e.stopPropagation(); adjustRepeatCount(b.id, 1); });
+            header.querySelector('[data-act="up"]').addEventListener('click', e => { e.stopPropagation(); moveBlock(b.id, -1); });
+            header.querySelector('[data-act="down"]').addEventListener('click', e => { e.stopPropagation(); moveBlock(b.id, 1); });
+            header.querySelector('[data-act="del"]').addEventListener('click', e => { e.stopPropagation(); deleteBlock(b.id); });
+            wrap.appendChild(header);
+
+            // Inner Loop Body
+            const body = document.createElement('div');
+            body.className = `sc-loop-body p-2 flex flex-col gap-1.5 cursor-pointer ${isTarget ? 'sc-loop-target' : ''}`;
+            body.addEventListener('click', () => { SoundFX.click(); state.activeTarget = b.id; renderWorkspace(); });
+
+            if (!b.children || b.children.length === 0) {
+              const empty = document.createElement('div');
+              empty.className = 'text-[11px] font-bold text-amber-700/80 text-center py-2 border border-dashed border-amber-400 rounded-xl';
+              empty.textContent = isTarget ? '⬇ คลิกบล็อกด้านล่างเพื่อใส่ในลูปนี้' : 'คลิกที่นี่เพื่อเพิ่มบล็อกลงในลูป';
+              body.appendChild(empty);
+            } else {
+              b.children.forEach((child, cIdx) => {
+                body.appendChild(createSimpleBlockEl(child, cIdx, b.children.length));
+              });
+            }
+            wrap.appendChild(body);
+
+            // Bottom C-Block Cap
+            const cap = document.createElement('div');
+            cap.className = 'h-3 bg-[#ffab19] border-2 border-t-0 border-[#cf8b17] rounded-b-xl shadow-sm flex items-center justify-end pr-2';
+            cap.innerHTML = `<span class="text-[9px] font-extrabold text-amber-950/75">${isTarget ? '● กำลังเพิ่มในลูปนี้' : 'คลิกลูปเพื่อแก้ไข'}</span>`;
+            wrap.appendChild(cap);
+
+            listEl.appendChild(wrap);
+          } else {
+            listEl.appendChild(createSimpleBlockEl(b, idx, state.blocks.length));
+          }
+        });
+      }
+
+      /* =========================================================================
+       * 8. EXECUTION ENGINE (RUN ALL & STEP-BY-STEP DEBUGGER)
+       * ========================================================================= */
+      function setTrace(icon, text, isError = false, stepNum = null) {
+        $('traceIcon').textContent = icon;
+        $('traceText').textContent = text;
+        $('traceBar').className = `shrink-0 rounded-2xl border-2 px-3.5 py-2 shadow-sm flex items-center gap-2.5 min-h-[44px] transition ${
+          isError ? 'bg-rose-50 border-rose-400 text-rose-800' : 'bg-white/95 border-sky-200 text-slate-700'
+        }`;
+        if (stepNum !== null) {
+          $('stepBadge').textContent = `ขั้นที่ ${stepNum}/${state.execQueue.length}`;
+          $('stepBadge').classList.remove('hidden');
+        } else {
+          $('stepBadge').classList.add('hidden');
+        }
+      }
+
+      function updateTrashPill() {
+        const total = state.level ? state.level.trash.length : 0;
+        $('trashCounter').textContent = `${state.collectedTrash.size}/${total}`;
+        $('trashPill').classList.toggle('hidden', total === 0);
+      }
+
+      function stopAndResetRobot(updateTraceMsg = true) {
+        if (state.runTimer) { clearTimeout(state.runTimer); state.runTimer = null; }
+        state.execState = 'idle';
+        state.execQueue = [];
+        state.execStepIdx = 0;
+        state.activeBlockId = null;
+        state.bugBlockId = null;
+
+        if (state.level) {
+          const s = state.level.start;
+          state.robot = { x: s.x, y: s.y, dir: s.dir, vx: s.x, vy: s.y, vAngle: s.dir * (Math.PI / 2), shake: 0, dizzy: 0 };
+          state.collectedTrash = new Set();
+        }
+        updateTrashPill();
+        updateControlButtons();
+        renderWorkspace();
+        if (updateTraceMsg) {
+          setTrace('🤖', 'พร้อมปฏิบัติภารกิจ! กด "🚩 รันทั้งหมด" หรือ "⏯ รันทีละขั้น" เพื่อทดสอบโค้ด');
+        }
+      }
+
+      function updateControlButtons() {
+        const running = state.execState === 'running';
+        $('btnRunAllIcon').textContent = running ? '⏹' : '🚩';
+        $('btnRunAllText').textContent = running ? 'หยุดรัน' : 'รันทั้งหมด';
+        $('btnStep').disabled = running;
+        $('btnStep').classList.toggle('opacity-50', running);
+      }
+
+      function executeSingleStep() {
+        const p = state.level;
+        if (state.execStepIdx >= state.execQueue.length) {
+          // End of script reached — check win condition
+          const atGoal = (state.robot.x === p.goal.x && state.robot.y === p.goal.y);
+          const allTrash = (state.collectedTrash.size === p.trash.length);
+          state.activeBlockId = null;
+
+          if (atGoal && allTrash) {
+            handleLevelWin();
+          } else {
+            state.execState = 'error';
+            state.robot.dizzy = 1.6;
+            SoundFX.bug();
+            const msg = !allTrash
+              ? `จบคำสั่งแล้ว แต่ยังเก็บขยะไม่ครบ! (เก็บได้ ${state.collectedTrash.size}/${p.trash.length} ชิ้น)`
+              : 'จบคำสั่งแล้ว แต่หุ่นยนต์แมวยังเดินไม่ถึงธงเส้นชัย 🏁 ลองเพิ่มหรือแก้คำสั่งดูนะ!';
+            setTrace('🐞', msg, true, state.execQueue.length);
+            updateControlButtons();
+            renderWorkspace();
+          }
+          return false;
+        }
+
+        const step = state.execQueue[state.execStepIdx];
+        const stepNum = state.execStepIdx + 1;
+        state.activeBlockId = step.blockId;
+        state.bugBlockId = null;
+        const loopTag = step.parentId ? ` (รอบที่ ${step.iter}/${step.totalIter})` : '';
+
+        if (step.type === 'move') {
+          const nx = state.robot.x + DX[state.robot.dir];
+          const ny = state.robot.y + DY[state.robot.dir];
+          const outOfBounds = nx < 0 || nx >= p.size || ny < 0 || ny >= p.size;
+          const obs = p.obstacles.find(o => o[0] === nx && o[1] === ny);
+
+          if (outOfBounds || obs) {
+            state.execState = 'error';
+            state.bugBlockId = step.blockId;
+            state.robot.shake = 0.65;
+            state.robot.dizzy = 2.0;
+            SoundFX.bug();
+            const reason = outOfBounds ? 'เดินตกขอบสนาม!' : (obs[2] === 'cone' ? 'ชนกรวยจราจร! 🚧' : 'ชนพุ่มไม้! 🌳');
+            setTrace('🐞', `ขั้นที่ ${stepNum}${loopTag}: เดินหน้า 1 ช่อง → บั๊ก! ${reason}`, true, stepNum);
+            updateControlButtons();
+            renderWorkspace();
+            return false;
+          }
+
+          state.robot.x = nx;
+          state.robot.y = ny;
+          SoundFX.step();
+          setTrace('⬆️', `ขั้นที่ ${stepNum}${loopTag}: เดินหน้า 1 ช่อง ไปที่ตำแหน่ง (${nx + 1}, ${ny + 1})`, false, stepNum);
+
+        } else if (step.type === 'left') {
+          state.robot.dir = (state.robot.dir + 3) % 4;
+          SoundFX.turn();
+          setTrace('↩️', `ขั้นที่ ${stepNum}${loopTag}: หันซ้าย 90° → หันไปทาง${DIR_TH[state.robot.dir]}`, false, stepNum);
+
+        } else if (step.type === 'right') {
+          state.robot.dir = (state.robot.dir + 1) % 4;
+          SoundFX.turn();
+          setTrace('↪️', `ขั้นที่ ${stepNum}${loopTag}: หันขวา 90° → หันไปทาง${DIR_TH[state.robot.dir]}`, false, stepNum);
+
+        } else if (step.type === 'collect') {
+          const key = `${state.robot.x},${state.robot.y}`;
+          const hasTrash = p.trash.some(t => `${t[0]},${t[1]}` === key);
+          if (!hasTrash || state.collectedTrash.has(key)) {
+            state.execState = 'error';
+            state.bugBlockId = step.blockId;
+            state.robot.shake = 0.6;
+            state.robot.dizzy = 1.8;
+            SoundFX.bug();
+            setTrace('🐞', `ขั้นที่ ${stepNum}${loopTag}: เก็บขยะ → บั๊ก! ช่องนี้ไม่มีขยะให้เก็บ`, true, stepNum);
+            updateControlButtons();
+            renderWorkspace();
+            return false;
+          }
+          state.collectedTrash.add(key);
+          updateTrashPill();
+          SoundFX.collect();
+          spawnCellParticles(state.robot.x, state.robot.y, '#22c55e', 18);
+          setTrace('♻️', `ขั้นที่ ${stepNum}${loopTag}: เก็บขยะรีไซเคิลสำเร็จ! (${state.collectedTrash.size}/${p.trash.length})`, false, stepNum);
+        }
+
+        state.execStepIdx += 1;
+        renderWorkspace();
+
+        // Check immediate victory if all trash collected AND at goal at end of queue
+        if (state.execStepIdx >= state.execQueue.length &&
+            state.robot.x === p.goal.x && state.robot.y === p.goal.y &&
+            state.collectedTrash.size === p.trash.length) {
+          setTimeout(() => handleLevelWin(), 280);
+          return false;
+        }
+        return true;
+      }
+
+      function startRunAll() {
+        if (state.execState === 'running') {
+          stopAndResetRobot(true);
+          return;
+        }
+        if (state.blocks.length === 0) {
+          SoundFX.bug();
+          setTrace('💡', 'ยังไม่มีบล็อกคำสั่งเลย! คลิกเพิ่มบล็อกด้านซ้ายล่างก่อนกดรันนะ', true);
+          return;
+        }
+        stopAndResetRobot(false);
+        state.execQueue = flattenBlocks(state.blocks);
+        if (state.execQueue.length === 0) {
+          SoundFX.bug();
+          setTrace('💡', 'บล็อกทำซ้ำยังว่างเปล่า! ใส่คำสั่งลงในลูปก่อนกดรันนะ', true);
+          return;
+        }
+        state.runsThisLevel += 1;
+        state.execState = 'running';
+        updateControlButtons();
+
+        const loopTick = () => {
+          if (state.execState !== 'running') return;
+          const keepGoing = executeSingleStep();
+          if (keepGoing && state.execState === 'running') {
+            state.runTimer = setTimeout(loopTick, state.speedMult === 2 ? 270 : 540);
+          } else if (state.execState === 'running') {
+            // Reached end of queue, trigger final check
+            state.runTimer = setTimeout(() => {
+              if (state.execState === 'running') executeSingleStep();
+            }, 260);
+          }
+        };
+        loopTick();
+      }
+
+      function runNextStep() {
+        if (state.execState === 'running') return;
+        if (state.blocks.length === 0) {
+          SoundFX.bug();
+          setTrace('💡', 'ยังไม่มีบล็อกคำสั่งเลย! คลิกเพิ่มบล็อกด้านซ้ายล่างก่อนนะ', true);
+          return;
+        }
+        if (state.execState === 'idle' || state.execState === 'error' || state.execState === 'won') {
+          stopAndResetRobot(false);
+          state.execQueue = flattenBlocks(state.blocks);
+          if (state.execQueue.length === 0) {
+            SoundFX.bug();
+            setTrace('💡', 'บล็อกทำซ้ำยังว่างเปล่า! ใส่คำสั่งลงในลูปก่อนนะ', true);
+            return;
+          }
+          state.runsThisLevel += 1;
+          state.execState = 'paused_step';
+        }
+        executeSingleStep();
+      }
+
+      function handleLevelWin() {
+        if (state.execState === 'won') return;
+        const p = state.level;
+        state.execState = 'won';
+        state.activeBlockId = null;
+        if (state.runTimer) { clearTimeout(state.runTimer); state.runTimer = null; }
+        SoundFX.win();
+        spawnConfettiParticles();
+        setTrace('🎉', 'ภารกิจสำเร็จ! โค้ดทำงานถูกต้องไร้บั๊ก 100%!', false, state.execQueue.length);
+        updateControlButtons();
+        renderWorkspace();
+
+        const used = countBlocks(state.blocks);
+        const withinQuota = used <= p.quota;
+        let stars = 1;
+        if (withinQuota && state.runsThisLevel <= 2) stars = 3;
+        else if (withinQuota || state.runsThisLevel <= 3) stars = 2;
+
+        if (state.mode === 'campaign') {
+          const prev = state.save.stars[p.id] || 0;
+          if (stars > prev) state.save.stars[p.id] = stars;
+          persistSave();
+        } else {
+          state.endlessStreak += 1;
+          if (state.endlessStreak > state.save.endlessBest) {
+            state.save.endlessBest = state.endlessStreak;
+            persistSave();
+          }
+          $('endlessStreak').textContent = state.endlessStreak;
+          $('endlessBest').textContent = state.save.endlessBest;
+        }
+        renderWorkspace();
+
+        $('resultStarsDisplay').textContent = state.mode === 'endless' ? '♾️✨♾️' : ('⭐'.repeat(stars) + '☆'.repeat(3 - stars));
+        $('resultHeading').textContent = state.mode === 'endless'
+          ? `กำจัดบั๊กสำเร็จ! ต่อเนื่อง ${state.endlessStreak} ด่าน`
+          : `ยอดเยี่ยม! ผ่านด่านที่ ${p.id} แล้ว`;
+        $('resultSubtext').textContent = state.mode === 'endless'
+          ? 'เก่งมาก! ไปลุยด่านล่าบั๊กสุ่มข้อถัดไปกันเลย'
+          : (stars === 3
+            ? 'ใช้บล็อกตามโควตาและแก้ปัญหาได้แม่นยำ รับไปเลย 3 ดาวเต็ม!'
+            : (withinQuota ? 'ผ่านด่านด้วยจำนวนบล็อกตามโควตา รับไป 2 ดาว!' : `ผ่านด่านแล้ว! ลองลดบล็อกให้ไม่เกิน ${p.quota} บล็อกเพื่อเก็บ 3 ดาวนะ`));
+        $('resultQuotaStat').textContent = `${used} / ${p.quota}`;
+        $('resultRunStat').textContent = `${state.runsThisLevel} ครั้ง`;
+        $('resultTakeaway').textContent = p.takeaway;
+        $('btnNextText').textContent = (state.mode === 'campaign' && p.id === 15) ? 'ดูสรุปภารกิจ 🏆' : (state.mode === 'endless' ? 'ด่านสุ่มถัดไป ♾️' : 'ด่านถัดไป');
+
+        setTimeout(() => ModalManager.open('resultModal'), 600);
+      }
+
+      /* =========================================================================
+       * 9. 2.5D ELEVATED GRID CANVAS RENDERER (60fps Smooth Animation)
+       * ========================================================================= */
+      const canvas = $('stageCanvas');
+      const ctx = canvas.getContext('2d');
+      let gridMetrics = { ox: 0, oy: 0, cell: 64, size: 5 };
+
+      function resizeCanvas() {
+        const container = $('stageContainer');
+        const rect = container.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function spawnCellParticles(gx, gy, color, count = 16) {
+        const cx = gridMetrics.ox + (gx + 0.5) * gridMetrics.cell;
+        const cy = gridMetrics.oy + (gy + 0.5) * gridMetrics.cell;
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.5 + Math.random() * 4;
+          state.particles.push({
+            x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.5,
+            size: 4 + Math.random() * 5, color, life: 1, gravity: 0.14
+          });
+        }
+      }
+
+      function spawnConfettiParticles() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        const colors = ['#2563eb', '#0ea5e9', '#22c55e', '#facc15', '#f43f5e', '#a855f7'];
+        for (let i = 0; i < 65; i++) {
+          state.particles.push({
+            x: w * (0.2 + Math.random() * 0.6), y: h * 0.3,
+            vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 8 - 2,
+            size: 6 + Math.random() * 6, color: colors[i % colors.length], life: 1.5, gravity: 0.22
+          });
+        }
+      }
+
+      function roundRectPath(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      function drawCatRobot(cx, cy, cell, angleRad, t) {
+        const r = cell * 0.36;
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Shake on bug collision
+        if (state.robot.shake > 0) {
+          ctx.translate(Math.sin(t * 55) * 6 * state.robot.shake, 0);
+        }
+
+        // Soft shadow under robot
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
+        ctx.beginPath();
+        ctx.ellipse(0, r * 0.85, r * 0.88, r * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Directional Arrow Indicator (rotates smoothly with robot)
+        ctx.save();
+        ctx.rotate(angleRad);
+        const arrowDist = r * 1.18 + Math.sin(t * 6) * 2.5;
+        ctx.fillStyle = '#2563eb';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(arrowDist + r * 0.38, 0);
+        ctx.lineTo(arrowDist - r * 0.14, -r * 0.32);
+        ctx.lineTo(arrowDist - r * 0.14, r * 0.32);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Gentle idle bob
+        const bob = Math.sin(t * 4.5) * 2.5;
+        ctx.translate(0, bob - r * 0.12);
+
+        // Cat Robot Ears
+        ctx.fillStyle = '#f59e0b';
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 2.4;
+        // Left Ear
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.72, -r * 0.35);
+        ctx.lineTo(-r * 0.82, -r * 1.05);
+        ctx.lineTo(-r * 0.18, -r * 0.72);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Right Ear
+        ctx.beginPath();
+        ctx.moveTo(r * 0.72, -r * 0.35);
+        ctx.lineTo(r * 0.82, -r * 1.05);
+        ctx.lineTo(r * 0.18, -r * 0.72);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Head / Body
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.86, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        // Robot Visor Screen
+        ctx.fillStyle = '#1e293b';
+        roundRectPath(ctx, -r * 0.62, -r * 0.34, r * 1.24, r * 0.56, r * 0.22);
+        ctx.fill();
+
+        // Eyes inside visor (X X if dizzy, glowing cyan if normal)
+        if (state.robot.dizzy > 0) {
+          ctx.strokeStyle = '#f87171';
+          ctx.lineWidth = 2.6;
+          [-r * 0.26, r * 0.26].forEach(ex => {
+            ctx.beginPath();
+            ctx.moveTo(ex - 4, -r * 0.12); ctx.lineTo(ex + 4, r * 0.04);
+            ctx.moveTo(ex + 4, -r * 0.12); ctx.lineTo(ex - 4, r * 0.04);
+            ctx.stroke();
+          });
+        } else {
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(-r * 0.26, -r * 0.06, r * 0.13, 0, Math.PI * 2);
+          ctx.arc(r * 0.26, -r * 0.06, r * 0.13, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Cute Cat Nose & Smile
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(0, r * 0.32, r * 0.09, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bug Popup & Dizzy Stars on Error
+        if (state.robot.dizzy > 0) {
+          ctx.font = `${Math.round(cell * 0.34)}px Prompt, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText('🐞', r * 0.85, -r * 0.95 + Math.sin(t * 14) * 3);
+          ctx.fillText('💫', -r * 0.85, -r * 0.95 + Math.cos(t * 14) * 3);
+        }
+
+        ctx.restore();
+      }
+
+      let lastTime = performance.now();
+      function renderLoop(now) {
+        requestAnimationFrame(renderLoop);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        const t = now / 1000;
+
+        const p = state.level;
+        if (!p) return;
+
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        // Compute 2.5D board layout
+        const padTop = 48, padBot = 36, padX = 28;
+        const availW = Math.max(120, w - padX * 2);
+        const availH = Math.max(120, h - padTop - padBot);
+        const cell = Math.floor(Math.min(availW / p.size, availH / p.size));
+        const boardW = cell * p.size;
+        const boardH = cell * p.size;
+        const ox = Math.floor((w - boardW) / 2);
+        const oy = Math.floor(padTop + (availH - boardH) / 2);
+        gridMetrics = { ox, oy, cell, size: p.size };
+
+        // 1. 2.5D Elevated Platform Shadow & Extruded Front Edge
+        const depth = Math.max(12, Math.round(cell * 0.22));
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+        roundRectPath(ctx, ox - 8, oy + depth + 8, boardW + 16, boardH + 14, 20);
+        ctx.fill();
+
+        // Thick 2.5D Base Side
+        ctx.fillStyle = '#0284c7';
+        roundRectPath(ctx, ox - 8, oy + 6, boardW + 16, boardH + depth, 18);
+        ctx.fill();
+
+        // Top Board Frame
+        ctx.fillStyle = '#e0f2fe';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        roundRectPath(ctx, ox - 8, oy - 8, boardW + 16, boardH + 16, 18);
+        ctx.fill(); ctx.stroke();
+
+        // 2. Grid Tiles (Checkerboard subtle bevel)
+        for (let gy = 0; gy < p.size; gy++) {
+          for (let gx = 0; gx < p.size; gx++) {
+            const tx = ox + gx * cell;
+            const ty = oy + gy * cell;
+            const isEven = (gx + gy) % 2 === 0;
+            const isGoal = (gx === p.goal.x && gy === p.goal.y);
+
+            ctx.fillStyle = isGoal ? '#dcfce7' : (isEven ? '#ffffff' : '#f0f9ff');
+            ctx.strokeStyle = isGoal ? '#4ade80' : '#bae6fd';
+            ctx.lineWidth = isGoal ? 2.5 : 1.5;
+            roundRectPath(ctx, tx + 2.5, ty + 2.5, cell - 5, cell - 5, 10);
+            ctx.fill(); ctx.stroke();
+          }
+        }
+
+        // 3. Obstacles (Traffic Cones & Bushes with 2.5D shadows)
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        p.obstacles.forEach(([gx, gy, kind]) => {
+          const cx = ox + (gx + 0.5) * cell;
+          const cy = oy + (gy + 0.5) * cell;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.15)';
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + cell * 0.25, cell * 0.28, cell * 0.12, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = `${Math.round(cell * 0.54)}px Prompt, sans-serif`;
+          ctx.fillText(kind === 'cone' ? '🚧' : '🌳', cx, cy);
+        });
+
+        // 4. Goal Flag 🏁
+        {
+          const cx = ox + (p.goal.x + 0.5) * cell;
+          const cy = oy + (p.goal.y + 0.5) * cell;
+          const pulse = 1 + Math.sin(t * 4) * 0.07;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(pulse, pulse);
+          ctx.font = `${Math.round(cell * 0.58)}px Prompt, sans-serif`;
+          ctx.fillText('🏁', 0, -2);
+          ctx.restore();
+        }
+
+        // 5. Recycle Trash Items ♻️ (Bobbing)
+        p.trash.forEach(([gx, gy], idx) => {
+          if (state.collectedTrash.has(`${gx},${gy}`)) return;
+          const cx = ox + (gx + 0.5) * cell;
+          const cy = oy + (gy + 0.5) * cell + Math.sin(t * 5 + idx) * 3.5;
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, cell * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = `${Math.round(cell * 0.52)}px Prompt, sans-serif`;
+          ctx.fillText('♻️', cx, cy + 1);
+        });
+
+        // 6. Smoothly Interpolate Robot Position & Angle
+        state.robot.vx += (state.robot.x - state.robot.vx) * Math.min(1, dt * 13);
+        state.robot.vy += (state.robot.y - state.robot.vy) * Math.min(1, dt * 13);
+        const targetAngle = state.robot.dir * (Math.PI / 2);
+        let diff = targetAngle - state.robot.vAngle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        state.robot.vAngle += diff * Math.min(1, dt * 14);
+
+        if (state.robot.shake > 0) state.robot.shake = Math.max(0, state.robot.shake - dt);
+        if (state.robot.dizzy > 0) state.robot.dizzy = Math.max(0, state.robot.dizzy - dt);
+
+        const rcx = ox + (state.robot.vx + 0.5) * cell;
+        const rcy = oy + (state.robot.vy + 0.5) * cell;
+        drawCatRobot(rcx, rcy, cell, state.robot.vAngle, t);
+
+        // 7. Particles (Collect Sparkles & Confetti)
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vy += pt.gravity;
+          pt.life -= dt * 1.1;
+          if (pt.life <= 0) {
+            state.particles.splice(i, 1);
+          } else {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, Math.min(1, pt.life));
+            ctx.fillStyle = pt.color;
+            ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size * 0.75);
+            ctx.restore();
+          }
+        }
+      }
+
+      /* =========================================================================
+       * 10. LEVEL LOADING & OVERLAYS
+       * ========================================================================= */
+      function initLevel(levelObj) {
+        state.level = levelObj;
+        state.blocks = cloneTemplate(levelObj.initialCode);
+        state.activeTarget = 'root';
+        state.runsThisLevel = 0;
+
+        $('headerLevelBadge').textContent = state.mode === 'endless' ? `สุ่ม #${state.endlessStreak + 1}` : `ด่าน ${levelObj.id}/15`;
+        $('headerZoneText').textContent = `${levelObj.zone} • ${levelObj.name}`;
+        $('missionBriefIcon').textContent = levelObj.isDebug ? '🐞' : '🎯';
+        $('missionBriefText').textContent = levelObj.brief;
+        $('btnRestoreInitial').classList.toggle('hidden', !levelObj.isDebug);
+        $('endlessPill').classList.toggle('hidden', state.mode !== 'endless');
+        $('endlessStreak').textContent = state.endlessStreak;
+        $('endlessBest').textContent = state.save.endlessBest;
+
+        stopAndResetRobot(true);
+      }
+
+      function loadCampaignLevel(idx) {
+        state.mode = 'campaign';
+        state.currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+        initLevel(LEVELS[state.currentLevelIdx]);
+      }
+
+      function loadEndlessLevel() {
+        state.mode = 'endless';
+        initLevel(generateEndlessBugLevel(state.endlessStreak));
+      }
+
+      function syncStartOverlay() {
+        const unlocked = isEndlessUnlocked();
+        const btnE = $('btnStartEndless');
+        btnE.disabled = !unlocked;
+        if (unlocked) {
+          btnE.className = 'btn-game px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 border-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300 cursor-pointer';
+          $('btnEndlessLabel').textContent = `โหมดสุ่มด่านล่าบั๊ก (สถิติสูงสุด: ${state.save.endlessBest})`;
+        } else {
+          btnE.className = 'px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 border-2 bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
+          $('btnEndlessLabel').textContent = 'โหมดสุ่มด่านล่าบั๊ก (ปลดล็อกเมื่อผ่านด่าน 10)';
+        }
+      }
+
+      function openLevelSelect() {
+        const maxU = getMaxUnlockedLevel();
+        const grid = $('levelGrid');
+        grid.innerHTML = '';
+        LEVELS.forEach((lv, idx) => {
+          const unlocked = lv.id <= maxU;
+          const stars = state.save.stars[lv.id] || 0;
+          const zoneBadge = lv.id <= 5 ? 'bg-sky-100 text-sky-700' : (lv.id <= 10 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800');
+          const zoneTxt = lv.id <= 5 ? 'โซน 1' : (lv.id <= 10 ? 'โซน 2 🐞' : 'โซน 3 🔁');
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.disabled = !unlocked;
+          card.className = `btn-game rounded-2xl p-2.5 border-2 flex flex-col items-center justify-between text-center transition ${
+            unlocked ? 'bg-white hover:bg-sky-50 border-sky-200 hover:border-blue-400 shadow-sm cursor-pointer' : 'bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed'
+          }`;
+          card.innerHTML = `
+            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full mb-1 ${zoneBadge}">${zoneTxt}</span>
+            <div class="text-lg font-extrabold ${unlocked ? 'text-blue-900' : 'text-slate-400'}">ด่าน ${lv.id}</div>
+            <div class="text-[10px] text-slate-500 truncate w-full">${lv.name}</div>
+            <div class="text-xs mt-1">${unlocked ? ('⭐'.repeat(stars) + '☆'.repeat(3 - stars)) : '🔒'}</div>
+          `;
+          if (unlocked) {
+            card.addEventListener('click', () => {
+              SoundFX.click();
+              ModalManager.close('levelSelectModal');
+              $('startOverlay').classList.add('hidden');
+              loadCampaignLevel(idx);
+            });
+          }
+          grid.appendChild(card);
+        });
+        $('modalTotalStars').textContent = `${getTotalStars()}/45`;
+        $('modalEndlessBest').textContent = state.save.endlessBest;
+        $('btnLaunchEndlessModal').disabled = !isEndlessUnlocked();
+        $('btnLaunchEndlessModal').classList.toggle('opacity-40', !isEndlessUnlocked());
+        ModalManager.open('levelSelectModal');
+      }
+
+      function showMissionComplete() {
+        const stars = getTotalStars();
+        const threeCount = Object.values(state.save.stars).filter(s => s === 3).length;
+        let title = 'หน่วยกู้ภัยบั๊กมือโปร';
+        if (stars >= 40) title = 'หัวหน้าหน่วยกู้ภัยบั๊กระดับตำนาน';
+        else if (stars >= 30) title = 'ยอดนักเขียนโค้ดสแกร็ตช์';
+
+        $('completeTitleBadge').textContent = title;
+        $('completeStars').textContent = `${stars}/45`;
+        $('completeThreeStars').textContent = `${threeCount}/15`;
+        $('completeEndless').textContent = state.save.endlessBest;
+        ModalManager.open('completeModal');
+        SoundFX.win();
+        spawnConfettiParticles();
+      }
+
+      /* =========================================================================
+       * 11. EVENT BINDINGS & INIT
+       * ========================================================================= */
+      function bindEvents() {
+        // Palette buttons
+        document.querySelectorAll('[data-add-block]').forEach(btn => {
+          btn.addEventListener('click', () => addBlockToWorkspace(btn.getAttribute('data-add-block')));
+        });
+
+        $('rootTargetHeader').addEventListener('click', () => {
+          SoundFX.click();
+          state.activeTarget = 'root';
+          renderWorkspace();
+        });
+
+        $('btnRestoreInitial').addEventListener('click', () => {
+          if (!state.level) return;
+          SoundFX.click();
+          state.blocks = cloneTemplate(state.level.initialCode);
+          state.activeTarget = 'root';
+          stopAndResetRobot(true);
+        });
+
+        $('btnClearCode').addEventListener('click', () => {
+          SoundFX.del();
+          state.blocks = [];
+          state.activeTarget = 'root';
+          stopAndResetRobot(true);
+        });
+
+        // Execution controls
+        $('btnRunAll').addEventListener('click', startRunAll);
+        $('btnStep').addEventListener('click', runNextStep);
+        $('btnResetStage').addEventListener('click', () => { SoundFX.click(); stopAndResetRobot(true); });
+
+        // Speed toggle
+        $('btnSpeed1x').addEventListener('click', () => {
+          SoundFX.click();
+          state.speedMult = 1;
+          $('btnSpeed1x').className = 'px-2 py-0.5 rounded-xl text-xs font-extrabold bg-blue-600 text-white';
+          $('btnSpeed2x').className = 'px-2 py-0.5 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-sky-100';
+        });
+        $('btnSpeed2x').addEventListener('click', () => {
+          SoundFX.click();
+          state.speedMult = 2;
+          $('btnSpeed2x').className = 'px-2 py-0.5 rounded-xl text-xs font-extrabold bg-blue-600 text-white';
+          $('btnSpeed1x').className = 'px-2 py-0.5 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-sky-100';
+        });
+
+        // Start Overlay
+        $('btnStartPlay').addEventListener('click', () => {
+          SoundFX.click();
+          $('startOverlay').classList.add('hidden');
+          loadCampaignLevel(Math.min(14, getMaxUnlockedLevel() - 1));
+        });
+        $('btnStartLevels').addEventListener('click', () => { SoundFX.click(); openLevelSelect(); });
+        $('btnStartEndless').addEventListener('click', () => {
+          if (!isEndlessUnlocked()) return;
+          SoundFX.click();
+          state.endlessStreak = 0;
+          $('startOverlay').classList.add('hidden');
+          loadEndlessLevel();
+        });
+        $('chkTeacherDemo').addEventListener('change', e => {
+          state.teacherDemo = e.target.checked;
+          syncStartOverlay();
+        });
+
+        // Header Buttons
+        $('btnHome').addEventListener('click', () => {
+          SoundFX.click();
+          stopAndResetRobot(false);
+          ModalManager.closeAll();
+          syncStartOverlay();
+          $('startOverlay').classList.remove('hidden');
+        });
+        $('btnLevels').addEventListener('click', () => { SoundFX.click(); openLevelSelect(); });
+        $('btnLaunchEndlessModal').addEventListener('click', () => {
+          if (!isEndlessUnlocked()) return;
+          SoundFX.click();
+          state.endlessStreak = 0;
+          ModalManager.close('levelSelectModal');
+          $('startOverlay').classList.add('hidden');
+          loadEndlessLevel();
+        });
+
+        // Hint Modal (2-Stage Socratic)
+        $('btnHint').addEventListener('click', () => {
+          if (!state.level) return;
+          SoundFX.click();
+          $('hintStage1').textContent = state.level.hint1;
+          $('hintStage2').textContent = '💡 คำใบ้เพิ่มเติม: ' + state.level.hint2;
+          $('hintStage2').classList.add('hidden');
+          $('btnMoreHint').classList.remove('hidden');
+          ModalManager.open('hintModal');
+        });
+        $('btnMoreHint').addEventListener('click', () => {
+          SoundFX.click();
+          $('hintStage2').classList.remove('hidden');
+          $('btnMoreHint').classList.add('hidden');
+        });
+
+        $('btnSound').addEventListener('click', () => {
+          SoundFX.muted = !SoundFX.muted;
+          $('btnSound').textContent = SoundFX.muted ? '🔇' : '🔊';
+          if (!SoundFX.muted) SoundFX.click();
+        });
+        $('btnFullscreen').addEventListener('click', () => {
+          SoundFX.click();
+          try {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
+          } catch (_) {}
+        });
+
+        // Result & Complete Modals
+        $('btnReplayLevel').addEventListener('click', () => {
+          SoundFX.click();
+          ModalManager.close('resultModal');
+          if (state.mode === 'endless') loadEndlessLevel();
+          else loadCampaignLevel(state.currentLevelIdx);
+        });
+        $('btnNextLevel').addEventListener('click', () => {
+          SoundFX.click();
+          ModalManager.close('resultModal');
+          if (state.mode === 'endless') loadEndlessLevel();
+          else if (state.level.id === 15) showMissionComplete();
+          else loadCampaignLevel(state.currentLevelIdx + 1);
+        });
+        $('btnCompleteLevels').addEventListener('click', () => { SoundFX.click(); ModalManager.close('completeModal'); openLevelSelect(); });
+        $('btnCompleteEndless').addEventListener('click', () => {
+          SoundFX.click();
+          state.endlessStreak = 0;
+          ModalManager.close('completeModal');
+          loadEndlessLevel();
+        });
+
+        // Reset Save
+        $('btnResetProgress').addEventListener('click', () => { SoundFX.click(); ModalManager.open('confirmResetModal'); });
+        $('btnDoReset').addEventListener('click', () => {
+          SoundFX.click();
+          state.save = { stars: {}, endlessBest: 0 };
+          state.endlessStreak = 0;
+          persistSave();
+          ModalManager.close('confirmResetModal');
+          syncStartOverlay();
+          openLevelSelect();
+          renderWorkspace();
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(resizeCanvas).observe($('stageContainer'));
+        }
+      }
+
+      window.onload = function () {
+        ModalManager.init();
+        loadSave();
+        bindEvents();
+        resizeCanvas();
+        syncStartOverlay();
+        loadCampaignLevel(0);
+        requestAnimationFrame(renderLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
