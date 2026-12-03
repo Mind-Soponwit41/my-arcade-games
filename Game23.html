@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mouse Master Academy: ศูนย์ฝึกยอดนักคุมเมาส์ (60FPS Edition)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Kanit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Sarabun', 'Tahoma', sans-serif;
+            background-color: #f0f7ff;
+            background-image: radial-gradient(circle at 18px 18px, rgba(37, 99, 235, 0.08) 1.5px, transparent 0);
+            background-size: 32px 32px;
+            color: #0f172a;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, textarea {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .font-kanit { font-family: 'Kanit', 'Sarabun', sans-serif; }
+
+        /* 3D Elevated Card & Button Aesthetics (GPU friendly) */
+        .card-3d {
+            background: #ffffff;
+            border: 2px solid #dbeafe;
+            border-bottom: 4px solid #93c5fd;
+            border-radius: 1.25rem;
+            transition: transform 0.14s ease, border-color 0.14s ease;
+            will-change: transform;
+        }
+        .card-3d:hover {
+            transform: translateY(-2px);
+            border-color: #3b82f6;
+        }
+        .btn-3d {
+            border-bottom-width: 3px;
+            transition: transform 0.08s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+        }
+
+        /* Instant GPU Modal Overlay (NO backdrop-filter blur) */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.55);
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-panel {
+            transform: scale(0.95);
+            transition: transform 0.15s ease;
+            will-change: transform;
+        }
+        .modal-overlay.open .modal-panel {
+            transform: scale(1);
+        }
+
+        /* Pulsing Mouse HUD guide */
+        @keyframes pulseRing {
+            0%, 100% { opacity: 0.95; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(1.06); }
+        }
+        .hud-guide-pulse {
+            animation: pulseRing 0.9s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        /* Wobble animation for Dino Eggs */
+        @keyframes wobble {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+            75% { transform: rotate(-5deg); }
+        }
+        .anim-wobble { animation: wobble 0.36s ease-in-out; }
+
+        /* Conveyor Belt Animation for Station 7 */
+        @keyframes beltMove {
+            from { background-position: 0 0; }
+            to { background-position: 48px 0; }
+        }
+        .conveyor-belt {
+            background-image: repeating-linear-gradient(
+                90deg,
+                #cbd5e1 0px, #cbd5e1 16px,
+                #94a3b8 16px, #94a3b8 24px
+            );
+            background-size: 48px 100%;
+            animation: beltMove 1.4s linear infinite;
+        }
+
+        /* Radial Context Menu */
+        .radial-menu {
+            position: fixed;
+            z-index: 60;
+            width: 196px;
+            height: 196px;
+            transform: translate3d(-50%, -50%, 0);
+            pointer-events: auto;
+        }
+        .radial-btn {
+            position: absolute;
+            width: 78px;
+            height: 78px;
+            border-radius: 9999px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            border: 3px solid #2563eb;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
+            cursor: pointer;
+            transition: transform 0.1s ease, background-color 0.1s ease;
+        }
+        .radial-btn:hover {
+            transform: scale(1.12);
+            background: #eff6ff;
+        }
+
+        /* Bubble wrap 60fps */
+        .wrap-bubble {
+            aspect-ratio: 1 / 1;
+            border-radius: 9999px;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            box-shadow: inset 0 -3px 5px rgba(0, 0, 0, 0.15);
+            transition: transform 0.08s ease, opacity 0.12s ease;
+            cursor: pointer;
+        }
+        .wrap-bubble:hover:not(.popped) { transform: scale(1.06); }
+        .wrap-bubble.popped {
+            transform: scale(0.82);
+            opacity: 0.25;
+            cursor: default;
+        }
+
+        .modal-scroll::-webkit-scrollbar { width: 6px; }
+        .modal-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 99px; }
+        .modal-scroll::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 99px; }
+    </style>
+</head>
+<body class="flex flex-col relative">
+
+    <!-- ==================== GLOBAL FX CANVAS (Auto-Sleep 60FPS) ==================== -->
+    <canvas id="fxCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- ==================== COMPACT TOP BAR (~56px) ==================== -->
+    <header class="h-[56px] bg-white border-b-2 border-blue-200 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30 shadow-xs">
+        <!-- Left: Logo (Click to Hub) -->
+        <div class="flex items-center gap-2 min-w-0">
+            <button id="btnLogoHub" type="button" title="กลับหน้าหลัก" class="flex items-center gap-2 text-left cursor-pointer hover:opacity-90 transition min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="5" y="2" width="14" height="20" rx="7"/>
+                        <line x1="12" y1="6" x2="12" y2="10"/>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <h1 id="headerTitle" class="font-kanit font-bold text-blue-950 text-sm sm:text-base leading-tight truncate">
+                        Mouse Master Academy
+                    </h1>
+                    <p id="headerSub" class="text-[11px] text-slate-500 font-semibold leading-tight hidden md:block truncate">
+                        ศูนย์ฝึกยอดนักคุมเมาส์ • 60FPS Edition
+                    </p>
+                </div>
+            </button>
+        </div>
+
+        <!-- Center: 1-Click Grade Preset Switcher -->
+        <div class="hidden lg:inline-flex items-center bg-blue-50 p-1 rounded-xl border border-blue-200 gap-1" role="group">
+            <button type="button" data-preset="k1" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">อนุบาล–ป.1</button>
+            <button type="button" data-preset="p23" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">ป.2–ป.3</button>
+            <button type="button" data-preset="p46" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">ป.4–ป.6</button>
+        </div>
+
+        <!-- Right: Quick Tools -->
+        <div class="flex items-center gap-1.5 shrink-0">
+            <div class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-extrabold text-xs sm:text-sm flex items-center gap-1" title="ดาวสะสมรวม">
+                <span>⭐</span><span id="totalStarsText">0/21</span>
+            </div>
+
+            <button id="btnOpenShop" type="button" title="ร้านสกินเคอร์เซอร์" class="btn-3d px-2.5 py-1 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-900 border border-violet-200 border-b-violet-400 font-bold text-xs flex items-center gap-1 cursor-pointer">
+                <span>✨</span><span class="hidden xl:inline">สกินเมาส์</span>
+            </button>
+
+            <button id="btnOpenLicense" type="button" title="ใบขับขี่เมาส์ (PNG)" class="btn-3d px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 border-b-emerald-400 font-bold text-xs flex items-center gap-1 cursor-pointer">
+                <span>🪪</span><span class="hidden xl:inline">ใบขับขี่เมาส์</span>
+            </button>
+
+            <button id="btnOpenSandbox" type="button" title="สนามเด็กเล่นฟิสิกส์" class="btn-3d px-2.5 py-1 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-900 border border-pink-200 border-b-pink-400 font-bold text-xs flex items-center gap-1 cursor-pointer">
+                <span>🎡</span><span class="hidden xl:inline">สนามเด็กเล่น</span>
+            </button>
+
+            <!-- Left-Handed Quick Toggle -->
+            <button id="btnToggleLeftHand" type="button" title="สลับโหมดคนถนัดซ้าย/ขวา" class="px-2 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs flex items-center gap-1 cursor-pointer">
+                <span>🖐️</span><span id="leftHandLabel" class="hidden sm:inline">ขวา</span>
+            </button>
+
+            <!-- SFX Sound Toggle -->
+            <button id="btnToggleSound" type="button" title="เปิด/ปิดเสียงเอฟเฟกต์" class="w-8 h-8 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 flex items-center justify-center cursor-pointer">
+                <span id="soundBtnIcon">🔊</span>
+            </button>
+
+            <!-- Fullscreen -->
+            <button id="btnFullscreen" type="button" title="ขยายเต็มหน้าจอ" class="w-8 h-8 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 flex items-center justify-center cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+                    <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+                </svg>
+            </button>
+
+            <!-- 2-Step Classroom Reset -->
+            <button id="btnQuickReset" type="button" title="รีเซ็ตสถิติห้องเรียน (กด 2 ครั้งเพื่อยืนยัน)" class="px-2 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer">
+                <span id="quickResetLabel">🔄 รีเซ็ต</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN VIEWPORT (Zero-Scroll) ==================== -->
+    <main class="flex-1 min-h-0 relative z-10 overflow-hidden flex flex-col">
+
+        <!-- VIEW 1: SKILL HUB -->
+        <section id="hubView" class="w-full h-full max-w-7xl mx-auto px-4 py-3 sm:px-6 sm:py-4 flex flex-col justify-between gap-2.5 overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div>
+                    <h2 class="font-kanit font-bold text-blue-950 text-lg sm:text-xl leading-tight">
+                        เลือกสถานีฝึกทักษะเมาส์ที่ต้องการ 🎯
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 font-medium">
+                        ตอบสนองไว 60FPS ไร้กระตุก • สะสมดาวปลดล็อกสกินเคอร์เซอร์และออกใบขับขี่เมาส์ (PNG) ได้ทันที
+                    </p>
+                </div>
+                <div class="inline-flex lg:hidden items-center bg-blue-50 p-1 rounded-xl border border-blue-200 gap-1">
+                    <button type="button" data-preset="k1" class="preset-btn px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">อนุบาล–ป.1</button>
+                    <button type="button" data-preset="p23" class="preset-btn px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">ป.2–ป.3</button>
+                    <button type="button" data-preset="p46" class="preset-btn px-2 py-0.5 rounded-lg text-[11px] font-bold cursor-pointer">ป.4–ป.6</button>
+                </div>
+            </div>
+
+            <!-- 2x3 Grid of 6 Core Skills -->
+            <div id="hubGrid" class="flex-1 min-h-0 grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5"></div>
+
+            <!-- Station 7 Highlight Banner -->
+            <div id="hubMasterCard" class="shrink-0 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 p-3 sm:p-4 border-2 border-amber-500 border-b-4 shadow-sm flex items-center justify-between gap-3 cursor-pointer hover:brightness-105 transition">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white flex items-center justify-center text-2xl sm:text-3xl shadow-xs shrink-0">
+                        📦
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-full bg-amber-950 text-amber-200 font-extrabold text-[10px] sm:text-xs">ด่านที่ 7 • ไฮไลต์ยอดนิยม!</span>
+                            <span id="hubStars7" class="text-sm sm:text-base tracking-widest">☆☆☆</span>
+                        </div>
+                        <h3 class="font-kanit font-bold text-amber-950 text-base sm:text-lg leading-tight truncate">
+                            สถานีส่งพัสดุอัจฉริยะ (Smart Delivery Station • โหมดไม่รู้จบ)
+                        </h3>
+                        <p class="text-xs text-amber-950/85 font-semibold hidden sm:block truncate">
+                            สแกนเลเซอร์ (ชี้) → เปิดกล่อง (ดับเบิลคลิก) → ใส่สินค้า (ลากวาง) → ติดสติกเกอร์ (คลิกขวา) → เลื่อนส่ง (ลูกกลิ้ง)
+                        </p>
+                    </div>
+                </div>
+                <button type="button" class="btn-3d px-4 py-2 rounded-xl bg-amber-950 text-amber-100 border-b-black font-kanit font-bold text-sm sm:text-base shrink-0 cursor-pointer">
+                    ลุยภารกิจ! 🚀
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW 2: ACTIVE GAMEPLAY STAGE -->
+        <section id="stageView" class="hidden w-full h-full flex flex-col relative overflow-hidden">
+            <!-- Slim In-Stage Status Strip -->
+            <div class="h-[44px] bg-white border-b border-blue-100 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-20">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button id="btnStageBack" type="button" class="btn-3d px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 border-b-slate-400 font-bold text-xs cursor-pointer shrink-0">
+                        ◀ กลับ
+                    </button>
+                    <span id="stageBadge" class="px-2 py-0.5 rounded-lg bg-blue-600 text-white font-bold text-xs shrink-0">ด่าน 1</span>
+                    <span id="stagePrompt" class="font-bold text-slate-800 text-xs sm:text-sm truncate">คำแนะนำภารกิจ...</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- In-Stage Difficulty Selector -->
+                    <div id="stageDiffGroup" class="hidden sm:inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] font-bold">
+                        <button type="button" data-sdiff="easy" class="sdiff-btn px-2 py-0.5 rounded-md cursor-pointer">ง่าย</button>
+                        <button type="button" data-sdiff="medium" class="sdiff-btn px-2 py-0.5 rounded-md cursor-pointer">กลาง</button>
+                        <button type="button" data-sdiff="hard" class="sdiff-btn px-2 py-0.5 rounded-md cursor-pointer">ยาก</button>
+                    </div>
+                    <div id="stageProgressText" class="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-900 font-extrabold text-xs">
+                        0 / 5
+                    </div>
+                    <div id="stageComboBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-xs">
+                        🔥 x0
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stage Playfield -->
+            <div id="stageContainer" class="flex-1 min-h-0 relative overflow-hidden"></div>
+
+            <!-- Floating Toast -->
+            <div id="stageToast" class="hidden fixed top-[108px] left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-2xl bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-lg border border-blue-400/50 pointer-events-none"></div>
+
+            <!-- LIVE SYNCHRONIZED MOUSE HUD (Bottom-Left) -->
+            <div id="mouseHud" class="fixed bottom-3 left-3 z-30 bg-white border-2 border-blue-200 rounded-2xl px-3 py-2 shadow-md flex items-center gap-2.5 pointer-events-none">
+                <svg width="40" height="54" viewBox="0 0 60 80">
+                    <rect x="6" y="4" width="48" height="72" rx="24" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+                    <path id="hudLeftBtn" d="M 8 28 L 8 24 A 22 22 0 0 1 29 6 L 29 32 L 8 32 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+                    <path id="hudRightBtn" d="M 31 6 A 22 22 0 0 1 52 24 L 52 32 L 31 32 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+                    <rect id="hudWheel" x="26" y="13" width="8" height="16" rx="4" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>
+                    <circle id="hudGuideLeft" cx="18" cy="19" r="7" fill="#38bdf8" class="hidden hud-guide-pulse"/>
+                    <circle id="hudGuideRight" cx="42" cy="19" r="7" fill="#fb923c" class="hidden hud-guide-pulse"/>
+                    <path id="hudGuideWheel" d="M 30 9 L 27 13 L 33 13 Z M 30 33 L 27 29 L 33 29 Z" fill="#10b981" class="hidden hud-guide-pulse"/>
+                </svg>
+                <div class="leading-tight">
+                    <div id="hudActionTitle" class="font-kanit font-bold text-blue-950 text-xs">เลื่อนเมาส์</div>
+                    <div id="hudActionSub" class="text-[11px] text-slate-500 font-semibold">ไม่ต้องกดปุ่ม</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== CUSTOM RADIAL CONTEXT MENU ==================== -->
+    <div id="radialMenu" class="hidden radial-menu"></div>
+
+    <!-- ==================== MODAL 1: POST-STAGE SUMMARY & REPLAY ==================== -->
+    <div id="summaryModal" class="modal-overlay">
+        <div class="modal-panel bg-white rounded-3xl border-2 border-blue-200 max-w-md w-full p-5 sm:p-6 shadow-2xl">
+            <div class="text-center">
+                <div id="sumStars" class="text-4xl tracking-widest mb-1">⭐⭐⭐</div>
+                <h2 id="sumTitle" class="font-kanit font-bold text-2xl text-blue-950">เก่งมาก! ผ่านด่านสำเร็จ</h2>
+                <p id="sumSub" class="text-xs sm:text-sm text-slate-500 font-semibold mt-0.5">ความแม่นยำ 95%</p>
+            </div>
+            <div id="sumAdaptiveNote" class="hidden mt-3 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold text-center"></div>
+            <div class="mt-3.5 bg-slate-50 border-2 border-blue-100 rounded-2xl p-3 flex flex-col items-center">
+                <div id="sumReplayLabel" class="text-xs font-extrabold text-blue-800 mb-1.5">📊 ภาพรีเพลย์เส้นทางมือ / จุดคลิก</div>
+                <canvas id="replayCanvas" width="240" height="130" class="rounded-xl bg-white border border-slate-200"></canvas>
+            </div>
+            <div class="mt-4 grid grid-cols-3 gap-2">
+                <button id="btnSumHub" type="button" class="btn-3d py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border-b-slate-300 font-bold text-xs sm:text-sm cursor-pointer">🏠 หน้าหลัก</button>
+                <button id="btnSumReplay" type="button" class="btn-3d py-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border-b-sky-300 font-bold text-xs sm:text-sm cursor-pointer">🔄 เล่นซ้ำ</button>
+                <button id="btnSumNext" type="button" class="btn-3d py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white border-b-blue-800 font-bold text-xs sm:text-sm cursor-pointer">ด่านถัดไป ➡️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: CURSOR SKIN SHOP ==================== -->
+    <div id="shopModal" class="modal-overlay">
+        <div class="modal-panel bg-white rounded-3xl border-2 border-violet-200 max-w-lg w-full p-5 sm:p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="font-kanit font-bold text-violet-950 text-lg">✨ ร้านสกินเคอร์เซอร์และหางเมาส์</h3>
+                    <p class="text-xs text-slate-500 font-semibold">เอฟเฟกต์เบาเครื่อง 60FPS • สะสมดาวปลดล็อก (ไม่หักดาว)</p>
+                </div>
+                <button type="button" data-close="shopModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">✕</button>
+            </div>
+            <div id="shopGrid" class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[52vh] overflow-y-auto modal-scroll pr-1"></div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <button id="btnTeacherUnlock" type="button" class="btn-3d px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 border-b-amber-500 font-bold text-xs cursor-pointer">
+                    👩‍🏫 ปลดล็อกทดลองใช้ทั้งหมด (โหมดครู)
+                </button>
+                <button type="button" data-close="shopModal" class="btn-3d px-5 py-2 rounded-xl bg-violet-600 text-white border-b-violet-800 font-bold text-sm cursor-pointer">
+                    เรียบร้อย
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: MOUSE DRIVER'S LICENSE (1200x720 PNG) ==================== -->
+    <div id="licenseModal" class="modal-overlay">
+        <div class="modal-panel bg-white rounded-3xl border-2 border-emerald-200 max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[92vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">
+                <div>
+                    <h3 class="font-kanit font-bold text-emerald-950 text-lg">🪪 ใบอนุญาตขับขี่เมาส์ (Mouse Driver's License)</h3>
+                    <p class="text-xs text-slate-500 font-semibold">พิมพ์ชื่อ เลือกมาสคอต และดาวน์โหลดภาพคมชัด 1200×720 PNG ได้ทันที</p>
+                </div>
+                <button type="button" data-close="licenseModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div class="modal-scroll overflow-y-auto py-3 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                <div class="md:col-span-6 space-y-3">
+                    <div>
+                        <label for="studentNameInput" class="block text-xs font-extrabold text-slate-700 mb-1">ชื่อ-นามสกุล หรือ ชื่อเล่นนักเรียน:</label>
+                        <input id="studentNameInput" type="text" maxlength="28" placeholder="เช่น ด.ช. ภูมิใจ ใจดี"
+                            class="w-full px-3 py-2 rounded-xl border-2 border-blue-200 focus:border-blue-500 focus:outline-none font-bold text-sm text-blue-950 bg-blue-50/40">
+                    </div>
+                    <div>
+                        <div class="text-xs font-extrabold text-slate-700 mb-1.5">เลือกมาสคอตประจำตัว (6 แบบ):</div>
+                        <div id="mascotPicker" class="grid grid-cols-3 gap-2"></div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold">
+                        <div>🏆 ระดับปัจจุบัน: <strong id="licRankText">นักคุมเมาส์ฝึกหัด</strong></div>
+                        <div>⭐ ดาวสะสมรวม: <strong id="licStarsText">0 / 21 ดาว</strong></div>
+                    </div>
+                </div>
+                <div class="md:col-span-6 flex flex-col items-center bg-slate-50 rounded-2xl border border-slate-200 p-3">
+                    <div class="text-xs font-extrabold text-blue-900 mb-1">กราฟใยแมงมุมความถนัด 6 ด้าน</div>
+                    <canvas id="radarCanvas" width="250" height="230"></canvas>
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
+                <button type="button" data-close="licenseModal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">ปิด</button>
+                <button id="btnDownloadLicense" type="button" class="btn-3d px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border-b-emerald-800 font-kanit font-bold text-sm sm:text-base flex items-center gap-2 cursor-pointer shadow-sm">
+                    <span>⬇️</span><span>ดาวน์โหลดภาพใบขับขี่ (PNG)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: PHYSICS REWARD SANDBOX (60FPS) ==================== -->
+    <div id="sandboxModal" class="modal-overlay">
+        <div class="modal-panel bg-white rounded-3xl border-2 border-pink-200 max-w-4xl w-full h-[86vh] p-4 sm:p-5 shadow-2xl flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5 shrink-0">
+                <div class="flex items-center gap-2">
+                    <h3 class="font-kanit font-bold text-pink-950 text-base sm:text-lg">🎡 สนามเด็กเล่นฟิสิกส์ (60FPS)</h3>
+                    <div class="inline-flex bg-pink-50 p-1 rounded-xl border border-pink-200 gap-1">
+                        <button id="tabBubbleWrap" type="button" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-pink-600 text-white cursor-pointer">🫧 บับเบิลแรป (60 เม็ด)</button>
+                        <button id="tabFireworks" type="button" class="px-3 py-1 rounded-lg text-xs font-extrabold text-pink-800 cursor-pointer">🎇 กระดานจุดพลุปลายเมาส์</button>
+                    </div>
+                </div>
+                <button type="button" data-close="sandboxModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">✕</button>
+            </div>
+
+            <!-- Toy 1: 60-Bubble Wrap (Click OR Drag-to-Pop) -->
+            <div id="toyBubbleWrap" class="flex-1 min-h-0 flex flex-col pt-3">
+                <div class="flex items-center justify-between mb-2 shrink-0">
+                    <span class="text-xs sm:text-sm font-bold text-slate-600">คลิกหรือกดค้างแล้วรูดแตกเพลินๆ ไล่เสียงดนตรี! (ป๊อปแล้ว <strong id="wrapPoppedCount" class="text-pink-600">0</strong>/60 เม็ด)</span>
+                    <button id="btnRefillWrap" type="button" class="btn-3d px-3 py-1 rounded-xl bg-sky-500 text-white border-b-sky-700 font-bold text-xs cursor-pointer">🔄 เติมแผ่นใหม่</button>
+                </div>
+                <div id="bubbleWrapGrid" class="flex-1 min-h-0 grid grid-cols-10 gap-2 p-3 bg-sky-50 rounded-2xl border-2 border-pink-100 overflow-hidden content-center"></div>
+            </div>
+
+            <!-- Toy 2: 60FPS Fireworks Canvas (Max 140 particles, Zero shadowBlur) -->
+            <div id="toyFireworks" class="hidden flex-1 min-h-0 flex flex-col pt-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 shrink-0 text-xs font-bold text-slate-600">
+                    <span>🖱️ <strong>คลิกซ้าย:</strong> พลุสีสัน • <strong>คลิกขวา:</strong> พลุวงแหวนยักษ์ • <strong>ลากค้าง:</strong> ปล่อยประกายไฟ • <strong>ลูกกลิ้ง:</strong> ปรับขนาด (<span id="fwSizeLabel" class="text-pink-600">ปกติ</span>)</span>
+                </div>
+                <div class="flex-1 min-h-0 relative rounded-2xl overflow-hidden border-2 border-slate-800 bg-slate-950">
+                    <canvas id="fireworksCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ULTRA-SMOOTH 60FPS ENGINE ==================== -->
+    <script>
+        /* =========================================================================
+           1. CONFIGURATION, PRESETS & METADATA
+           ========================================================================= */
+        const STORAGE_KEY = 'mouse_master_60fps_v2';
+
+        const GRADE_PRESETS = {
+            k1:  { label: 'อนุบาล–ป.1', targetScale: 1.28, speedMult: 0.65, dblClickMs: 750, pathWidth: 74, hazards: false, diff: 'easy' },
+            p23: { label: 'ป.2–ป.3',    targetScale: 1.00, speedMult: 1.00, dblClickMs: 520, pathWidth: 52, hazards: true,  diff: 'medium' },
+            p46: { label: 'ป.4–ป.6',    targetScale: 0.82, speedMult: 1.40, dblClickMs: 380, pathWidth: 38, hazards: true,  diff: 'hard' }
+        };
+
+        const CURSOR_SKINS = [
+            { id: 'standard', name: 'มาตรฐาน (Standard)',      cost: 0,  icon: '🖱️', desc: 'วงแหวนคลิกสีฟ้า/ส้ม คมชัดสะอาดตา' },
+            { id: 'wand',     name: 'ไม้กายสิทธิ์ดาวระยิบ',     cost: 3,  icon: '✨', desc: 'ประกายดาวสีทองเบาเครื่องตามปลายเมาส์' },
+            { id: 'rocket',   name: 'จรวดพุ่งตามทิศ (Rocket)', cost: 6,  icon: '🚀', desc: 'จรวดจิ๋วหันหัวพุ่งตามทิศทางพร้อมไอพ่น' },
+            { id: 'rainbow',  name: 'พู่กันสายรุ้ง (Rainbow)',  cost: 9,  icon: '🌈', desc: 'เส้นริบบิ้นสีรุ้งลื่นไหลตามการเลื่อน' },
+            { id: 'cyber',    name: 'สายฟ้าไซเบอร์ (Cyber)',   cost: 12, icon: '⚡', desc: 'ประกายสายฟ้าไซเบอร์สีฟ้าสดใส' }
+        ];
+
+        const MASCOTS = [
+            { id: 'robot',  emoji: '🤖', label: 'หุ่นยนต์' },
+            { id: 'astro',  emoji: '👩‍🚀', label: 'นักบินอวกาศ' },
+            { id: 'cat',    emoji: '🐱', label: 'แมวเหมียว' },
+            { id: 'dino',   emoji: '🦕', label: 'ไดโนเสาร์' },
+            { id: 'owl',    emoji: '🦉', label: 'นกฮูก' },
+            { id: 'rocket', emoji: '🚀', label: 'จรวด' }
+        ];
+
+        const STATIONS_META = [
+            { id: 1, title: '1. เลื่อนและชี้',  en: 'Move & Hover',  game: 'เช็ดกระจกวิเศษ & เส้นทางหิ่งห้อย', color: 'bg-blue-600',    icon: '🪄' },
+            { id: 2, title: '2. คลิกซ้าย',      en: 'Left Click',    game: 'ป๊อปฟองสบู่ไซเบอร์',               color: 'bg-cyan-600',    icon: '🫧' },
+            { id: 3, title: '3. ดับเบิลคลิก',    en: 'Double Click',  game: 'ฟักไข่ไดโนเสาร์',                   color: 'bg-emerald-600', icon: '🥚' },
+            { id: 4, title: '4. ลากและวาง',     en: 'Drag & Drop',   game: 'จัดหมวดหมู่สถานีรักษ์โลก',          color: 'bg-amber-500',   icon: '♻️' },
+            { id: 5, title: '5. คลิกขวา',       en: 'Right Click',   game: 'ช่างซ่อมหุ่นยนต์เมนูวิเศษ',         color: 'bg-violet-600',  icon: '🤖' },
+            { id: 6, title: '6. ลูกกลิ้งเมาส์',  en: 'Scroll Wheel',  game: 'ลิฟต์ตึกสูง & กล้องส่องอวกาศ',     color: 'bg-rose-600',    icon: '🔭' },
+            { id: 7, title: '7. ภารกิจรวมทักษะ', en: 'Master Combo',  game: 'สถานีส่งพัสดุอัจฉริยะ',            color: 'bg-amber-500',   icon: '📦' }
+        ];
+
+        /* =========================================================================
+           2. GLOBAL STATE & SAFE LOCALSTORAGE
+           ========================================================================= */
+        const state = {
+            gradePreset: 'p23',
+            stageDiff: 'medium', // 'easy' | 'medium' | 'hard'
+            soundOn: true,
+            leftHanded: false,
+            teacherUnlock: false,
+            activeSkin: 'standard',
+            studentName: '',
+            mascot: 'robot',
+            stations: {
+                1: { stars: 0, bestAcc: 0 },
+                2: { stars: 0, bestAcc: 0 },
+                3: { stars: 0, bestAcc: 0 },
+                4: { stars: 0, bestAcc: 0 },
+                5: { stars: 0, bestAcc: 0 },
+                6: { stars: 0, bestAcc: 0 },
+                7: { stars: 0, bestAcc: 0 }
+            },
+            currentStation: null,
+            activeCleanup: null,
+            isPaused: false,
+            resetStep: 0,
+            resetTimer: null
+        };
+
+        function loadState() {
+            try {
+                const raw = window.localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    if (p.gradePreset && GRADE_PRESETS[p.gradePreset]) {
+                        state.gradePreset = p.gradePreset;
+                        state.stageDiff = GRADE_PRESETS[p.gradePreset].diff;
+                    }
+                    if (typeof p.soundOn === 'boolean') state.soundOn = p.soundOn;
+                    if (typeof p.leftHanded === 'boolean') state.leftHanded = p.leftHanded;
+                    if (typeof p.teacherUnlock === 'boolean') state.teacherUnlock = p.teacherUnlock;
+                    if (p.activeSkin) state.activeSkin = p.activeSkin;
+                    if (typeof p.studentName === 'string') state.studentName = p.studentName;
+                    if (p.mascot) state.mascot = p.mascot;
+                    if (p.stations) {
+                        for (let i = 1; i <= 7; i++) {
+                            if (p.stations[i]) state.stations[i] = { ...state.stations[i], ...p.stations[i] };
+                        }
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function saveState() {
+            try {
+                window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    gradePreset: state.gradePreset,
+                    soundOn: state.soundOn,
+                    leftHanded: state.leftHanded,
+                    teacherUnlock: state.teacherUnlock,
+                    activeSkin: state.activeSkin,
+                    studentName: state.studentName,
+                    mascot: state.mascot,
+                    stations: state.stations
+                }));
+            } catch (e) {}
+            updateHeaderStats();
+        }
+
+        function getTotalStars() {
+            let sum = 0;
+            for (let i = 1; i <= 7; i++) sum += (state.stations[i]?.stars || 0);
+            return sum;
+        }
+
+        function getDifficultyParams() {
+            if (state.stageDiff === 'easy') return GRADE_PRESETS.k1;
+            if (state.stageDiff === 'hard') return GRADE_PRESETS.p46;
+            return GRADE_PRESETS.p23;
+        }
+
+        /* =========================================================================
+           3. ZERO-LAG WEB AUDIO SYNTHESIZER (NO SPEECH SYNTHESIS)
+           ========================================================================= */
+        class FastAudioEngine {
+            constructor() { this.ctx = null; }
+            ensureCtx() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) this.ctx = new AC();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+            }
+            tone(freq, type = 'sine', dur = 0.1, delay = 0, vol = 0.13) {
+                if (!state.soundOn) return;
+                try {
+                    this.ensureCtx();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + dur);
+                } catch (e) {}
+            }
+            pop(combo = 0) {
+                // Musical Combo Pitch: C5 D5 E5 F5 G5 A5 B5 C6
+                const scale = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
+                const f = scale[combo % scale.length];
+                this.tone(f, 'triangle', 0.12, 0, 0.15);
+                this.tone(f * 1.5, 'sine', 0.08, 0.03, 0.07);
+            }
+            clickLeft()  { this.tone(540, 'sine', 0.05, 0, 0.08); }
+            clickRight() { this.tone(420, 'triangle', 0.06, 0, 0.09); }
+            tick()       { this.tone(860, 'sine', 0.045, 0, 0.09); }
+            scroll()     { this.tone(680, 'sine', 0.035, 0, 0.07); }
+            error()      { this.tone(210, 'sawtooth', 0.11, 0, 0.08); this.tone(160, 'sawtooth', 0.14, 0.07, 0.07); }
+            fanfare()    { [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => this.tone(f, 'triangle', 0.2, i * 0.07, 0.14)); }
+            firework()   { this.tone(300 + Math.random() * 500, 'triangle', 0.16, 0, 0.1); }
+        }
+        const sfx = new FastAudioEngine();
+
+        function showToast(msg, duration = 2000) {
+            const el = document.getElementById('stageToast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.classList.add('hidden'), duration);
+        }
+
+        /* =========================================================================
+           4. AUTO-SLEEPING GLOBAL FX CANVAS (Max 50 Particles, Zero shadowBlur)
+           ========================================================================= */
+        const fx = {
+            canvas: null,
+            ctx: null,
+            ripples: [],
+            particles: [],
+            ribbon: [],
+            mouseX: -100,
+            mouseY: -100,
+            angle: 0,
+            running: false,
+            rafId: null,
+
+            init() {
+                this.canvas = document.getElementById('fxCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                const resize = () => {
+                    this.canvas.width = window.innerWidth;
+                    this.canvas.height = window.innerHeight;
+                };
+                resize();
+                window.addEventListener('resize', resize);
+
+                window.addEventListener('pointermove', (e) => {
+                    const dx = e.clientX - this.mouseX;
+                    const dy = e.clientY - this.mouseY;
+                    if (Math.hypot(dx, dy) > 2) this.angle = Math.atan2(dy, dx);
+                    this.mouseX = e.clientX;
+                    this.mouseY = e.clientY;
+                    if (state.activeSkin !== 'standard') {
+                        this.spawnTrail(e.clientX, e.clientY);
+                        this.wake();
+                    }
+                }, { passive: true });
+
+                window.addEventListener('pointerdown', (e) => {
+                    this.ripples.push({
+                        x: e.clientX, y: e.clientY, r: 6, alpha: 0.85,
+                        color: e.button === 2 ? '#f97316' : '#2563eb'
+                    });
+                    if (this.ripples.length > 8) this.ripples.shift();
+                    this.wake();
+                }, { passive: true });
+            },
+
+            wake() {
+                if (!this.running) {
+                    this.running = true;
+                    this.rafId = requestAnimationFrame(() => this.loop());
+                }
+            },
+
+            spawnTrail(x, y) {
+                if (this.particles.length >= 50) return;
+                if (state.activeSkin === 'wand' && Math.random() < 0.5) {
+                    this.particles.push({
+                        x: x + (Math.random() - 0.5) * 6, y: y + (Math.random() - 0.5) * 6,
+                        vx: (Math.random() - 0.5) * 1.2, vy: Math.random() * 1.1 + 0.2,
+                        size: 3.5 + Math.random() * 3, color: '#fbbf24', life: 0.9, decay: 0.05
+                    });
+                } else if (state.activeSkin === 'rainbow') {
+                    this.ribbon.push({ x, y, life: 1 });
+                    if (this.ribbon.length > 18) this.ribbon.shift();
+                } else if (state.activeSkin === 'rocket' && Math.random() < 0.55) {
+                    this.particles.push({
+                        x: x + 10, y: y + 10,
+                        vx: -Math.cos(this.angle) * 1.8, vy: -Math.sin(this.angle) * 1.8,
+                        size: 3, color: '#f97316', life: 0.8, decay: 0.06
+                    });
+                } else if (state.activeSkin === 'cyber' && Math.random() < 0.5) {
+                    this.particles.push({
+                        x, y, vx: (Math.random() - 0.5) * 2.5, vy: (Math.random() - 0.5) * 2.5,
+                        size: 3.5, color: '#06b6d4', life: 0.8, decay: 0.06
+                    });
+                }
+            },
+
+            burstConfetti(cx = window.innerWidth / 2, cy = window.innerHeight * 0.4, count = 32) {
+                const colors = ['#2563eb', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'];
+                const allowed = Math.min(count, 50 - this.particles.length);
+                for (let i = 0; i < allowed; i++) {
+                    this.particles.push({
+                        x: cx, y: cy,
+                        vx: (Math.random() - 0.5) * 12,
+                        vy: -Math.random() * 10 - 2,
+                        g: 0.35,
+                        size: 5 + Math.random() * 4,
+                        color: colors[i % colors.length],
+                        isRect: true, life: 1.0, decay: 0.022
+                    });
+                }
+                this.wake();
+            },
+
+            loop() {
+                const ctx = this.ctx;
+                ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Rainbow Ribbon
+                if (this.ribbon.length > 1) {
+                    for (let i = 1; i < this.ribbon.length; i++) {
+                        const p0 = this.ribbon[i - 1], p1 = this.ribbon[i];
+                        p1.life -= 0.06;
+                        if (p1.life > 0) {
+                            ctx.beginPath();
+                            ctx.moveTo(p0.x, p0.y);
+                            ctx.lineTo(p1.x, p1.y);
+                            ctx.strokeStyle = `hsla(${(i * 22) % 360}, 90%, 55%, ${p1.life})`;
+                            ctx.lineWidth = Math.max(2, p1.life * 8);
+                            ctx.lineCap = 'round';
+                            ctx.stroke();
+                        }
+                    }
+                    this.ribbon = this.ribbon.filter(p => p.life > 0);
+                }
+
+                // Particles
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.g) p.vy += p.g;
+                    p.life -= p.decay;
+                    if (p.life <= 0) { this.particles.splice(i, 1); continue; }
+                    ctx.globalAlpha = p.life;
+                    ctx.fillStyle = p.color;
+                    if (p.isRect) ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size * 0.6);
+                    else {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                ctx.globalAlpha = 1;
+
+                // Rocket Icon Follower
+                if (state.activeSkin === 'rocket' && this.mouseX > 0) {
+                    ctx.save();
+                    ctx.translate(this.mouseX + 16, this.mouseY + 16);
+                    ctx.rotate(this.angle + Math.PI / 4);
+                    ctx.font = '18px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('🚀', 0, 0);
+                    ctx.restore();
+                }
+
+                // Click Ripples
+                for (let i = this.ripples.length - 1; i >= 0; i--) {
+                    const rp = this.ripples[i];
+                    rp.r += 2.6;
+                    rp.alpha -= 0.06;
+                    if (rp.alpha <= 0) { this.ripples.splice(i, 1); continue; }
+                    ctx.beginPath();
+                    ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+                    ctx.strokeStyle = rp.color;
+                    ctx.globalAlpha = rp.alpha;
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
+
+                // Auto-Sleep when idle!
+                if (this.particles.length > 0 || this.ripples.length > 0 || this.ribbon.length > 0) {
+                    this.rafId = requestAnimationFrame(() => this.loop());
+                } else {
+                    this.running = false;
+                }
+            }
+        };
+
+        /* =========================================================================
+           5. LIVE SYNCHRONIZED MOUSE HUD
+           ========================================================================= */
+        const mouseHud = {
+            currentMode: 'hover',
+            init() {
+                window.addEventListener('pointerdown', (e) => {
+                    const l = document.getElementById('hudLeftBtn');
+                    const r = document.getElementById('hudRightBtn');
+                    if (e.button === 0 && l) l.setAttribute('fill', '#38bdf8');
+                    if (e.button === 2 && r) r.setAttribute('fill', '#fb923c');
+                }, { passive: true });
+                window.addEventListener('pointerup', () => {
+                    const l = document.getElementById('hudLeftBtn');
+                    const r = document.getElementById('hudRightBtn');
+                    if (l) l.setAttribute('fill', '#e2e8f0');
+                    if (r) r.setAttribute('fill', '#e2e8f0');
+                }, { passive: true });
+                window.addEventListener('wheel', (e) => {
+                    const w = document.getElementById('hudWheel');
+                    if (!w) return;
+                    w.setAttribute('fill', '#10b981');
+                    w.setAttribute('y', e.deltaY > 0 ? '16' : '10');
+                    clearTimeout(w._t);
+                    w._t = setTimeout(() => { w.setAttribute('fill', '#64748b'); w.setAttribute('y', '13'); }, 140);
+                }, { passive: true });
+            },
+            setGuide(mode) {
+                this.currentMode = mode;
+                const gL = document.getElementById('hudGuideLeft');
+                const gR = document.getElementById('hudGuideRight');
+                const gW = document.getElementById('hudGuideWheel');
+                const title = document.getElementById('hudActionTitle');
+                const sub = document.getElementById('hudActionSub');
+
+                gL.classList.add('hidden');
+                gR.classList.add('hidden');
+                gW.classList.add('hidden');
+
+                const primary = state.leftHanded ? gR : gL;
+                const secondary = state.leftHanded ? gL : gR;
+
+                if (mode === 'hover')       { title.textContent = 'เลื่อนและชี้'; sub.textContent = 'ไม่ต้องกดปุ่ม'; }
+                else if (mode === 'left')   { primary.classList.remove('hidden'); title.textContent = 'คลิกซ้าย 1 ครั้ง'; sub.textContent = 'กดแล้วปล่อย'; }
+                else if (mode === 'double') { primary.classList.remove('hidden'); title.textContent = 'ดับเบิลคลิก'; sub.textContent = 'กด 2 ครั้งติดกัน'; }
+                else if (mode === 'drag')   { primary.classList.remove('hidden'); title.textContent = 'ลากและวาง'; sub.textContent = 'กดค้าง ลาก ปล่อย'; }
+                else if (mode === 'right')  { secondary.classList.remove('hidden'); title.textContent = 'คลิกขวา'; sub.textContent = 'เปิดเมนูวิเศษ'; }
+                else if (mode === 'scroll') { gW.classList.remove('hidden'); title.textContent = 'หมุนลูกกลิ้ง'; sub.textContent = 'เลื่อนขึ้น–ลง'; }
+            }
+        };
+
+        /* =========================================================================
+           6. MODAL MANAGER (Auto-Pauses Background Stage Loops)
+           ========================================================================= */
+        function openModal(id) {
+            state.isPaused = true;
+            closeRadialMenu();
+            document.getElementById(id).classList.add('open');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+            if (id === 'sandboxModal') stopFireworksStudio();
+            const anyOpen = document.querySelector('.modal-overlay.open');
+            state.isPaused = !!anyOpen;
+        }
+
+        function openRadialMenu(x, y, items, onSelect) {
+            const menu = document.getElementById('radialMenu');
+            menu.innerHTML = '';
+            const cx = Math.max(110, Math.min(window.innerWidth - 110, x));
+            const cy = Math.max(150, Math.min(window.innerHeight - 110, y));
+            menu.style.left = `${cx}px`;
+            menu.style.top = `${cy}px`;
+
+            const positions = items.length === 3
+                ? [{ left: '59px', top: '4px' }, { left: '116px', top: '96px' }, { left: '2px', top: '96px' }]
+                : [{ left: '59px', top: '0px' }, { left: '118px', top: '59px' }, { left: '59px', top: '118px' }, { left: '0px', top: '59px' }];
+
+            items.forEach((item, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'radial-btn';
+                btn.style.left = positions[i].left;
+                btn.style.top = positions[i].top;
+                btn.innerHTML = `<span class="text-2xl leading-none">${item.icon}</span><span class="text-[11px] font-extrabold text-blue-950 mt-0.5">${item.label}</span>`;
+                btn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    sfx.clickLeft();
+                    closeRadialMenu();
+                    onSelect(item);
+                });
+                menu.appendChild(btn);
+            });
+            menu.classList.remove('hidden');
+        }
+        function closeRadialMenu() {
+            document.getElementById('radialMenu').classList.add('hidden');
+        }
+
+        /* =========================================================================
+           7. HUB, NAVIGATION & POST-STAGE SUMMARY
+           ========================================================================= */
+        function updateHeaderStats() {
+            document.getElementById('totalStarsText').textContent = `${getTotalStars()}/21`;
+            document.getElementById('soundBtnIcon').textContent = state.soundOn ? '🔊' : '🔇';
+            document.getElementById('leftHandLabel').textContent = state.leftHanded ? 'ซ้าย' : 'ขวา';
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                const active = btn.dataset.preset === state.gradePreset;
+                btn.className = active
+                    ? 'preset-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-blue-600 text-white cursor-pointer'
+                    : 'preset-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-blue-900 cursor-pointer';
+            });
+            document.querySelectorAll('.sdiff-btn').forEach(btn => {
+                const active = btn.dataset.sdiff === state.stageDiff;
+                btn.className = active
+                    ? 'sdiff-btn px-2 py-0.5 rounded-md bg-blue-600 text-white cursor-pointer'
+                    : 'sdiff-btn px-2 py-0.5 rounded-md text-slate-600 hover:text-blue-900 cursor-pointer';
+            });
+        }
+
+        function renderHub() {
+            const grid = document.getElementById('hubGrid');
+            grid.innerHTML = '';
+            STATIONS_META.slice(0, 6).forEach(st => {
+                const rec = state.stations[st.id];
+                const starsStr = '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars);
+                const card = document.createElement('div');
+                card.className = 'card-3d p-3 sm:p-4 flex flex-col justify-between cursor-pointer';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${st.color} text-white flex items-center justify-center text-2xl shadow-xs shrink-0">${st.icon}</div>
+                        <div class="text-right">
+                            <div class="text-amber-500 text-base sm:text-lg leading-none tracking-widest">${starsStr}</div>
+                            <div class="text-[11px] font-bold text-slate-400 mt-1">${rec.bestAcc > 0 ? `แม่นยำ ${rec.bestAcc}%` : 'ยังไม่เคยเล่น'}</div>
+                        </div>
+                    </div>
+                    <div class="my-1.5">
+                        <h3 class="font-kanit font-bold text-blue-950 text-sm sm:text-base leading-tight">${st.title} <span class="text-xs font-semibold text-blue-600">(${st.en})</span></h3>
+                        <p class="text-xs text-slate-500 font-semibold truncate mt-0.5">${st.game}</p>
+                    </div>
+                    <div class="flex items-center justify-end">
+                        <span class="px-3 py-1 rounded-xl bg-blue-50 text-blue-700 font-extrabold text-xs">เริ่มฝึก ▶</span>
+                    </div>
+                `;
+                card.addEventListener('click', () => { sfx.clickLeft(); enterStation(st.id); });
+                grid.appendChild(card);
+            });
+            const s7 = state.stations[7].stars;
+            document.getElementById('hubStars7').textContent = '★'.repeat(s7) + '☆'.repeat(3 - s7);
+        }
+
+        function goToHub() {
+            if (state.activeCleanup) { try { state.activeCleanup(); } catch (e) {} state.activeCleanup = null; }
+            closeRadialMenu();
+            closeModal('summaryModal');
+            state.currentStation = null;
+            state.isPaused = false;
+            document.getElementById('stageView').classList.add('hidden');
+            document.getElementById('hubView').classList.remove('hidden');
+            document.getElementById('headerTitle').textContent = 'Mouse Master Academy';
+            document.getElementById('headerSub').textContent = 'ศูนย์ฝึกยอดนักคุมเมาส์ • 60FPS Edition';
+            renderHub();
+        }
+
+        function enterStation(stationId) {
+            if (state.activeCleanup) { try { state.activeCleanup(); } catch (e) {} state.activeCleanup = null; }
+            closeRadialMenu();
+            closeModal('summaryModal');
+            state.currentStation = stationId;
+            state.isPaused = false;
+            const meta = STATIONS_META.find(s => s.id === stationId);
+
+            document.getElementById('hubView').classList.add('hidden');
+            document.getElementById('stageView').classList.remove('hidden');
+            document.getElementById('headerTitle').textContent = `${meta.icon} ${meta.title}`;
+            document.getElementById('headerSub').textContent = meta.game;
+            document.getElementById('stageBadge').textContent = `ด่าน ${stationId}`;
+            document.getElementById('stageComboBadge').classList.add('hidden');
+            updateHeaderStats();
+
+            const container = document.getElementById('stageContainer');
+            container.innerHTML = '';
+
+            if (stationId === 1) state.activeCleanup = startStation1(container);
+            else if (stationId === 2) state.activeCleanup = startStation2(container);
+            else if (stationId === 3) state.activeCleanup = startStation3(container);
+            else if (stationId === 4) state.activeCleanup = startStation4(container);
+            else if (stationId === 5) state.activeCleanup = startStation5(container);
+            else if (stationId === 6) state.activeCleanup = startStation6(container);
+            else if (stationId === 7) state.activeCleanup = startStation7(container);
+        }
+
+        function finishStation(stationId, accuracy, replayData = null, adaptiveNote = '') {
+            if (state.activeCleanup) { try { state.activeCleanup(); } catch (e) {} state.activeCleanup = null; }
+            closeRadialMenu();
+            const acc = Math.max(0, Math.min(100, Math.round(accuracy)));
+            const stars = acc >= 85 ? 3 : (acc >= 60 ? 2 : 1);
+
+            const rec = state.stations[stationId];
+            if (stars > rec.stars) rec.stars = stars;
+            if (acc > rec.bestAcc) rec.bestAcc = acc;
+            saveState();
+
+            sfx.fanfare();
+            fx.burstConfetti();
+
+            document.getElementById('sumStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+            document.getElementById('sumTitle').textContent = stars === 3 ? 'สุดยอด! ยอดนักคุมเมาส์ 3 ดาว' : 'เก่งมาก! ผ่านด่านสำเร็จ';
+            document.getElementById('sumSub').textContent = `ความแม่นยำ ${acc}% • สะสมครบ ${getTotalStars()}/21 ดาว`;
+
+            const noteEl = document.getElementById('sumAdaptiveNote');
+            if (adaptiveNote) { noteEl.textContent = adaptiveNote; noteEl.classList.remove('hidden'); }
+            else noteEl.classList.add('hidden');
+
+            renderMiniReplay(replayData);
+            openModal('summaryModal');
+        }
+
+        function renderMiniReplay(data) {
+            const canvas = document.getElementById('replayCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+            for (let x = 24; x < canvas.width; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+            for (let y = 26; y < canvas.height; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+
+            if (!data) return;
+            if (data.type === 'path' && data.points.length > 1) {
+                document.getElementById('sumReplayLabel').textContent = '✨ Ghost Path: เส้นทางเลื่อนเมาส์ของคุณ';
+                ctx.beginPath();
+                data.points.forEach((p, i) => {
+                    const px = p.x * canvas.width, py = p.y * canvas.height;
+                    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+                });
+                ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.stroke();
+            } else if (data.type === 'heatmap') {
+                document.getElementById('sumReplayLabel').textContent = '🎯 Click Heatmap: เข้าเป้า (เขียว) / พลาด (แดง)';
+                (data.clicks || []).forEach(pt => {
+                    ctx.beginPath();
+                    ctx.arc(pt.x * canvas.width, pt.y * canvas.height, pt.hit ? 4.5 : 3.5, 0, Math.PI * 2);
+                    ctx.fillStyle = pt.hit ? '#10b981' : '#ef4444';
+                    ctx.fill();
+                });
+            }
+        }
+
+        /* =========================================================================
+           8. STATION 1 — MOVE & HOVER (O(1) 20x12 Grid Wipe + Firefly Path)
+           ========================================================================= */
+        function startStation1(container) {
+            mouseHud.setGuide('hover');
+            let round = 1, totalRounds = 4, offTrack = 0, animId = null;
+            const pathRecord = [];
+
+            const canvas = document.createElement('canvas');
+            canvas.className = 'w-full h-full block cursor-pointer';
+            container.appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+            let W = 0, H = 0;
+
+            // O(1) 20x12 boolean grid for Magic Window (Zero getImageData!)
+            const COLS = 20, ROWS = 12;
+            let frostGrid = new Uint8Array(COLS * ROWS);
+            let clearedCells = 0;
+            const totalCells = COLS * ROWS;
+
+            // Firefly state
+            let fireflyActive = false, fireflyPos = { x: 0, y: 0 }, pathPts = [], obstaclePhase = 0;
+            const scenes = [
+                { emoji: '🦕', bg: '#dcfce7', title: 'ไดโนเสาร์ใจดี' },
+                { emoji: '🐼', bg: '#e0f2fe', title: 'แพนด้าน้อยน่ารัก' }
+            ];
+
+            function buildRound() {
+                W = canvas.width = container.clientWidth;
+                H = canvas.height = container.clientHeight;
+                document.getElementById('stageProgressText').textContent = `รอบ ${round} / ${totalRounds}`;
+                if (round <= 2) {
+                    document.getElementById('stagePrompt').textContent = 'เลื่อนเมาส์ (ไม่ต้องกดปุ่ม) เช็ดฝ้าบนกระจกให้เห็นภาพสัตว์น่ารัก!';
+                    frostGrid.fill(1);
+                    clearedCells = 0;
+                } else {
+                    document.getElementById('stagePrompt').textContent = 'พาหิ่งห้อยจาก START ไปหาดอกไม้ GOAL ตามเส้นทางแสงโดยไม่ชนขอบ!';
+                    fireflyActive = false;
+                    pathPts = [];
+                    const amp = round === 3 ? H * 0.16 : H * 0.25;
+                    const freq = round === 3 ? 1 : 1.5;
+                    for (let i = 0; i <= 100; i++) {
+                        const t = i / 100;
+                        pathPts.push({ x: W * 0.12 + W * 0.76 * t, y: H * 0.5 + Math.sin(t * Math.PI * 2 * freq) * amp });
+                    }
+                    fireflyPos = { ...pathPts[0] };
+                }
+            }
+
+            const onMove = (e) => {
+                if (state.isPaused) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left, y = e.clientY - rect.top;
+                if (pathRecord.length < 220) pathRecord.push({ x: x / W, y: y / H });
+
+                if (round <= 2) {
+                    const cw = W / COLS, ch = H / ROWS;
+                    const gx = Math.floor(x / cw), gy = Math.floor(y / ch);
+                    const rad = state.stageDiff === 'easy' ? 2 : 1;
+                    for (let dy = -rad; dy <= rad; dy++) {
+                        for (let dx = -rad; dx <= rad; dx++) {
+                            const nx = gx + dx, ny = gy + dy;
+                            if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS) {
+                                const idx = ny * COLS + nx;
+                                if (frostGrid[idx] === 1) { frostGrid[idx] = 0; clearedCells++; }
+                            }
+                        }
+                    }
+                    const pct = Math.round((clearedCells / totalCells) * 100);
+                    document.getElementById('stageProgressText').textContent = `รอบ ${round}/${totalRounds} • สะอาด ${pct}%`;
+                    if (pct >= 84) {
+                        sfx.pop(round);
+                        fx.burstConfetti(W / 2, H / 2, 26);
+                        round++;
+                        if (round > totalRounds) finishStation(1, Math.max(70, 100 - offTrack * 5), { type: 'path', points: pathRecord });
+                        else buildRound();
+                    }
+                } else {
+                    const p = getDifficultyParams();
+                    const halfW = p.pathWidth * 0.65;
+                    const s = pathPts[0], g = pathPts[pathPts.length - 1];
+                    if (!fireflyActive) {
+                        if (Math.hypot(x - s.x, y - s.y) < halfW + 14) {
+                            fireflyActive = true; sfx.tick();
+                            showToast('✨ เริ่มเดินทางได้! เลื่อนไปตามเส้นแสงเลย', 1200);
+                        }
+                    } else {
+                        fireflyPos = { x, y };
+                        let minDist = Infinity;
+                        for (let i = 0; i < pathPts.length; i += 2) {
+                            const d = Math.hypot(x - pathPts[i].x, y - pathPts[i].y);
+                            if (d < minDist) minDist = d;
+                        }
+                        // Moving obstacle in hard mode
+                        let hitObs = false;
+                        if (state.stageDiff === 'hard') {
+                            const ox = W * 0.5, oy = H * 0.5 + Math.sin(obstaclePhase) * (H * 0.22);
+                            if (Math.hypot(x - ox, y - oy) < 28) hitObs = true;
+                        }
+                        if (minDist > halfW + 10 || hitObs) {
+                            fireflyActive = false; offTrack++; sfx.error();
+                            fireflyPos = { ...s };
+                            showToast(hitObs ? 'อ๊ะ! ชนสิ่งกีดขวาง ลองเริ่มใหม่นะ' : 'อ๊ะ! หลุดขอบทาง ลองเริ่มจาก START ใหม่นะ', 1300);
+                        } else if (Math.hypot(x - g.x, y - g.y) < halfW + 14) {
+                            sfx.pop(round + 2);
+                            fx.burstConfetti(g.x, g.y, 28);
+                            round++;
+                            if (round > totalRounds) finishStation(1, Math.max(65, 100 - offTrack * 6), { type: 'path', points: pathRecord });
+                            else buildRound();
+                        }
+                    }
+                }
+            };
+
+            function draw() {
+                if (!state.isPaused) {
+                    ctx.clearRect(0, 0, W, H);
+                    if (round <= 2) {
+                        const sc = scenes[round - 1];
+                        ctx.fillStyle = sc.bg;
+                        ctx.fillRect(0, 0, W, H);
+                        ctx.font = `${Math.min(W, H) * 0.34}px sans-serif`;
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText(sc.emoji, W / 2, H * 0.45);
+                        ctx.font = 'bold 26px Sarabun, sans-serif'; ctx.fillStyle = '#0f172a';
+                        ctx.fillText(sc.title, W / 2, H * 0.72);
+
+                        // Render remaining frost tiles (Fast O(240) rects)
+                        const cw = W / COLS + 1, ch = H / ROWS + 1;
+                        ctx.fillStyle = '#cbd5e1';
+                        for (let r = 0; r < ROWS; r++) {
+                            for (let c = 0; c < COLS; c++) {
+                                if (frostGrid[r * COLS + c] === 1) {
+                                    ctx.fillRect(c * (W / COLS), r * (H / ROWS), cw, ch);
+                                }
+                            }
+                        }
+                    } else {
+                        ctx.fillStyle = '#0f172a';
+                        ctx.fillRect(0, 0, W, H);
+                        ctx.beginPath();
+                        pathPts.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.26)';
+                        ctx.lineWidth = getDifficultyParams().pathWidth + 12;
+                        ctx.lineCap = 'round'; ctx.stroke();
+                        ctx.strokeStyle = '#38bdf8';
+                        ctx.lineWidth = getDifficultyParams().pathWidth; ctx.stroke();
+
+                        const s = pathPts[0], g = pathPts[pathPts.length - 1];
+                        ctx.beginPath(); ctx.arc(s.x, s.y, 30, 0, Math.PI * 2); ctx.fillStyle = '#22c55e'; ctx.fill();
+                        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Kanit, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText('START', s.x, s.y);
+
+                        ctx.beginPath(); ctx.arc(g.x, g.y, 30, 0, Math.PI * 2); ctx.fillStyle = '#f59e0b'; ctx.fill();
+                        ctx.font = '26px sans-serif'; ctx.fillText('🌸', g.x, g.y);
+
+                        if (state.stageDiff === 'hard') {
+                            obstaclePhase += 0.04;
+                            const ox = W * 0.5, oy = H * 0.5 + Math.sin(obstaclePhase) * (H * 0.22);
+                            ctx.beginPath(); ctx.arc(ox, oy, 22, 0, Math.PI * 2); ctx.fillStyle = '#ef4444'; ctx.fill();
+                            ctx.font = '18px sans-serif'; ctx.fillText('⚡', ox, oy);
+                        }
+
+                        // Firefly (NO shadowBlur - crisp double ring)
+                        ctx.beginPath(); ctx.arc(fireflyPos.x, fireflyPos.y, 20, 0, Math.PI * 2);
+                        ctx.fillStyle = fireflyActive ? 'rgba(253, 224, 71, 0.35)' : 'rgba(148, 163, 184, 0.25)'; ctx.fill();
+                        ctx.beginPath(); ctx.arc(fireflyPos.x, fireflyPos.y, 13, 0, Math.PI * 2);
+                        ctx.fillStyle = fireflyActive ? '#fde047' : '#94a3b8'; ctx.fill();
+                    }
+                }
+                animId = requestAnimationFrame(draw);
+            }
+
+            buildRound();
+            canvas.addEventListener('pointermove', onMove);
+            const onResize = () => buildRound();
+            window.addEventListener('resize', onResize);
+            animId = requestAnimationFrame(draw);
+
+            return () => {
+                cancelAnimationFrame(animId);
+                canvas.removeEventListener('pointermove', onMove);
+                window.removeEventListener('resize', onResize);
+            };
+        }
+
+        /* =========================================================================
+           9. STATION 2 — LEFT CLICK (ป๊อปฟองสบู่ไซเบอร์ 60FPS)
+           ========================================================================= */
+        function startStation2(container) {
+            mouseHud.setGuide('left');
+            document.getElementById('stagePrompt').textContent = 'คลิกซ้าย 1 ครั้งเพื่อเจาะฟองสบู่สีฟ้าให้ครบ 12 ฟอง (ระวังฟองหนามสีแดง!)';
+
+            const canvas = document.createElement('canvas');
+            canvas.className = 'w-full h-full block cursor-crosshair';
+            container.appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+
+            let W = canvas.width = container.clientWidth;
+            let H = canvas.height = container.clientHeight;
+            let popped = 0, targetTotal = 12, combo = 0, totalClicks = 0, hitClicks = 0, animId = null;
+            const clicksLog = [], bubbles = [];
+
+            function spawnBubble() {
+                const p = getDifficultyParams();
+                const isHazard = p.hazards && Math.random() < 0.25;
+                const r = (isHazard ? 28 : 34) * p.targetScale;
+                bubbles.push({
+                    x: r + Math.random() * (W - r * 2),
+                    y: H + r + Math.random() * 30,
+                    vx: (Math.random() - 0.5) * 1.6 * p.speedMult,
+                    vy: -(1.25 + Math.random() * 1.3) * p.speedMult,
+                    r, isHazard
+                });
+            }
+            for (let i = 0; i < 6; i++) { spawnBubble(); bubbles[i].y = H * 0.2 + Math.random() * H * 0.65; }
+
+            const onDown = (e) => {
+                if (e.button !== 0 || state.isPaused) return;
+                const rect = canvas.getBoundingClientRect();
+                const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+                totalClicks++;
+
+                let hit = false;
+                for (let i = bubbles.length - 1; i >= 0; i--) {
+                    const b = bubbles[i];
+                    if (Math.hypot(mx - b.x, my - b.y) <= b.r + 6) {
+                        hit = true; bubbles.splice(i, 1);
+                        if (b.isHazard) {
+                            combo = 0; sfx.error();
+                            clicksLog.push({ x: mx / W, y: my / H, hit: false });
+                            showToast('อ๊ะ! โดนฟองหนามสีแดง คอมโบริเซ็ตนะ!', 1200);
+                        } else {
+                            hitClicks++; popped++; combo++;
+                            sfx.pop(combo - 1);
+                            fx.burstConfetti(e.clientX, e.clientY, 10);
+                            clicksLog.push({ x: mx / W, y: my / H, hit: true });
+                        }
+                        break;
+                    }
+                }
+                if (!hit) { combo = 0; sfx.clickLeft(); clicksLog.push({ x: mx / W, y: my / H, hit: false }); }
+
+                document.getElementById('stageProgressText').textContent = `ป๊อปแล้ว ${popped} / ${targetTotal}`;
+                const cb = document.getElementById('stageComboBadge');
+                if (combo >= 2) { cb.textContent = `🔥 x${combo}`; cb.classList.remove('hidden'); }
+                else cb.classList.add('hidden');
+
+                if (popped >= targetTotal) finishStation(2, totalClicks ? (hitClicks / totalClicks) * 100 : 100, { type: 'heatmap', clicks: clicksLog });
+            };
+
+            function loop() {
+                if (!state.isPaused) {
+                    ctx.clearRect(0, 0, W, H);
+                    if (bubbles.length < 7 && Math.random() < 0.05) spawnBubble();
+
+                    for (let i = bubbles.length - 1; i >= 0; i--) {
+                        const b = bubbles[i];
+                        b.x += b.vx; b.y += b.vy;
+                        if (b.x < b.r || b.x > W - b.r) b.vx *= -1;
+                        if (b.y < -b.r - 10) { bubbles.splice(i, 1); continue; }
+
+                        if (b.isHazard) {
+                            ctx.fillStyle = '#ef4444';
+                            ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+                            ctx.font = `${b.r}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                            ctx.fillText('💣', b.x, b.y);
+                        } else {
+                            // Fast flat-shaded glossy bubble (zero per-frame radialGradient allocation)
+                            ctx.fillStyle = '#38bdf8';
+                            ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+                            ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.5; ctx.stroke();
+                            ctx.fillStyle = 'rgba(255,255,255,0.65)';
+                            ctx.beginPath(); ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.25, 0, Math.PI * 2); ctx.fill();
+                        }
+                    }
+                }
+                animId = requestAnimationFrame(loop);
+            }
+
+            const onResize = () => { W = canvas.width = container.clientWidth; H = canvas.height = container.clientHeight; };
+            canvas.addEventListener('pointerdown', onDown);
+            window.addEventListener('resize', onResize);
+            document.getElementById('stageProgressText').textContent = `ป๊อปแล้ว 0 / ${targetTotal}`;
+            animId = requestAnimationFrame(loop);
+
+            return () => {
+                cancelAnimationFrame(animId);
+                canvas.removeEventListener('pointerdown', onDown);
+                window.removeEventListener('resize', onResize);
+            };
+        }
+
+        /* =========================================================================
+           10. STATION 3 — DOUBLE CLICK (ฟักไข่ไดโนเสาร์ + Rhythm Ring + Adaptive)
+           ========================================================================= */
+        function startStation3(container) {
+            mouseHud.setGuide('double');
+            document.getElementById('stagePrompt').textContent = 'ดับเบิลคลิก (กดซ้าย 2 ครั้งติดกัน) ที่ไข่ไดโนเสาร์ให้ครบ 6 ฟอง!';
+
+            let hatched = 0, targetEggs = 6, consecutiveFails = 0, adaptiveBonusMs = 0, adaptiveTriggered = false;
+            let totalAttempts = 0, successAttempts = 0;
+            const clicksLog = [], timers = [];
+
+            const grid = document.createElement('div');
+            grid.className = 'w-full h-full max-w-4xl mx-auto p-6 grid grid-cols-3 gap-5 items-center justify-items-center content-center';
+            container.appendChild(grid);
+
+            const dinos = ['🦕', '🦖', '🐣', '🐉', '🐢', '🐊'];
+
+            for (let i = 0; i < targetEggs; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'relative flex flex-col items-center justify-center w-32 h-36 sm:w-40 sm:h-44 rounded-3xl bg-white border-2 border-emerald-200 shadow-xs cursor-pointer select-none transition-transform';
+                slot.innerHTML = `
+                    <svg class="rhythm-ring hidden absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="48" fill="none" stroke="#10b981" stroke-width="6" stroke-dasharray="302" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+                    </svg>
+                    <div class="egg-visual text-6xl sm:text-7xl">🥚</div>
+                    <div class="egg-label text-xs font-extrabold text-emerald-800 mt-1">ดับเบิลคลิก!</div>
+                `;
+
+                let firstClickTime = 0, failTimer = null, isHatched = false;
+
+                slot.addEventListener('pointerdown', (e) => {
+                    if (e.button !== 0 || isHatched || state.isPaused) return;
+                    const now = performance.now();
+                    const windowMs = getDifficultyParams().dblClickMs + adaptiveBonusMs;
+                    const ringSvg = slot.querySelector('.rhythm-ring');
+                    const ringCircle = ringSvg.querySelector('circle');
+                    const eggVis = slot.querySelector('.egg-visual');
+                    const rect = container.getBoundingClientRect();
+                    const nx = (e.clientX - rect.left) / rect.width, ny = (e.clientY - rect.top) / rect.height;
+
+                    if (firstClickTime > 0 && (now - firstClickTime) <= windowMs) {
+                        clearTimeout(failTimer);
+                        isHatched = true; hatched++; successAttempts++; totalAttempts++; consecutiveFails = 0;
+                        clicksLog.push({ x: nx, y: ny, hit: true });
+                        ringSvg.classList.add('hidden');
+                        eggVis.textContent = dinos[i];
+                        slot.querySelector('.egg-label').textContent = 'ฟักสำเร็จ! 🎉';
+                        slot.classList.add('border-emerald-500', 'bg-emerald-50');
+                        sfx.pop(hatched);
+                        fx.burstConfetti(e.clientX, e.clientY, 16);
+                        document.getElementById('stageProgressText').textContent = `ฟักแล้ว ${hatched} / ${targetEggs}`;
+
+                        if (hatched >= targetEggs) {
+                            const t = setTimeout(() => finishStation(3, (successAttempts / totalAttempts) * 100, { type: 'heatmap', clicks: clicksLog },
+                                adaptiveTriggered ? '💡 ระบบช่วยฝึกขยายขนาดไข่และจังหวะดับเบิลคลิกให้กว้างขึ้นอัตโนมัติ!' : ''), 400);
+                            timers.push(t);
+                        }
+                    } else {
+                        firstClickTime = now;
+                        sfx.tick();
+                        eggVis.classList.remove('anim-wobble'); void eggVis.offsetWidth; eggVis.classList.add('anim-wobble');
+                        ringSvg.classList.remove('hidden');
+                        ringCircle.style.transition = 'none';
+                        ringCircle.style.strokeDashoffset = '0';
+                        void ringCircle.getBoundingClientRect();
+                        ringCircle.style.transition = `stroke-dashoffset ${windowMs}ms linear`;
+                        ringCircle.style.strokeDashoffset = '302';
+
+                        clearTimeout(failTimer);
+                        failTimer = setTimeout(() => {
+                            if (isHatched) return;
+                            firstClickTime = 0; totalAttempts++; consecutiveFails++;
+                            clicksLog.push({ x: nx, y: ny, hit: false });
+                            ringSvg.classList.add('hidden');
+                            showToast('กดซ้าย 2 ครั้งติดกันเร็วๆ นะ! ติ๊ก-ติ๊ก!', 1200);
+                            if (consecutiveFails >= 3 && adaptiveBonusMs === 0) {
+                                adaptiveBonusMs = 260; adaptiveTriggered = true;
+                                grid.querySelectorAll('.egg-visual').forEach(el => el.classList.add('scale-110'));
+                                showToast('✨ ขยายขนาดไข่และเวลารับดับเบิลคลิกให้กว้างขึ้นแล้ว ลองอีกครั้งนะ!', 2200);
+                            }
+                        }, windowMs + 25);
+                        timers.push(failTimer);
+                    }
+                });
+                grid.appendChild(slot);
+            }
+
+            document.getElementById('stageProgressText').textContent = `ฟักแล้ว 0 / ${targetEggs}`;
+            return () => timers.forEach(t => clearTimeout(t));
+        }
+
+        /* =========================================================================
+           11. STATION 4 — DRAG & DROP (GPU translate3d + Velocity Tilt)
+           ========================================================================= */
+        function startStation4(container) {
+            mouseHud.setGuide('drag');
+            document.getElementById('stagePrompt').textContent = 'กดซ้ายค้างไว้ ลากสิ่งของไปวางลงถังแยกประเภทให้ถูกต้องครบ 8 ชิ้น!';
+
+            const binsMeta = [
+                { id: 'organic', label: 'ขยะอินทรีย์', icon: '🍃', bg: 'bg-emerald-100', border: 'border-emerald-500', text: 'text-emerald-900' },
+                { id: 'plastic', label: 'รีไซเคิล',     icon: '♻️', bg: 'bg-amber-100',   border: 'border-amber-500',   text: 'text-amber-900' },
+                { id: 'general', label: 'ขยะทั่วไป',    icon: '🛍️', bg: 'bg-sky-100',     border: 'border-sky-500',     text: 'text-sky-900' },
+                { id: 'ewaste',  label: 'ขยะอันตราย',   icon: '🔋', bg: 'bg-rose-100',    border: 'border-rose-500',    text: 'text-rose-900' }
+            ];
+            const itemsMeta = [
+                { emoji: '🍎', name: 'แกนแอปเปิล', type: 'organic' },
+                { emoji: '🍌', name: 'เปลือกกล้วย', type: 'organic' },
+                { emoji: '🥤', name: 'ขวดพลาสติก', type: 'plastic' },
+                { emoji: '📦', name: 'กล่องกระดาษ', type: 'plastic' },
+                { emoji: '🍬', name: 'ซองขนม',     type: 'general' },
+                { emoji: '🧻', name: 'ทิชชูใช้แล้ว', type: 'general' },
+                { emoji: '🔋', name: 'ถ่านไฟฉาย',   type: 'ewaste' },
+                { emoji: '💡', name: 'หลอดไฟเก่า',  type: 'ewaste' }
+            ];
+
+            let sorted = 0, attempts = 0, activeDrag = null;
+            const clicksLog = [];
+
+            container.innerHTML = `
+                <div class="w-full h-full flex flex-col justify-between p-4 sm:p-6 max-w-5xl mx-auto">
+                    <div id="shelfArea" class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 pt-2 min-h-[120px]"></div>
+                    <div id="binsArea" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pb-8 sm:pb-4"></div>
+                </div>
+            `;
+
+            const shelf = container.querySelector('#shelfArea');
+            const binsArea = container.querySelector('#binsArea');
+            const binEls = [];
+
+            binsMeta.forEach(b => {
+                const el = document.createElement('div');
+                el.dataset.bin = b.id;
+                el.className = `${b.bg} ${b.border} ${b.text} border-2 border-b-4 rounded-2xl p-3 sm:p-4 flex flex-col items-center justify-center min-h-[115px] transition-transform`;
+                el.innerHTML = `<div class="text-3xl sm:text-4xl">${b.icon}</div><div class="font-kanit font-bold text-sm sm:text-base mt-1">${b.label}</div>`;
+                binsArea.appendChild(el);
+                binEls.push(el);
+            });
+
+            itemsMeta.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border-2 border-blue-200 border-b-4 shadow-xs flex flex-col items-center justify-center cursor-grab active:cursor-grabbing select-none';
+                el.style.willChange = 'transform';
+                el.innerHTML = `<div class="text-3xl sm:text-4xl pointer-events-none">${item.emoji}</div><div class="text-[11px] font-bold text-slate-600 pointer-events-none">${item.name}</div>`;
+
+                el.addEventListener('pointerdown', (e) => {
+                    if (e.button !== 0 || el.dataset.done === '1' || state.isPaused) return;
+                    e.preventDefault();
+                    sfx.clickLeft();
+                    const rect = el.getBoundingClientRect();
+                    activeDrag = { el, item, startX: rect.left, startY: rect.top, offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top, lastX: e.clientX };
+                    el.style.position = 'fixed';
+                    el.style.left = '0px';
+                    el.style.top = '0px';
+                    el.style.zIndex = '55';
+                    el.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0) scale(1.08)`;
+                });
+                shelf.appendChild(el);
+            });
+
+            const onMove = (e) => {
+                if (!activeDrag) return;
+                const vx = e.clientX - activeDrag.lastX;
+                activeDrag.lastX = e.clientX;
+                const tilt = Math.max(-20, Math.min(20, vx * 1.3));
+                const tx = e.clientX - activeDrag.offsetX;
+                const ty = e.clientY - activeDrag.offsetY;
+                activeDrag.el.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.1) rotate(${tilt}deg)`;
+            };
+
+            const onUp = (e) => {
+                if (!activeDrag) return;
+                const { el, item } = activeDrag;
+                activeDrag = null;
+                attempts++;
+
+                let matchedBin = null;
+                for (const b of binEls) {
+                    const r = b.getBoundingClientRect();
+                    if (e.clientX >= r.left - 10 && e.clientX <= r.right + 10 && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10) {
+                        matchedBin = b; break;
+                    }
+                }
+                const cRect = container.getBoundingClientRect();
+                const nx = (e.clientX - cRect.left) / cRect.width, ny = (e.clientY - cRect.top) / cRect.height;
+
+                if (matchedBin && matchedBin.dataset.bin === item.type) {
+                    sorted++; el.dataset.done = '1'; el.remove();
+                    sfx.pop(sorted); fx.burstConfetti(e.clientX, e.clientY, 14);
+                    clicksLog.push({ x: nx, y: ny, hit: true });
+                    matchedBin.classList.add('scale-105');
+                    setTimeout(() => matchedBin.classList.remove('scale-105'), 160);
+                    document.getElementById('stageProgressText').textContent = `แยกแล้ว ${sorted} / ${itemsMeta.length}`;
+                    if (sorted >= itemsMeta.length) finishStation(4, (sorted / attempts) * 100, { type: 'heatmap', clicks: clicksLog });
+                } else {
+                    sfx.error();
+                    clicksLog.push({ x: nx, y: ny, hit: false });
+                    el.style.position = ''; el.style.left = ''; el.style.top = ''; el.style.zIndex = ''; el.style.transform = '';
+                    showToast('ลองดูประเภทถังให้ตรงกัน แล้วลากไปวางใหม่นะ!', 1300);
+                }
+            };
+
+            window.addEventListener('pointermove', onMove, { passive: true });
+            window.addEventListener('pointerup', onUp);
+            document.getElementById('stageProgressText').textContent = `แยกแล้ว 0 / ${itemsMeta.length}`;
+            return () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
+        }
+
+        /* =========================================================================
+           12. STATION 5 — RIGHT CLICK (ช่างซ่อมหุ่นยนต์เมนูวิเศษ)
+           ========================================================================= */
+        function startStation5(container) {
+            mouseHud.setGuide('right');
+            document.getElementById('stagePrompt').textContent = 'คลิกขวาที่จุดสีส้มบนหุ่นยนต์เพื่อเปิดเมนูวงกลม แล้วเลือกคำสั่งซ่อมให้ตรงกัน!';
+
+            const tools = [
+                { id: 'paint', icon: '🎨', label: 'ทาสี' },
+                { id: 'rot',   icon: '🔄', label: 'หมุนชิ้นส่วน' },
+                { id: 'bolt',  icon: '🔧', label: 'ขันนอต' }
+            ];
+            const parts = [
+                { need: 'rot',   text: 'หมุนชิ้นส่วน 🔄', x: '50%', y: '24%' },
+                { need: 'bolt',  text: 'ขันนอต 🔧',      x: '50%', y: '52%' },
+                { need: 'paint', text: 'ทาสี 🎨',        x: '24%', y: '48%' },
+                { need: 'bolt',  text: 'ขันนอต 🔧',      x: '76%', y: '48%' }
+            ];
+
+            let fixed = 0, attempts = 0;
+            const clicksLog = [];
+
+            container.innerHTML = `
+                <div class="w-full h-full flex items-center justify-center p-4">
+                    <div id="robotBay" class="relative w-[330px] h-[330px] sm:w-[390px] sm:h-[390px] bg-white rounded-3xl border-2 border-violet-200 shadow-sm flex items-center justify-center">
+                        <svg viewBox="0 0 260 260" class="w-full h-full p-4">
+                            <rect x="82" y="26" width="96" height="66" rx="18" fill="#dbeafe" stroke="#1e3a8a" stroke-width="4"/>
+                            <circle cx="110" cy="58" r="10" fill="#2563eb"/><circle cx="150" cy="58" r="10" fill="#2563eb"/>
+                            <path d="M 112 76 Q 130 86 148 76" fill="none" stroke="#1e3a8a" stroke-width="3.5" stroke-linecap="round"/>
+                            <rect x="70" y="100" width="120" height="92" rx="20" fill="#e0e7ff" stroke="#1e3a8a" stroke-width="4"/>
+                            <rect x="26" y="106" width="38" height="70" rx="14" fill="#c7d2fe" stroke="#1e3a8a" stroke-width="4"/>
+                            <rect x="196" y="106" width="38" height="70" rx="14" fill="#c7d2fe" stroke="#1e3a8a" stroke-width="4"/>
+                            <rect x="86" y="196" width="32" height="44" rx="10" fill="#93c5fd" stroke="#1e3a8a" stroke-width="4"/>
+                            <rect x="142" y="196" width="32" height="44" rx="10" fill="#93c5fd" stroke="#1e3a8a" stroke-width="4"/>
+                        </svg>
+                    </div>
+                </div>
+            `;
+
+            const bay = container.querySelector('#robotBay');
+            parts.forEach(part => {
+                const btn = document.createElement('div');
+                btn.className = 'absolute -translate-x-1/2 -translate-y-1/2 px-3 py-1.5 rounded-2xl bg-orange-500 text-white font-extrabold text-xs shadow-md border-2 border-white cursor-pointer';
+                btn.style.left = part.x; btn.style.top = part.y;
+                btn.textContent = `คลิกขวา: ${part.text}`;
+
+                btn.addEventListener('pointerdown', (e) => {
+                    if (btn.dataset.fixed === '1' || state.isPaused) return;
+                    const cRect = container.getBoundingClientRect();
+                    const nx = (e.clientX - cRect.left) / cRect.width, ny = (e.clientY - cRect.top) / cRect.height;
+
+                    if (e.button === 0) {
+                        attempts++; sfx.error();
+                        clicksLog.push({ x: nx, y: ny, hit: false });
+                        showToast('ลองใช้นิ้วกลางกดปุ่มฝั่งขวานะครับ!', 1400);
+                        return;
+                    }
+                    if (e.button === 2) {
+                        e.preventDefault(); sfx.clickRight();
+                        openRadialMenu(e.clientX, e.clientY, tools, (chosen) => {
+                            attempts++;
+                            if (chosen.id === part.need) {
+                                fixed++; btn.dataset.fixed = '1';
+                                btn.className = 'absolute -translate-x-1/2 -translate-y-1/2 px-3 py-1.5 rounded-2xl bg-emerald-500 text-white font-extrabold text-xs border-2 border-white';
+                                btn.textContent = '✓ ซ่อมแล้ว!';
+                                sfx.pop(fixed + 1); fx.burstConfetti(e.clientX, e.clientY, 16);
+                                clicksLog.push({ x: nx, y: ny, hit: true });
+                                document.getElementById('stageProgressText').textContent = `ซ่อมแล้ว ${fixed} / ${parts.length}`;
+                                if (fixed >= parts.length) setTimeout(() => finishStation(5, (fixed / attempts) * 100, { type: 'heatmap', clicks: clicksLog }), 350);
+                            } else {
+                                sfx.error(); clicksLog.push({ x: nx, y: ny, hit: false });
+                                showToast(`จุดนี้ต้องการ "${part.text}" นะครับ!`, 1400);
+                            }
+                        });
+                    }
+                });
+                bay.appendChild(btn);
+            });
+
+            document.getElementById('stageProgressText').textContent = `ซ่อมแล้ว 0 / ${parts.length}`;
+            return () => closeRadialMenu();
+        }
+
+        /* =========================================================================
+           13. STATION 6 — SCROLL WHEEL (ลิฟต์ตึกสูง & กล้องส่องอวกาศ)
+           ========================================================================= */
+        function startStation6(container) {
+            mouseHud.setGuide('scroll');
+            let round = 1, totalRounds = 4, value = 1, target = 6, holdTime = 0, animId = null;
+
+            container.innerHTML = `
+                <div class="w-full h-full flex items-center justify-center p-4 gap-5">
+                    <div id="scrollCard" class="w-full max-w-2xl h-[350px] sm:h-[400px] bg-white rounded-3xl border-2 border-rose-200 shadow-sm p-5 flex items-center justify-between gap-5 relative overflow-hidden"></div>
+                    <div class="flex flex-col gap-2 shrink-0">
+                        <button id="btnScUp" type="button" class="btn-3d w-11 h-11 rounded-xl bg-white border-2 border-slate-200 border-b-slate-300 font-extrabold text-lg cursor-pointer">▲</button>
+                        <button id="btnScDown" type="button" class="btn-3d w-11 h-11 rounded-xl bg-white border-2 border-slate-200 border-b-slate-300 font-extrabold text-lg cursor-pointer">▼</button>
+                    </div>
+                </div>
+            `;
+            const card = container.querySelector('#scrollCard');
+
+            function setupRound() {
+                holdTime = 0;
+                document.getElementById('stageProgressText').textContent = `ภารกิจ ${round} / ${totalRounds}`;
+                if (round % 2 === 1) {
+                    value = 1; target = round === 1 ? 6 : 9;
+                    document.getElementById('stagePrompt').textContent = `หมุนลูกกลิ้งเมาส์พาลิฟต์ไปที่ "ชั้น ${target}" แล้วหยุดค้างไว้ครู่หนึ่ง!`;
+                } else {
+                    value = 15; target = round === 2 ? 65 : 80;
+                    document.getElementById('stagePrompt').textContent = 'หมุนลูกกลิ้งเมาส์ปรับระยะโฟกัสกล้องให้ภาพดาวเคราะห์คมชัดที่สุด!';
+                }
+                renderUI();
+            }
+
+            function renderUI() {
+                if (round % 2 === 1) {
+                    const pct = ((value - 1) / 9) * 100, tPct = ((target - 1) / 9) * 100;
+                    const inZone = Math.abs(value - target) <= 0.45;
+                    card.innerHTML = `
+                        <div class="flex-1 flex flex-col justify-center">
+                            <div class="text-xs font-extrabold text-rose-600 mb-1">🏢 ลิฟต์ตึกสูง (ชั้น 1–10)</div>
+                            <h3 class="font-kanit font-bold text-2xl text-slate-900">เป้าหมาย: ชั้น ${target}</h3>
+                            <p class="text-sm text-slate-600 font-semibold mt-1">ชั้นปัจจุบัน: <strong class="text-blue-700 text-lg">ชั้น ${Math.round(value)}</strong></p>
+                            <div class="mt-4 w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                                <div class="h-full bg-emerald-500" style="width:${Math.min(100, (holdTime / 0.55) * 100)}%"></div>
+                            </div>
+                        </div>
+                        <div class="w-40 h-full bg-slate-100 rounded-2xl border-2 border-slate-300 relative overflow-hidden">
+                            <div class="absolute inset-x-0 h-10 bg-emerald-200 border-y-2 border-emerald-500 flex items-center justify-end pr-2 text-xs font-extrabold text-emerald-900" style="bottom: calc(${tPct}% - 16px)">👤 ชั้น ${target}</div>
+                            <div class="absolute left-3 w-16 h-10 rounded-xl ${inZone ? 'bg-emerald-500' : 'bg-blue-600'} text-white font-bold text-xs flex items-center justify-center" style="bottom: calc(${pct}% - 16px)">🛗 ${Math.round(value)}</div>
+                        </div>
+                    `;
+                } else {
+                    const diff = Math.abs(value - target);
+                    const scaleFocus = 1 + (diff * 0.008);
+                    const opacityFocus = Math.max(0.25, 1 - diff * 0.014);
+                    const inZone = diff <= 6;
+                    card.innerHTML = `
+                        <div class="flex-1 flex flex-col justify-center">
+                            <div class="text-xs font-extrabold text-indigo-600 mb-1">🔭 กล้องส่องอวกาศ (Focus Lens)</div>
+                            <h3 class="font-kanit font-bold text-2xl text-slate-900">ปรับโฟกัสให้ตรงเป้า!</h3>
+                            <p class="text-sm text-slate-600 font-semibold mt-1">ระยะเลนส์: <strong class="text-indigo-700 text-lg">${Math.round(value)}%</strong></p>
+                            <div class="mt-4 w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                                <div class="h-full bg-emerald-500" style="width:${Math.min(100, (holdTime / 0.55) * 100)}%"></div>
+                            </div>
+                        </div>
+                        <div class="w-56 h-56 rounded-full bg-slate-950 border-4 ${inZone ? 'border-emerald-400' : 'border-indigo-400'} flex items-center justify-center overflow-hidden shrink-0 relative">
+                            <div class="absolute inset-4 rounded-full border-2 border-dashed ${inZone ? 'border-emerald-400' : 'border-white/25'}"></div>
+                            <div style="font-size: 92px; transform: scale(${scaleFocus.toFixed(2)}); opacity: ${opacityFocus.toFixed(2)};">${round === 2 ? '🪐' : '🚀'}</div>
+                        </div>
+                    `;
+                }
+            }
+
+            function applyDelta(dir) {
+                if (state.isPaused) return;
+                sfx.scroll();
+                if (round % 2 === 1) value = Math.max(1, Math.min(10, value + dir * 0.65));
+                else value = Math.max(0, Math.min(100, value + dir * 5));
+                renderUI();
+            }
+
+            const onWheel = (e) => { if (state.isPaused) return; e.preventDefault(); applyDelta(e.deltaY < 0 ? 1 : -1); };
+            container.querySelector('#btnScUp').addEventListener('click', () => applyDelta(1));
+            container.querySelector('#btnScDown').addEventListener('click', () => applyDelta(-1));
+            window.addEventListener('wheel', onWheel, { passive: false });
+
+            let lastTs = performance.now();
+            function tick(ts) {
+                const dt = (ts - lastTs) / 1000; lastTs = ts;
+                if (!state.isPaused) {
+                    const inZone = round % 2 === 1 ? Math.abs(value - target) <= 0.45 : Math.abs(value - target) <= 6;
+                    if (inZone) {
+                        holdTime += dt;
+                        renderUI();
+                        if (holdTime >= 0.55) {
+                            sfx.pop(round + 2); fx.burstConfetti(window.innerWidth / 2, window.innerHeight / 2, 24);
+                            round++;
+                            if (round > totalRounds) { finishStation(6, 100, { type: 'heatmap', clicks: [{ x: 0.5, y: 0.5, hit: true }] }); return; }
+                            setupRound();
+                        }
+                    } else if (holdTime > 0) { holdTime = 0; renderUI(); }
+                }
+                animId = requestAnimationFrame(tick);
+            }
+
+            setupRound();
+            animId = requestAnimationFrame(tick);
+            return () => { cancelAnimationFrame(animId); window.removeEventListener('wheel', onWheel); };
+        }
+
+        /* =========================================================================
+           14. STATION 7 — SMART DELIVERY STATION (ENDLESS 60FPS HIGHLIGHT!)
+           ========================================================================= */
+        function startStation7(container) {
+            let packagesDone = 0, combo = 0, totalOps = 0, goodOps = 0;
+            let step = 1, scanPct = 0, leverPct = 0;
+
+            const catalog = [
+                { emoji: '🤖', name: 'หุ่นยนต์' },
+                { emoji: '📚', name: 'หนังสือ' },
+                { emoji: '📷', name: 'กล้องถ่ายรูป' },
+                { emoji: '🍎', name: 'ผลไม้สด' },
+                { emoji: '💻', name: 'คอมพิวเตอร์' }
+            ];
+            const stickers = [
+                { id: 'express', icon: '🚀', label: 'ด่วนพิเศษ' },
+                { id: 'fragile', icon: '🍷', label: 'ระวังแตก' },
+                { id: 'normal',  icon: '📦', label: 'ธรรมดา' }
+            ];
+
+            let orderItem = catalog[0], orderSticker = stickers[0];
+
+            container.innerHTML = `
+                <div class="w-full h-full max-w-5xl mx-auto p-3 sm:p-4 flex flex-col justify-between gap-2">
+                    <!-- Top: Customer Order Slip + 5-Step Progress -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl border-2 border-amber-300 px-4 py-2 shadow-xs">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-amber-950">
+                            <span>📋 ใบสั่งงานลูกค้า:</span>
+                            <span id="orderSummaryBadge" class="px-2.5 py-0.5 rounded-lg bg-amber-100 border border-amber-300"></span>
+                        </div>
+                        <div id="comboStepsBar" class="flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold"></div>
+                    </div>
+
+                    <!-- Center: Conveyor Belt Workspace -->
+                    <div class="flex-1 min-h-0 flex flex-col justify-center relative">
+                        <div id="parcelArea" class="flex-1 min-h-0 flex items-center justify-center gap-6 relative z-10"></div>
+                        <div class="h-6 w-full rounded-full border-2 border-slate-500 conveyor-belt shadow-inner shrink-0"></div>
+                    </div>
+
+                    <!-- Bottom: Finish Session -->
+                    <div class="flex items-center justify-end">
+                        <button id="btnFinishEndless" type="button" class="btn-3d px-4 py-1.5 rounded-xl bg-amber-500 text-amber-950 border-b-amber-700 font-extrabold text-xs cursor-pointer">
+                            🏆 สรุปผลงานตอนนี้ (ส่งแล้ว <span id="pkgCountBtn">0</span> กล่อง)
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            container.querySelector('#btnFinishEndless').addEventListener('click', () => {
+                const acc = totalOps ? (goodOps / totalOps) * 100 : 100;
+                finishStation(7, packagesDone > 0 ? acc : 60, { type: 'heatmap', clicks: [{ x: 0.5, y: 0.5, hit: true }] });
+            });
+
+            function updateUI() {
+                const labels = ['1. ชี้สแกน', '2. ดับเบิลคลิกเปิด', '3. ลากใส่กล่อง', '4. คลิกขวาติดป้าย', '5. ลูกกลิ้งส่ง'];
+                container.querySelector('#comboStepsBar').innerHTML = labels.map((lb, idx) => {
+                    const s = idx + 1;
+                    const cls = s < step ? 'bg-emerald-500 text-white' : (s === step ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-400');
+                    return `<span class="px-2.5 py-0.5 rounded-full ${cls}">${s < step ? '✓ ' : ''}${lb}</span>`;
+                }).join('');
+
+                container.querySelector('#orderSummaryBadge').textContent = `${orderItem.emoji} ${orderItem.name} • ป้าย ${orderSticker.icon} ${orderSticker.label}`;
+                document.getElementById('stageProgressText').textContent = `ส่งแล้ว ${packagesDone} กล่อง`;
+                container.querySelector('#pkgCountBtn').textContent = packagesDone;
+                const cb = document.getElementById('stageComboBadge');
+                if (combo >= 2) { cb.textContent = `🔥 x${combo}`; cb.classList.remove('hidden'); } else cb.classList.add('hidden');
+                renderStep();
+            }
+
+            function nextPackage() {
+                step = 1; scanPct = 0; leverPct = 0;
+                orderItem = catalog[Math.floor(Math.random() * catalog.length)];
+                orderSticker = stickers[Math.floor(Math.random() * stickers.length)];
+                updateUI();
+            }
+
+            let dragObj = null;
+            const onMove = (e) => {
+                if (!dragObj) return;
+                const vx = e.clientX - dragObj.lastX; dragObj.lastX = e.clientX;
+                const tilt = Math.max(-18, Math.min(18, vx * 1.2));
+                dragObj.el.style.transform = `translate3d(${e.clientX - 42}px, ${e.clientY - 42}px, 0) scale(1.1) rotate(${tilt}deg)`;
+            };
+            const onUp = (e) => {
+                if (!dragObj) return;
+                const { el, isMatch } = dragObj; dragObj = null;
+                const box = container.querySelector('#openParcelBox');
+                const r = box ? box.getBoundingClientRect() : null;
+                totalOps++;
+                if (r && e.clientX >= r.left - 16 && e.clientX <= r.right + 16 && e.clientY >= r.top - 16 && e.clientY <= r.bottom + 16) {
+                    if (isMatch) {
+                        goodOps++; el.remove(); sfx.pop(3); step = 4; updateUI();
+                    } else {
+                        sfx.error(); combo = 0;
+                        el.style.position = ''; el.style.left = ''; el.style.top = ''; el.style.transform = '';
+                        showToast(`สินค้าผิดชิ้น! ลูกค้าสั่ง "${orderItem.name}" นะ`, 1300);
+                    }
+                } else {
+                    el.style.position = ''; el.style.left = ''; el.style.top = ''; el.style.transform = '';
+                    sfx.error();
+                }
+            };
+            const onWheel = (e) => {
+                if (step !== 5 || state.isPaused) return;
+                e.preventDefault();
+                leverPct = Math.min(100, leverPct + Math.abs(e.deltaY) * 0.28);
+                const fill = container.querySelector('#leverFill');
+                if (fill) fill.style.height = `${leverPct}%`;
+                sfx.scroll();
+                if (leverPct >= 100) {
+                    packagesDone++; combo++; totalOps++; goodOps++;
+                    sfx.fanfare(); fx.burstConfetti();
+                    showToast(`✅ ส่งพัสดุกล่องที่ ${packagesDone} สำเร็จ! รับใบสั่งงานต่อไปเลย!`, 1800);
+                    const rec = state.stations[7];
+                    const st = packagesDone >= 3 ? 3 : (packagesDone === 2 ? 2 : 1);
+                    if (st > rec.stars) { rec.stars = st; saveState(); }
+                    nextPackage();
+                }
+            };
+
+            function renderStep() {
+                const area = container.querySelector('#parcelArea');
+                area.innerHTML = '';
+
+                if (step === 1) {
+                    mouseHud.setGuide('hover');
+                    document.getElementById('stagePrompt').textContent = 'ขั้น 1 (เลื่อนชี้): กวาดเมาส์ผ่านบาร์โค้ดบนกล่องเพื่อสแกนเลเซอร์!';
+                    const card = document.createElement('div');
+                    card.className = 'w-64 h-56 rounded-3xl bg-white border-4 border-sky-400 shadow-sm flex flex-col items-center justify-center gap-3 cursor-pointer relative overflow-hidden';
+                    card.innerHTML = `
+                        <div class="text-5xl">🏷️</div>
+                        <div class="font-kanit font-bold text-blue-950">เลื่อนเมาส์สแกนบาร์โค้ด</div>
+                        <div class="w-44 h-4 bg-slate-100 rounded-full overflow-hidden border border-slate-300">
+                            <div id="scanBar" class="h-full bg-sky-500" style="width:0%"></div>
+                        </div>
+                    `;
+                    card.addEventListener('pointermove', () => {
+                        if (state.isPaused) return;
+                        scanPct = Math.min(100, scanPct + 3.2);
+                        card.querySelector('#scanBar').style.width = `${scanPct}%`;
+                        if (scanPct >= 100 && step === 1) { totalOps++; goodOps++; sfx.pop(1); step = 2; updateUI(); }
+                    });
+                    area.appendChild(card);
+                } else if (step === 2) {
+                    mouseHud.setGuide('double');
+                    document.getElementById('stagePrompt').textContent = 'ขั้น 2 (ดับเบิลคลิก): ดับเบิลคลิกที่ฝากล่องเพื่อเปิดกล่องออก!';
+                    const box = document.createElement('div');
+                    box.className = 'w-60 h-56 rounded-3xl bg-amber-100 border-4 border-amber-500 shadow-sm flex flex-col items-center justify-center gap-2 cursor-pointer';
+                    box.innerHTML = `<div class="text-7xl">📦</div><div class="font-kanit font-bold text-amber-950">ดับเบิลคลิกเพื่อเปิดกล่อง!</div>`;
+                    let lastClick = 0;
+                    box.addEventListener('pointerdown', (e) => {
+                        if (e.button !== 0 || state.isPaused) return;
+                        const now = performance.now();
+                        if (now - lastClick <= getDifficultyParams().dblClickMs + 150) {
+                            totalOps++; goodOps++; sfx.pop(2); step = 3; updateUI();
+                        } else {
+                            lastClick = now; sfx.tick();
+                            box.classList.remove('anim-wobble'); void box.offsetWidth; box.classList.add('anim-wobble');
+                        }
+                    });
+                    area.appendChild(box);
+                } else if (step === 3) {
+                    mouseHud.setGuide('drag');
+                    document.getElementById('stagePrompt').textContent = `ขั้น 3 (ลากและวาง): ลาก "${orderItem.name}" ใส่ลงในกล่องพัสดุ!`;
+                    const choices = [orderItem, ...catalog.filter(c => c.name !== orderItem.name).slice(0, 2)].sort(() => Math.random() - 0.5);
+                    const shelf = document.createElement('div');
+                    shelf.className = 'flex flex-col gap-2.5';
+                    choices.forEach(item => {
+                        const el = document.createElement('div');
+                        el.className = 'w-24 h-20 rounded-2xl bg-white border-2 border-blue-300 border-b-4 shadow-xs flex flex-col items-center justify-center cursor-grab select-none';
+                        el.style.willChange = 'transform';
+                        el.innerHTML = `<div class="text-3xl pointer-events-none">${item.emoji}</div><div class="text-[11px] font-bold pointer-events-none">${item.name}</div>`;
+                        el.addEventListener('pointerdown', (e) => {
+                            if (e.button !== 0 || state.isPaused) return;
+                            e.preventDefault(); sfx.clickLeft();
+                            dragObj = { el, isMatch: item.name === orderItem.name, lastX: e.clientX };
+                            el.style.position = 'fixed'; el.style.left = '0px'; el.style.top = '0px'; el.style.zIndex = '55';
+                            el.style.transform = `translate3d(${e.clientX - 42}px, ${e.clientY - 42}px, 0) scale(1.08)`;
+                        });
+                        shelf.appendChild(el);
+                    });
+                    const openBox = document.createElement('div');
+                    openBox.id = 'openParcelBox';
+                    openBox.className = 'w-56 h-56 rounded-3xl bg-amber-50 border-4 border-dashed border-amber-500 flex flex-col items-center justify-center gap-2';
+                    openBox.innerHTML = `<div class="text-5xl">📥</div><div class="font-kanit font-bold text-amber-900">วาง ${orderItem.emoji} ลงที่นี่</div>`;
+                    area.appendChild(shelf);
+                    area.appendChild(openBox);
+                } else if (step === 4) {
+                    mouseHud.setGuide('right');
+                    document.getElementById('stagePrompt').textContent = `ขั้น 4 (คลิกขวา): คลิกขวาที่กล่องเพื่อติดสติกเกอร์ "${orderSticker.icon} ${orderSticker.label}"!`;
+                    const box = document.createElement('div');
+                    box.className = 'w-60 h-56 rounded-3xl bg-violet-100 border-4 border-violet-500 shadow-sm flex flex-col items-center justify-center gap-2 cursor-pointer';
+                    box.innerHTML = `<div class="text-6xl">📦</div><div class="font-kanit font-bold text-violet-950">คลิกขวาติดป้าย: ${orderSticker.icon} ${orderSticker.label}</div>`;
+                    box.addEventListener('pointerdown', (e) => {
+                        if (state.isPaused) return;
+                        if (e.button === 0) { sfx.error(); showToast('ขั้นตอนนี้ใช้ "คลิกขวา" นะครับ!', 1200); return; }
+                        if (e.button === 2) {
+                            e.preventDefault(); sfx.clickRight();
+                            openRadialMenu(e.clientX, e.clientY, stickers, (chosen) => {
+                                totalOps++;
+                                if (chosen.id === orderSticker.id) { goodOps++; sfx.pop(4); step = 5; updateUI(); }
+                                else { sfx.error(); combo = 0; showToast(`ติดป้าย "${orderSticker.label}" นะครับ!`, 1200); }
+                            });
+                        }
+                    });
+                    area.appendChild(box);
+                } else if (step === 5) {
+                    mouseHud.setGuide('scroll');
+                    document.getElementById('stagePrompt').textContent = 'ขั้น 5 (ลูกกลิ้ง): หมุนลูกกลิ้งเมาส์เลื่อนใบส่งของขึ้นไปประทับตรา "ส่งสำเร็จ!"';
+                    const card = document.createElement('div');
+                    card.className = 'w-72 h-56 rounded-3xl bg-white border-4 border-emerald-500 shadow-sm p-5 flex items-center justify-between gap-4';
+                    card.innerHTML = `
+                        <div>
+                            <div class="text-5xl mb-2">🚚</div>
+                            <div class="font-kanit font-bold text-emerald-950 text-lg">หมุนลูกกลิ้งเมาส์</div>
+                            <div class="text-xs text-slate-500 font-semibold">เลื่อนขึ้นประทับตรา "ส่งสำเร็จ!"</div>
+                        </div>
+                        <div class="w-14 h-44 bg-slate-100 rounded-full border-2 border-slate-300 overflow-hidden flex items-end">
+                            <div id="leverFill" class="w-full bg-emerald-500" style="height:0%"></div>
+                        </div>
+                    `;
+                    area.appendChild(card);
+                }
+            }
+
+            window.addEventListener('pointermove', onMove, { passive: true });
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('wheel', onWheel, { passive: false });
+            nextPackage();
+
+            return () => {
+                closeRadialMenu();
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+                window.removeEventListener('wheel', onWheel);
+            };
+        }
+
+        /* =========================================================================
+           15. CURSOR SHOP, LICENSE GENERATOR (1200x720 PNG) & 60FPS SANDBOX
+           ========================================================================= */
+        function openShopModal() {
+            const totalStars = getTotalStars();
+            const grid = document.getElementById('shopGrid');
+            grid.innerHTML = '';
+            document.getElementById('btnTeacherUnlock').textContent = state.teacherUnlock
+                ? '✅ โหมดครู: ปลดล็อกทั้งหมดแล้ว' : '👩‍🏫 ปลดล็อกทดลองใช้ทั้งหมด (โหมดครู)';
+
+            CURSOR_SKINS.forEach(skin => {
+                const unlocked = state.teacherUnlock || totalStars >= skin.cost;
+                const equipped = state.activeSkin === skin.id;
+                const card = document.createElement('div');
+                card.className = `p-3.5 rounded-2xl border-2 flex flex-col justify-between gap-2 ${equipped ? 'bg-violet-50 border-violet-500' : 'bg-white border-slate-200'}`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">${skin.icon}</span>
+                        <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
+                            ${skin.cost === 0 ? 'ฟรี' : (unlocked ? 'ปลดล็อกแล้ว' : `ใช้ ${skin.cost} ⭐`)}
+                        </span>
+                    </div>
+                    <div>
+                        <div class="font-kanit font-bold text-slate-900 text-sm">${skin.name}</div>
+                        <div class="text-xs text-slate-500">${skin.desc}</div>
+                    </div>
+                    <button type="button" ${unlocked ? '' : 'disabled'} class="btn-3d w-full py-1.5 rounded-xl font-bold text-xs cursor-pointer ${equipped ? 'bg-violet-600 text-white border-b-violet-800' : (unlocked ? 'bg-blue-100 text-blue-900 border-b-blue-300' : 'bg-slate-100 text-slate-400 cursor-not-allowed')}">
+                        ${equipped ? '✓ กำลังใช้งาน' : (unlocked ? 'เลือกใช้สกินนี้' : `สะสมอีก ${skin.cost - totalStars} ⭐`)}
+                    </button>
+                `;
+                if (unlocked) {
+                    card.querySelector('button').addEventListener('click', () => {
+                        sfx.pop(3); state.activeSkin = skin.id; saveState(); openShopModal();
+                    });
+                }
+                grid.appendChild(card);
+            });
+            openModal('shopModal');
+        }
+
+        function drawRadarChart(ctx, cx, cy, radius) {
+            const labels = ['เลื่อนชี้', 'คลิกซ้าย', 'ดับเบิลคลิก', 'ลากวาง', 'คลิกขวา', 'ลูกกลิ้ง'];
+            const values = [1, 2, 3, 4, 5, 6].map(id => Math.max(0.18, (state.stations[id].bestAcc || state.stations[id].stars * 30) / 100));
+
+            for (let ring = 1; ring <= 4; ring++) {
+                const r = (radius * ring) / 4;
+                ctx.beginPath();
+                for (let i = 0; i < 6; i++) {
+                    const a = (i * Math.PI) / 3 - Math.PI / 2;
+                    i === 0 ? ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r) : ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+                }
+                ctx.closePath(); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; ctx.stroke();
+            }
+            ctx.font = `bold ${Math.round(radius * 0.15)}px Sarabun, sans-serif`;
+            ctx.fillStyle = '#1e3a8a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            for (let i = 0; i < 6; i++) {
+                const a = (i * Math.PI) / 3 - Math.PI / 2;
+                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
+                ctx.strokeStyle = '#e2e8f0'; ctx.stroke();
+                ctx.fillText(labels[i], cx + Math.cos(a) * (radius + 26), cy + Math.sin(a) * (radius + 20));
+            }
+            ctx.beginPath();
+            values.forEach((v, i) => {
+                const a = (i * Math.PI) / 3 - Math.PI / 2;
+                i === 0 ? ctx.moveTo(cx + Math.cos(a) * radius * v, cy + Math.sin(a) * radius * v) : ctx.lineTo(cx + Math.cos(a) * radius * v, cy + Math.sin(a) * radius * v);
+            });
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(37, 99, 235, 0.28)'; ctx.fill();
+            ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3; ctx.stroke();
+        }
+
+        function openLicenseModal() {
+            document.getElementById('studentNameInput').value = state.studentName;
+            const stars = getTotalStars();
+            document.getElementById('licRankText').textContent = stars >= 18 ? 'ปรมาจารย์ยอดนักคุมเมาส์ 👑' : (stars >= 10 ? 'นักคุมเมาส์ระดับชำนาญ ⭐' : 'นักคุมเมาส์ฝึกหัด 🌱');
+            document.getElementById('licStarsText').textContent = `${stars} / 21 ดาว`;
+
+            const picker = document.getElementById('mascotPicker');
+            picker.innerHTML = '';
+            MASCOTS.forEach(m => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const active = state.mascot === m.id;
+                btn.className = `p-2 rounded-xl border-2 flex flex-col items-center cursor-pointer ${active ? 'bg-emerald-50 border-emerald-500' : 'bg-white border-slate-200'}`;
+                btn.innerHTML = `<span class="text-2xl">${m.emoji}</span><span class="text-[11px] font-bold text-slate-700">${m.label}</span>`;
+                btn.addEventListener('click', () => { sfx.clickLeft(); state.mascot = m.id; saveState(); openLicenseModal(); });
+                picker.appendChild(btn);
+            });
+
+            const rCanvas = document.getElementById('radarCanvas');
+            const rCtx = rCanvas.getContext('2d');
+            rCtx.clearRect(0, 0, rCanvas.width, rCanvas.height);
+            drawRadarChart(rCtx, 125, 115, 74);
+            openModal('licenseModal');
+        }
+
+        function downloadLicensePNG() {
+            const name = document.getElementById('studentNameInput').value.trim() || 'ยอดนักคุมเมาส์รุ่นจิ๋ว';
+            state.studentName = name; saveState();
+
+            const c = document.createElement('canvas');
+            c.width = 1200; c.height = 720;
+            const ctx = c.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, 1200, 720);
+            grad.addColorStop(0, '#eff6ff'); grad.addColorStop(1, '#dbeafe');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, 1200, 720);
+            ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 18; ctx.strokeRect(24, 24, 1152, 672);
+
+            ctx.fillStyle = '#1d4ed8'; ctx.fillRect(33, 33, 1134, 118);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 44px Kanit, Sarabun, sans-serif';
+            ctx.fillText('🪪 ใบอนุญาตขับขี่เมาส์ (MOUSE DRIVER\'S LICENSE)', 70, 108);
+
+            const mObj = MASCOTS.find(m => m.id === state.mascot) || MASCOTS[0];
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.roundRect(70, 195, 220, 220, 28); ctx.fill();
+            ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 5; ctx.stroke();
+            ctx.font = '126px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(mObj.emoji, 180, 310);
+
+            ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 46px Kanit, Sarabun, sans-serif';
+            ctx.fillText(name, 330, 260);
+
+            const stars = getTotalStars();
+            const rank = stars >= 18 ? 'ปรมาจารย์ยอดนักคุมเมาส์' : (stars >= 10 ? 'นักคุมเมาส์ระดับชำนาญ' : 'นักคุมเมาส์ฝึกหัด');
+            ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 30px Sarabun, sans-serif';
+            ctx.fillText(`ระดับความสามารถ: ${rank}`, 330, 320);
+            ctx.fillStyle = '#b45309';
+            ctx.fillText(`ดาวสะสมทั้งหมด: ⭐ ${stars} / 21 ดาว`, 330, 372);
+            ctx.fillStyle = '#475569'; ctx.font = '600 22px Sarabun, sans-serif';
+            ctx.fillText(`ออกโดย: Mouse Master Academy (60FPS Edition) • วันที่ ${new Date().toLocaleDateString('th-TH')}`, 70, 650);
+
+            drawRadarChart(ctx, 940, 410, 150);
+
+            try {
+                const link = document.createElement('a');
+                link.download = `mouse-license-${Date.now()}.png`;
+                link.href = c.toDataURL('image/png');
+                link.click();
+                sfx.fanfare();
+            } catch (e) {}
+        }
+
+        // Sandbox: 60-Bubble Wrap (Click & Drag-to-Pop) + 60FPS Fireworks (Max 140 particles)
+        let fwAnimId = null, fwScale = 1.0, isWrappingDrag = false;
+
+        function initBubbleWrap() {
+            const grid = document.getElementById('bubbleWrapGrid');
+            grid.innerHTML = '';
+            const colors = ['#38bdf8', '#818cf8', '#f472b6', '#34d399', '#fbbf24'];
+            let count = 0;
+            document.getElementById('wrapPoppedCount').textContent = '0';
+
+            function popBubble(b) {
+                if (b.classList.contains('popped')) return;
+                b.classList.add('popped');
+                count++;
+                document.getElementById('wrapPoppedCount').textContent = count;
+                sfx.pop(count - 1);
+            }
+
+            for (let i = 0; i < 60; i++) {
+                const b = document.createElement('div');
+                b.className = 'wrap-bubble';
+                b.style.backgroundColor = colors[i % colors.length];
+                b.addEventListener('pointerdown', (e) => { e.preventDefault(); isWrappingDrag = true; popBubble(b); });
+                b.addEventListener('pointerenter', () => { if (isWrappingDrag) popBubble(b); });
+                grid.appendChild(b);
+            }
+        }
+
+        function stopFireworksStudio() {
+            cancelAnimationFrame(fwAnimId);
+            fwAnimId = null;
+        }
+
+        function startFireworksStudio() {
+            stopFireworksStudio();
+            const canvas = document.getElementById('fireworksCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth || 720;
+            canvas.height = canvas.parentElement.clientHeight || 420;
+            const sparks = [];
+            let fwDragging = false;
+
+            function launch(x, y, isRing) {
+                sfx.firework();
+                const hue = Math.random() * 360;
+                const cnt = Math.min(isRing ? 36 : 26, 140 - sparks.length);
+                for (let i = 0; i < cnt; i++) {
+                    const a = (i / cnt) * Math.PI * 2;
+                    const spd = (isRing ? 4.8 : (2 + Math.random() * 4.2)) * fwScale;
+                    sparks.push({
+                        x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+                        color: `hsl(${(hue + i * 8) % 360}, 95%, 62%)`,
+                        life: 1, size: 3.5 * fwScale
+                    });
+                }
+            }
+
+            canvas.onpointerdown = (e) => { fwDragging = true; const r = canvas.getBoundingClientRect(); launch(e.clientX - r.left, e.clientY - r.top, e.button === 2); };
+            canvas.onpointerup = () => { fwDragging = false; };
+            canvas.onpointermove = (e) => {
+                if (!fwDragging || sparks.length >= 140) return;
+                const r = canvas.getBoundingClientRect();
+                sparks.push({ x: e.clientX - r.left, y: e.clientY - r.top, vx: (Math.random() - 0.5) * 1.6, vy: Math.random() * 1.6, color: '#fde047', life: 0.75, size: 2.8 });
+            };
+            canvas.onwheel = (e) => {
+                e.preventDefault();
+                fwScale = Math.max(0.6, Math.min(1.8, fwScale + (e.deltaY < 0 ? 0.15 : -0.15)));
+                document.getElementById('fwSizeLabel').textContent = fwScale > 1.3 ? 'ใหญ่พิเศษ' : (fwScale < 0.85 ? 'เล็ก' : 'ปกติ');
+            };
+
+            const loop = () => {
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.24)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                for (let i = sparks.length - 1; i >= 0; i--) {
+                    const s = sparks[i];
+                    s.x += s.vx; s.y += s.vy; s.vy += 0.08; s.life -= 0.022;
+                    if (s.life <= 0) { sparks.splice(i, 1); continue; }
+                    ctx.globalAlpha = s.life;
+                    ctx.fillStyle = s.color;
+                    ctx.fillRect(s.x - s.size / 2, s.y - s.size / 2, s.size, s.size);
+                }
+                ctx.globalAlpha = 1;
+                fwAnimId = requestAnimationFrame(loop);
+            };
+            fwAnimId = requestAnimationFrame(loop);
+        }
+
+        /* =========================================================================
+           16. INITIALIZATION & EVENT WIRING
+           ========================================================================= */
+        function initApp() {
+            loadState();
+            fx.init();
+            mouseHud.init();
+            updateHeaderStats();
+            renderHub();
+
+            window.addEventListener('pointerup', () => { isWrappingDrag = false; }, { passive: true });
+
+            // Block browser context menu except inside inputs
+            window.addEventListener('contextmenu', (e) => {
+                const tag = e.target?.tagName?.toUpperCase() || '';
+                if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+                e.preventDefault();
+            });
+
+            // Close radial menu on outside left click
+            window.addEventListener('pointerdown', (e) => {
+                const menu = document.getElementById('radialMenu');
+                if (!menu.classList.contains('hidden') && !menu.contains(e.target) && e.button === 0) closeRadialMenu();
+            });
+
+            // Grade Preset Switcher
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    sfx.clickLeft();
+                    state.gradePreset = btn.dataset.preset;
+                    state.stageDiff = GRADE_PRESETS[state.gradePreset].diff;
+                    saveState();
+                    if (state.currentStation) enterStation(state.currentStation);
+                });
+            });
+
+            // In-Stage Difficulty Switcher
+            document.querySelectorAll('.sdiff-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    sfx.clickLeft();
+                    state.stageDiff = btn.dataset.sdiff;
+                    updateHeaderStats();
+                    if (state.currentStation) enterStation(state.currentStation);
+                });
+            });
+
+            document.getElementById('btnLogoHub').addEventListener('click', () => { sfx.clickLeft(); goToHub(); });
+            document.getElementById('btnStageBack').addEventListener('click', () => { sfx.clickLeft(); goToHub(); });
+            document.getElementById('hubMasterCard').addEventListener('click', () => { sfx.clickLeft(); enterStation(7); });
+
+            document.getElementById('btnOpenShop').addEventListener('click', () => { sfx.clickLeft(); openShopModal(); });
+            document.getElementById('btnTeacherUnlock').addEventListener('click', () => {
+                sfx.pop(4); state.teacherUnlock = !state.teacherUnlock; saveState(); openShopModal();
+            });
+
+            document.getElementById('btnOpenLicense').addEventListener('click', () => { sfx.clickLeft(); openLicenseModal(); });
+            document.getElementById('btnDownloadLicense').addEventListener('click', downloadLicensePNG);
+
+            // Debounced name save
+            let nameTimer = null;
+            document.getElementById('studentNameInput').addEventListener('input', (e) => {
+                clearTimeout(nameTimer);
+                nameTimer = setTimeout(() => { state.studentName = e.target.value; saveState(); }, 250);
+            });
+
+            document.getElementById('btnOpenSandbox').addEventListener('click', () => {
+                sfx.clickLeft();
+                openModal('sandboxModal');
+                initBubbleWrap();
+            });
+            document.getElementById('btnRefillWrap').addEventListener('click', () => { sfx.clickLeft(); initBubbleWrap(); });
+            document.getElementById('tabBubbleWrap').addEventListener('click', () => {
+                sfx.clickLeft(); stopFireworksStudio();
+                document.getElementById('toyBubbleWrap').classList.remove('hidden');
+                document.getElementById('toyFireworks').classList.add('hidden');
+                document.getElementById('tabBubbleWrap').className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-pink-600 text-white cursor-pointer';
+                document.getElementById('tabFireworks').className = 'px-3 py-1 rounded-lg text-xs font-extrabold text-pink-800 cursor-pointer';
+            });
+            document.getElementById('tabFireworks').addEventListener('click', () => {
+                sfx.clickLeft();
+                document.getElementById('toyBubbleWrap').classList.add('hidden');
+                document.getElementById('toyFireworks').classList.remove('hidden');
+                document.getElementById('tabFireworks').className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-pink-600 text-white cursor-pointer';
+                document.getElementById('tabBubbleWrap').className = 'px-3 py-1 rounded-lg text-xs font-extrabold text-pink-800 cursor-pointer';
+                startFireworksStudio();
+            });
+
+            document.getElementById('btnToggleLeftHand').addEventListener('click', () => {
+                sfx.clickLeft();
+                state.leftHanded = !state.leftHanded;
+                saveState();
+                mouseHud.setGuide(mouseHud.currentMode);
+            });
+
+            document.getElementById('btnToggleSound').addEventListener('click', () => {
+                state.soundOn = !state.soundOn;
+                saveState();
+                if (state.soundOn) sfx.clickLeft();
+            });
+
+            document.getElementById('btnFullscreen').addEventListener('click', () => {
+                try {
+                    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                    else document.exitFullscreen().catch(() => {});
+                } catch (e) {}
+            });
+
+            // 2-Step Classroom Reset in Top Bar
+            document.getElementById('btnQuickReset').addEventListener('click', () => {
+                const lb = document.getElementById('quickResetLabel');
+                if (state.resetStep === 0) {
+                    state.resetStep = 1;
+                    lb.textContent = '⚠️ กดอีกครั้ง';
+                    sfx.tick();
+                    clearTimeout(state.resetTimer);
+                    state.resetTimer = setTimeout(() => { state.resetStep = 0; lb.textContent = '🔄 รีเซ็ต'; }, 3000);
+                } else {
+                    clearTimeout(state.resetTimer);
+                    state.resetStep = 0;
+                    lb.textContent = '🔄 รีเซ็ต';
+                    state.studentName = '';
+                    state.activeSkin = 'standard';
+                    for (let i = 1; i <= 7; i++) state.stations[i] = { stars: 0, bestAcc: 0 };
+                    saveState();
+                    goToHub();
+                    sfx.pop(0);
+                }
+            });
+
+            // Summary Modal Actions
+            document.getElementById('btnSumHub').addEventListener('click', () => { sfx.clickLeft(); goToHub(); });
+            document.getElementById('btnSumReplay').addEventListener('click', () => { sfx.clickLeft(); enterStation(state.currentStation); });
+            document.getElementById('btnSumNext').addEventListener('click', () => {
+                sfx.clickLeft();
+                enterStation(state.currentStation < 7 ? state.currentStation + 1 : 1);
+            });
+
+            // Close Modal Buttons
+            document.querySelectorAll('[data-close]').forEach(btn => {
+                btn.addEventListener('click', () => closeModal(btn.dataset.close));
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

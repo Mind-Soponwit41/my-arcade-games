@@ -1,0 +1,2853 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeyMaster Academy: สถาบันยอดนักพิมพ์สัมผัส (Ultra-Complete 60FPS Edition)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --font-scale: 1;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Sarabun', 'Prompt', 'Tahoma', sans-serif;
+            background-color: #f0f7ff;
+            background-image: radial-gradient(circle at 18px 18px, rgba(37, 99, 235, 0.08) 1.5px, transparent 0);
+            background-size: 32px 32px;
+            color: #0f172a;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, textarea {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .font-prompt { font-family: 'Prompt', 'Sarabun', sans-serif; }
+
+        /* 3D Classroom Arcade Cards & Buttons (Zero blur, GPU-friendly) */
+        .card-3d {
+            background: #ffffff;
+            border: 2px solid #dbeafe;
+            border-bottom: 4px solid #93c5fd;
+            border-radius: 1.25rem;
+            transition: transform 0.14s ease, border-color 0.14s ease;
+            will-change: transform;
+        }
+        .card-3d:hover {
+            transform: translate3d(0, -2px, 0);
+            border-color: #2563eb;
+        }
+        .btn-3d {
+            border-bottom-width: 3px;
+            transition: transform 0.08s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translate3d(0, 2px, 0);
+            border-bottom-width: 1px;
+        }
+
+        /* Instant GPU Modal Overlay (NO backdrop-filter blur) */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.58);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-panel {
+            transform: translate3d(0, 0, 0) scale(0.95);
+            transition: transform 0.15s ease;
+            will-change: transform;
+        }
+        .modal-overlay.open .modal-panel {
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        /* Dynamic Font Scaling */
+        .dyn-text-md { font-size: calc(1rem * var(--font-scale)); }
+        .dyn-text-lg { font-size: calc(1.25rem * var(--font-scale)); }
+        .dyn-text-xl { font-size: calc(1.65rem * var(--font-scale)); }
+        .dyn-text-2xl { font-size: calc(2.15rem * var(--font-scale)); }
+
+        /* Visual Keyboard & Keycap Themes */
+        .kb-shell {
+            background: #e2e8f0;
+            border: 2px solid #cbd5e1;
+            border-radius: 1rem;
+            padding: 6px;
+        }
+        .kb-key {
+            position: relative;
+            height: 35px;
+            border-radius: 0.5rem;
+            border: 1.5px solid #cbd5e1;
+            border-bottom: 3px solid #94a3b8;
+            background: #ffffff;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: calc(0.88rem * var(--font-scale));
+            cursor: pointer;
+            transition: transform 0.06s ease, background-color 0.08s ease, border-color 0.08s ease;
+            user-select: none;
+        }
+        @media (min-height: 750px) {
+            .kb-key { height: 42px; }
+        }
+        .kb-key .sub-shift {
+            position: absolute;
+            top: 1px;
+            left: 4px;
+            font-size: 9px;
+            font-weight: 700;
+            opacity: 0.55;
+            line-height: 1;
+        }
+        .kb-key .main-char {
+            margin-top: 3px;
+            line-height: 1;
+        }
+        .kb-key.pressed {
+            transform: translate3d(0, 2px, 0);
+            border-bottom-width: 1px;
+            background-color: #bbf7d0 !important;
+            border-color: #22c55e !important;
+            color: #14532d !important;
+        }
+        .kb-key.wrong-flash {
+            background-color: #fecaca !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+
+        /* Active Shift Held / Sticky Emerald Highlight */
+        .kb-key.shift-active {
+            background: #10b981 !important;
+            color: #ffffff !important;
+            border-color: #059669 !important;
+            border-bottom-color: #047857 !important;
+            transform: translate3d(0, 1px, 0);
+            z-index: 6;
+        }
+
+        /* Target Key Highlight */
+        @keyframes targetPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.75); }
+            50% { box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35); }
+        }
+        .kb-key.target-key {
+            background: #2563eb !important;
+            color: #ffffff !important;
+            border-color: #1d4ed8 !important;
+            border-bottom-color: #1e3a8a !important;
+            animation: targetPulse 0.85s ease-in-out infinite;
+            z-index: 5;
+        }
+        .kb-key.target-key .sub-shift { color: #dbeafe !important; opacity: 0.95; }
+
+        /* Finger Color Coding */
+        .finger-colors-on .f-lp { background-color: #f5f3ff; border-color: #c4b5fd; }
+        .finger-colors-on .f-lr { background-color: #eff6ff; border-color: #93c5fd; }
+        .finger-colors-on .f-lm { background-color: #ecfdf5; border-color: #6ee7b7; }
+        .finger-colors-on .f-li { background-color: #fefce8; border-color: #fde047; }
+        .finger-colors-on .f-ri { background-color: #fff7ed; border-color: #fdba74; }
+        .finger-colors-on .f-rm { background-color: #ecfdf5; border-color: #6ee7b7; }
+        .finger-colors-on .f-rr { background-color: #eff6ff; border-color: #93c5fd; }
+        .finger-colors-on .f-rp { background-color: #f5f3ff; border-color: #c4b5fd; }
+        .finger-colors-on .f-th { background-color: #f0fdfa; border-color: #5eead4; }
+
+        /* Keycap Shop Themes */
+        .kb-theme-pastel .kb-shell { background: #fce7f3; border-color: #f9a8d4; }
+        .kb-theme-pastel .kb-key { border-radius: 0.75rem; border-bottom-color: #f472b6; }
+        .kb-theme-neon .kb-shell { background: #0f172a; border-color: #38bdf8; }
+        .kb-theme-neon .kb-key { background: #1e293b; color: #38bdf8; border-color: #0284c7; border-bottom-color: #0369a1; }
+        .kb-theme-neon.finger-colors-on .kb-key { background: #1e293b; color: #e2e8f0; }
+        .kb-theme-cat .kb-shell { background: #fbcfe8; border-color: #f472b6; }
+        .kb-theme-cat .kb-key { border-radius: 0.95rem; border-bottom-color: #ec4899; }
+        .kb-theme-lego .kb-shell { background: #fef08a; border-color: #eab308; }
+        .kb-theme-lego .kb-key { border-radius: 0.2rem; border-width: 2px; border-bottom-width: 4px; border-bottom-color: #ca8a04; }
+
+        /* Bounce warning for Shift Box */
+        @keyframes bounceWarn {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            25% { transform: translate3d(-6px, 0, 0); }
+            75% { transform: translate3d(6px, 0, 0); }
+        }
+        .anim-warn { animation: bounceWarn 0.3s ease-in-out; }
+
+        /* Stamp Pop for Station 4 */
+        @keyframes stampPop {
+            0% { transform: scale(2.2) rotate(-18deg); opacity: 0; }
+            70% { transform: scale(0.95) rotate(-8deg); opacity: 1; }
+            100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+        }
+        .anim-stamp { animation: stampPop 0.28s ease-out forwards; }
+
+        /* Train Track Animation */
+        @keyframes trackMove {
+            from { background-position: 0 0; }
+            to { background-position: -48px 0; }
+        }
+        .train-track {
+            background-image: repeating-linear-gradient(90deg, #94a3b8 0 12px, transparent 12px 24px);
+            background-size: 48px 100%;
+            animation: trackMove 0.85s linear infinite;
+        }
+
+        .modal-scroll::-webkit-scrollbar { width: 6px; }
+        .modal-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 99px; }
+        .modal-scroll::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 99px; }
+    </style>
+</head>
+<body class="flex flex-col relative">
+
+    <!-- ==================== TOP HEADER BAR (~56px) ==================== -->
+    <header class="h-[56px] bg-white border-b-2 border-blue-200 px-2.5 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-30 shadow-xs">
+        <!-- Logo -->
+        <button id="btnLogoHub" type="button" title="กลับหน้าหลัก" class="flex items-center gap-2 text-left cursor-pointer hover:opacity-90 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="3"/>
+                    <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 13h.01M12 13h.01M16 13h.01M7 16h10"/>
+                </svg>
+            </div>
+            <div class="truncate">
+                <h1 id="headerTitle" class="font-prompt font-extrabold text-blue-950 text-sm sm:text-base leading-tight truncate">KeyMaster Academy</h1>
+                <p id="headerSub" class="text-[11px] text-slate-500 font-semibold leading-tight hidden lg:block truncate">สถาบันยอดนักพิมพ์สัมผัส • Ultra-Complete 60FPS</p>
+            </div>
+        </button>
+
+        <!-- Center Controls: Language + Grade Preset + Font Scale -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <div class="inline-flex bg-blue-50 p-0.5 rounded-xl border border-blue-200 text-xs font-extrabold">
+                <button type="button" data-lang="th" class="lang-btn px-2 py-1 rounded-lg cursor-pointer">🇹🇭 ไทย</button>
+                <button type="button" data-lang="en" class="lang-btn px-2 py-1 rounded-lg cursor-pointer">🇬🇧 EN</button>
+            </div>
+
+            <div class="hidden md:inline-flex bg-slate-100 p-0.5 rounded-xl border border-slate-200 text-xs font-bold">
+                <button type="button" data-grade="g12" class="grade-btn px-2 py-1 rounded-lg cursor-pointer">ป.1–2</button>
+                <button type="button" data-grade="g34" class="grade-btn px-2 py-1 rounded-lg cursor-pointer">ป.3–4</button>
+                <button type="button" data-grade="g56" class="grade-btn px-2 py-1 rounded-lg cursor-pointer">ป.5–6</button>
+            </div>
+
+            <div class="hidden sm:inline-flex bg-slate-100 p-0.5 rounded-xl border border-slate-200 text-xs font-extrabold">
+                <button type="button" data-fscale="0" class="fscale-btn px-1.5 py-0.5 rounded-lg cursor-pointer">ก-</button>
+                <button type="button" data-fscale="1" class="fscale-btn px-1.5 py-0.5 rounded-lg cursor-pointer">ก</button>
+                <button type="button" data-fscale="2" class="fscale-btn px-1.5 py-0.5 rounded-lg cursor-pointer">ก+</button>
+            </div>
+        </div>
+
+        <!-- Right Quick Tools -->
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <div class="px-2 py-1 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-extrabold text-xs flex items-center gap-1" title="ดาวสะสมรวม">
+                <span>⭐</span><span id="totalStarsText">0/21</span>
+            </div>
+
+            <button id="btnOpenShop" type="button" title="ร้านคีย์แคป" class="btn-3d px-2 py-1 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-900 border border-violet-200 border-b-violet-400 font-bold text-xs flex items-center gap-1 cursor-pointer">
+                <span>🎨</span><span class="hidden xl:inline">คีย์แคป</span>
+            </button>
+
+            <button id="btnOpenLicense" type="button" title="ใบอนุญาตนักพิมพ์สัมผัส (PNG)" class="btn-3d px-2 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 border-b-emerald-400 font-bold text-xs flex items-center gap-1 cursor-pointer">
+                <span>🪪</span><span class="hidden xl:inline">ใบอนุญาต</span>
+            </button>
+
+            <button id="btnOpenPlayground" type="button" title="สนามเด็กเล่นเปียโน & พลุอักษร" class="btn-3d px-2 py-1 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-900 border border-pink-200 border-b-pink-400 font-bold text-xs flex items-center gap-1 cursor-pointer">
+                <span>🎹</span><span class="hidden xl:inline">เปียโน</span>
+            </button>
+
+            <button id="btnOpenSettings" type="button" title="ตั้งค่าเสียงสวิตช์และห้องเรียน" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 flex items-center justify-center cursor-pointer">
+                <span>⚙️</span>
+            </button>
+
+            <button id="btnToggleSound" type="button" title="เปิด/ปิดเสียง" class="w-8 h-8 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 flex items-center justify-center cursor-pointer">
+                <span id="soundIcon">🔊</span>
+            </button>
+
+            <button id="btnFullscreen" type="button" title="ขยายเต็มหน้าจอ" class="w-8 h-8 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 flex items-center justify-center cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+                    <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Subtle Caps Lock Warning Banner -->
+    <div id="capsWarning" class="hidden bg-amber-300 text-amber-950 font-extrabold text-xs py-1 px-4 text-center shrink-0 z-30">
+        ⚠️ ตรวจพบว่าปุ่ม Caps Lock เปิดค้างอยู่ — แนะนำให้กดปิด Caps Lock เพื่อความแม่นยำ (ระบบ Smart Key Mapper ยังช่วยให้เล่นได้ตามปกติ)
+    </div>
+
+    <!-- ==================== MAIN VIEWPORT ==================== -->
+    <main class="flex-1 min-h-0 relative overflow-hidden flex flex-col">
+
+        <!-- VIEW 1: SKILL HUB -->
+        <section id="hubView" class="w-full h-full max-w-7xl mx-auto px-3 py-2.5 sm:px-6 sm:py-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div>
+                    <h2 class="font-prompt font-extrabold text-blue-950 text-base sm:text-xl leading-tight">
+                        เลือกสถานีฝึกพิมพ์สัมผัสที่ต้องการ ⌨️
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600 font-medium">
+                        ระบบ Smart Key Mapper เล่นได้ทันทีแม้ลืมสลับภาษาบนเครื่อง • รองรับ Shift ซ้าย/ขวา และคลิกบนจอ 100%
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-bold text-blue-800 bg-white px-3 py-1.5 rounded-xl border border-blue-200">
+                    <span>⚡ สูงสุด: <strong id="hubMaxWpm">0</strong> WPM</span>
+                    <span class="text-slate-300">|</span>
+                    <span>🚀 ภารกิจอวกาศ: <strong id="hubMissions">0</strong></span>
+                </div>
+            </div>
+
+            <!-- 3x2 Grid of 6 Core Stations -->
+            <div id="hubGrid" class="flex-1 min-h-0 grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3"></div>
+
+            <!-- Station 7 Master Combo Highlight Banner -->
+            <div id="hubMasterCard" class="shrink-0 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 text-white p-3 sm:p-4 border-2 border-blue-700 border-b-4 flex items-center justify-between gap-3 cursor-pointer hover:brightness-105 transition">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/20 flex items-center justify-center text-2xl sm:text-3xl shrink-0">
+                        🚀
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 font-extrabold text-[10px] sm:text-xs">ด่านที่ 7 • ไฮไลต์รวมทุกทักษะ (Endless)</span>
+                            <span id="hubStars7" class="text-amber-300 text-sm tracking-widest">☆☆☆</span>
+                        </div>
+                        <h3 class="font-prompt font-extrabold text-base sm:text-lg leading-tight truncate">
+                            หอบังคับการภารกิจอวกาศ (Space Command Center)
+                        </h3>
+                        <p class="text-xs text-blue-100 font-medium hidden sm:block truncate">
+                            ลูกศรเล็งเรดาร์ → ตัวเลขความถี่ 4 หลัก → Backspace ล้างสัญญาณรบกวน → Shift+คำสั่ง+Space+Enter ปล่อยยาน!
+                        </p>
+                    </div>
+                </div>
+                <button type="button" class="btn-3d px-4 py-2 rounded-xl bg-amber-400 text-amber-950 border-b-amber-600 font-extrabold text-sm shrink-0 cursor-pointer">
+                    เริ่มภารกิจ! 🚀
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW 2: ACTIVE GAMEPLAY STAGE + LIVE VISUAL KEYBOARD -->
+        <section id="stageView" class="hidden w-full h-full flex flex-col relative overflow-hidden">
+            <!-- Slim Status Strip -->
+            <div class="h-[42px] bg-white border-b border-blue-100 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-20">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button id="btnStageBack" type="button" class="btn-3d px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 border-b-slate-400 font-bold text-xs cursor-pointer shrink-0">
+                        ◀ กลับ
+                    </button>
+                    <span id="stageBadge" class="px-2 py-0.5 rounded-lg bg-blue-600 text-white font-bold text-xs shrink-0">ด่าน 1</span>
+                    <span id="stagePrompt" class="font-bold text-slate-800 text-xs sm:text-sm truncate">กำลังเตรียมด่าน...</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 text-xs font-extrabold">
+                    <span id="statWpm" class="hidden sm:inline px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-800">⚡ 0 WPM</span>
+                    <span id="statAcc" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800">🎯 100%</span>
+                    <span id="statCombo" class="hidden px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900">🔥 x0</span>
+                    <span id="stageProgressText" class="px-2.5 py-0.5 rounded-full bg-blue-600 text-white">0 / 15</span>
+                </div>
+            </div>
+
+            <!-- Upper Playfield -->
+            <div id="stageContainer" class="flex-1 min-h-0 relative overflow-hidden"></div>
+
+            <!-- Floating Toast -->
+            <div id="stageToast" class="hidden fixed top-[104px] left-1/2 -translate-x-1/2 z-40 px-4 py-1.5 rounded-xl bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-md pointer-events-none"></div>
+
+            <!-- Lower Live Finger-Coded Visual Keyboard -->
+            <div id="keyboardWrapper" class="shrink-0 bg-white border-t-2 border-blue-200 px-2 py-1.5 sm:px-4 sm:py-2 z-20">
+                <div class="max-w-4xl mx-auto">
+                    <div class="flex items-center justify-between gap-2 mb-1 px-1">
+                        <div id="fingerGuidePrompt" class="text-xs sm:text-sm font-extrabold text-blue-900 truncate">
+                            🖐️ วางนิ้วบนแป้นเหย้าแล้วเริ่มพิมพ์ได้เลย!
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span id="shiftStatusPill" class="hidden text-[11px] font-extrabold text-white bg-emerald-500 px-2 py-0.5 rounded-lg">
+                                ⇧ SHIFT ทำงานอยู่
+                            </span>
+                            <span id="switchBadge" class="hidden sm:inline text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-lg border border-slate-200">
+                                🔊 สวิตช์: Thocky Cream
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="visualKeyboard" class="kb-shell flex flex-col gap-1"></div>
+
+                    <div class="hidden sm:flex items-center justify-center gap-3 mt-1 text-[10px] font-bold text-slate-600">
+                        <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-purple-400 inline-block"></i>ก้อย</span>
+                        <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-blue-400 inline-block"></i>นาง</span>
+                        <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></i>กลาง</span>
+                        <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-yellow-400 inline-block"></i>ชี้ซ้าย</span>
+                        <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-orange-400 inline-block"></i>ชี้ขวา</span>
+                        <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-teal-400 inline-block"></i>โป้ง (Space)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MODAL 1: STAGE SUMMARY ==================== -->
+    <div id="summaryModal" class="modal-overlay">
+        <div class="modal-panel bg-white rounded-3xl border-2 border-blue-200 max-w-md w-full p-5 sm:p-6 shadow-2xl text-center">
+            <div id="sumStars" class="text-4xl tracking-widest mb-1">⭐⭐⭐</div>
+            <h2 id="sumTitle" class="font-prompt font-extrabold text-2xl text-blue-950">เยี่ยมมาก! ผ่านด่านสำเร็จ</h2>
+            <p id="sumSub" class="text-xs sm:text-sm text-slate-500 font-semibold mt-0.5">ความแม่นยำ 98% • ความเร็ว 28 WPM</p>
+            <div class="mt-4 grid grid-cols-3 gap-2">
+                <button id="btnSumHub" type="button" class="btn-3d py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border-b-slate-300 font-bold text-xs sm:text-sm cursor-pointer">🏠 หน้าหลัก</button>
+                <button id="btnSumReplay" type="button" class="btn-3d py-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border-b-sky-300 font-bold text-xs sm:text-sm cursor-pointer">🔄 เล่นซ้ำ</button>
+                <button id="btnSumNext" type="button" class="btn-3d py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white border-b-blue-800 font-bold text-xs sm:text-sm cursor-pointer">ด่านถัดไป ➡️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: KEYCAP THEME SHOP ==================== -->
+    <div id="shopModal" class="modal-overlay">
+        <div class="modal-panel bg-white rounded-3xl border-2 border-violet-200 max-w-lg w-full p-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <div>
+                    <h3 class="font-prompt font-extrabold text-violet-950 text-lg">🎨 ร้านคีย์แคป (Keycap Themes)</h3>
+                    <p class="text-xs text-slate-500 font-semibold">สะสมดาวเพื่อปลดล็อกธีมคีย์บอร์ดสุดน่ารัก (ไม่หักดาว)</p>
+                </div>
+                <button type="button" data-close="shopModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">✕</button>
+            </div>
+            <div id="shopGrid" class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[55vh] overflow-y-auto modal-scroll pr-1"></div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+                <button type="button" data-close="shopModal" class="btn-3d px-5 py-2 rounded-xl bg-violet-600 text-white border-b-violet-800 font-bold text-sm cursor-pointer">เรียบร้อย</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: TYPING LICENSE + HEATMAP PNG ==================== -->
+    <div id="licenseModal" class="modal-overlay">
+        <div class="modal-panel bg-white rounded-3xl border-2 border-emerald-200 max-w-2xl w-full p-5 shadow-2xl max-h-[92vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">
+                <div>
+                    <h3 class="font-prompt font-extrabold text-emerald-950 text-lg">🪪 ใบอนุญาตนักพิมพ์สัมผัส + Heatmap ปุ่มกด</h3>
+                    <p class="text-xs text-slate-500 font-semibold">กรอกชื่อ เลือกมาสคอต และดาวน์โหลดภาพคมชัด 1200×720 PNG ได้ทันที</p>
+                </div>
+                <button type="button" data-close="licenseModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div class="modal-scroll overflow-y-auto py-3 grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div class="md:col-span-6 space-y-2.5">
+                    <div>
+                        <label for="licNameInput" class="block text-xs font-extrabold text-slate-700 mb-1">ชื่อ-นามสกุลนักเรียน:</label>
+                        <input id="licNameInput" type="text" maxlength="28" placeholder="เช่น ด.ญ. ใจใส รักเรียน"
+                            class="w-full px-3 py-1.5 rounded-xl border-2 border-blue-200 focus:border-blue-500 focus:outline-none font-bold text-sm text-blue-950 bg-blue-50/40">
+                    </div>
+                    <div>
+                        <label for="licSchoolInput" class="block text-xs font-extrabold text-slate-700 mb-1">โรงเรียน (ไม่บังคับ):</label>
+                        <input id="licSchoolInput" type="text" maxlength="32" placeholder="เช่น โรงเรียนวิทยาการคำนวณวิทยา"
+                            class="w-full px-3 py-1.5 rounded-xl border-2 border-blue-200 focus:border-blue-500 focus:outline-none font-bold text-sm text-blue-950 bg-blue-50/40">
+                    </div>
+                    <div>
+                        <div class="text-xs font-extrabold text-slate-700 mb-1">เลือกมาสคอตประจำตัว:</div>
+                        <div id="mascotPicker" class="grid grid-cols-6 gap-1.5"></div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold space-y-0.5">
+                        <div>🏆 ระดับ: <strong id="licRankText">นักพิมพ์ฝึกหัด</strong></div>
+                        <div>⚡ ความเร็วสูงสุด: <strong id="licWpmText">0 WPM</strong> • ⭐ <strong id="licStarsText">0/21</strong></div>
+                    </div>
+                </div>
+                <div class="md:col-span-6 flex flex-col items-center justify-center bg-slate-50 rounded-2xl border border-slate-200 p-2.5">
+                    <div class="text-xs font-extrabold text-blue-900 mb-1">กราฟใยแมงมุม 6 ทักษะ</div>
+                    <canvas id="radarPreview" width="230" height="205"></canvas>
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
+                <button type="button" data-close="licenseModal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">ปิด</button>
+                <button id="btnDownloadLicense" type="button" class="btn-3d px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border-b-emerald-800 font-extrabold text-sm flex items-center gap-2 cursor-pointer">
+                    <span>⬇️</span><span>ดาวน์โหลดภาพ PNG (1200×720)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: FREE-PLAY PIANO & FIREWORKS ==================== -->
+    <div id="playgroundModal" class="modal-overlay">
+        <div class="modal-panel bg-white rounded-3xl border-2 border-pink-200 max-w-4xl w-full h-[82vh] p-4 shadow-2xl flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 shrink-0">
+                <div>
+                    <h3 class="font-prompt font-extrabold text-pink-950 text-base sm:text-lg">🎹 สนามเด็กเล่นเปียโนคีย์บอร์ด & พลุอักษร</h3>
+                    <p class="text-xs text-slate-500 font-semibold">กดปุ่มใดก็ได้บนคีย์บอร์ดเพื่อบรรเลงโน้ตดนตรีและยิงพลุอักษร 60FPS!</p>
+                </div>
+                <button type="button" data-close="playgroundModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="flex-1 min-h-0 mt-3 rounded-2xl overflow-hidden border-2 border-slate-800 bg-slate-950 relative">
+                <canvas id="playgroundCanvas" class="w-full h-full block"></canvas>
+                <div class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-bold pointer-events-none">
+                    ⌨️ ลองกดปุ่ม A–Z หรือ ฟ–ฮ บนแป้นพิมพ์ได้เลย!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 5: TEACHER SETTINGS ==================== -->
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-panel bg-white rounded-3xl border-2 border-blue-200 max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 class="font-prompt font-extrabold text-blue-950 text-lg">⚙️ ตั้งค่าสำหรับห้องเรียน</h3>
+                <button type="button" data-close="settingsModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div>
+                <div class="text-xs font-extrabold text-slate-700 mb-1.5">🔊 เสียงสวิตช์คีย์บอร์ด (Web Audio API):</div>
+                <div id="switchPicker" class="grid grid-cols-2 gap-2"></div>
+            </div>
+
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-blue-50 border border-blue-200">
+                <div>
+                    <div class="text-sm font-extrabold text-blue-950">🎨 แสดงสีแยกนิ้วบนคีย์บอร์ด</div>
+                    <div class="text-xs text-slate-500">ช่วยนักเรียนแยกนิ้วทั้ง 10 นิ้วได้ง่ายขึ้น</div>
+                </div>
+                <button id="btnToggleFingerColors" type="button" class="px-3 py-1.5 rounded-xl font-extrabold text-xs cursor-pointer bg-blue-600 text-white">เปิดอยู่</button>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                <button id="btnResetAll" type="button" class="btn-3d px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 border-b-rose-300 font-bold text-xs cursor-pointer">
+                    🔄 ล้างสถิติสำหรับคาบเรียนถัดไป
+                </button>
+                <button type="button" data-close="settingsModal" class="btn-3d px-5 py-2 rounded-xl bg-blue-600 text-white border-b-blue-800 font-bold text-sm cursor-pointer">เสร็จสิ้น</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT 60FPS ENGINE ==================== -->
+    <script>
+        /* =========================================================================
+           1. SMART KEY MAPPER (THAI KEDMANEE + ENGLISH QWERTY + ZERO-BUG MODIFIERS)
+           ========================================================================= */
+        const IGNORED_MODIFIERS = new Set([
+            'ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight',
+            'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight', 'CapsLock', 'Tab'
+        ]);
+
+        const KEY_MAP = {
+            // Row 1 (Numbers)
+            Digit1: { en: '1', enS: '!', th: 'ๅ', thS: '+', finger: 'lp', fName: 'นิ้วก้อยซ้าย' },
+            Digit2: { en: '2', enS: '@', th: '/', thS: '๑', finger: 'lr', fName: 'นิ้วนางซ้าย' },
+            Digit3: { en: '3', enS: '#', th: '-', thS: '๒', finger: 'lm', fName: 'นิ้วกลางซ้าย' },
+            Digit4: { en: '4', enS: '$', th: 'ภ', thS: '๓', finger: 'li', fName: 'นิ้วชี้ซ้าย' },
+            Digit5: { en: '5', enS: '%', th: 'ถ', thS: '๔', finger: 'li', fName: 'นิ้วชี้ซ้าย' },
+            Digit6: { en: '6', enS: '^', th: 'ุ', thS: 'ู', finger: 'ri', fName: 'นิ้วชี้ขวา' },
+            Digit7: { en: '7', enS: '&', th: 'ึ', thS: '฿', finger: 'ri', fName: 'นิ้วชี้ขวา' },
+            Digit8: { en: '8', enS: '*', th: 'ค', thS: '๕', finger: 'rm', fName: 'นิ้วกลางขวา' },
+            Digit9: { en: '9', enS: '(', th: 'ต', thS: '๖', finger: 'rr', fName: 'นิ้วนางขวา' },
+            Digit0: { en: '0', enS: ')', th: 'จ', thS: '๗', finger: 'rp', fName: 'นิ้วก้อยขวา' },
+            Minus:  { en: '-', enS: '_', th: 'ข', thS: '๘', finger: 'rp', fName: 'นิ้วก้อยขวา' },
+            Equal:  { en: '=', enS: '+', th: 'ช', thS: '๙', finger: 'rp', fName: 'นิ้วก้อยขวา' },
+
+            // Row 2 (Top)
+            KeyQ: { en: 'q', enS: 'Q', th: 'ๆ', thS: '๐', finger: 'lp', fName: 'นิ้วก้อยซ้าย' },
+            KeyW: { en: 'w', enS: 'W', th: 'ไ', thS: '"', finger: 'lr', fName: 'นิ้วนางซ้าย' },
+            KeyE: { en: 'e', enS: 'E', th: 'ำ', thS: 'ฎ', finger: 'lm', fName: 'นิ้วกลางซ้าย' },
+            KeyR: { en: 'r', enS: 'R', th: 'พ', thS: 'ฑ', finger: 'li', fName: 'นิ้วชี้ซ้าย' },
+            KeyT: { en: 't', enS: 'T', th: 'ะ', thS: 'ธ', finger: 'li', fName: 'นิ้วชี้ซ้าย' },
+            KeyY: { en: 'y', enS: 'Y', th: 'ั', thS: 'ํ', finger: 'ri', fName: 'นิ้วชี้ขวา' },
+            KeyU: { en: 'u', enS: 'U', th: 'ี', thS: '๊', finger: 'ri', fName: 'นิ้วชี้ขวา' },
+            KeyI: { en: 'i', enS: 'I', th: 'ร', thS: 'ณ', finger: 'rm', fName: 'นิ้วกลางขวา' },
+            KeyO: { en: 'o', enS: 'O', th: 'น', thS: 'ฯ', finger: 'rr', fName: 'นิ้วนางขวา' },
+            KeyP: { en: 'p', enS: 'P', th: 'ย', thS: 'ญ', finger: 'rp', fName: 'นิ้วก้อยขวา' },
+            BracketLeft:  { en: '[', enS: '{', th: 'บ', thS: 'ฐ', finger: 'rp', fName: 'นิ้วก้อยขวา' },
+            BracketRight: { en: ']', enS: '}', th: 'ล', thS: ',', finger: 'rp', fName: 'นิ้วก้อยขวา' },
+
+            // Row 3 (Home)
+            KeyA: { en: 'a', enS: 'A', th: 'ฟ', thS: 'ฤ', finger: 'lp', fName: 'นิ้วก้อยซ้าย' },
+            KeyS: { en: 's', enS: 'S', th: 'ห', thS: 'ฆ', finger: 'lr', fName: 'นิ้วนางซ้าย' },
+            KeyD: { en: 'd', enS: 'D', th: 'ก', thS: 'ฏ', finger: 'lm', fName: 'นิ้วกลางซ้าย' },
+            KeyF: { en: 'f', enS: 'F', th: 'ด', thS: 'โ', finger: 'li', fName: 'นิ้วชี้ซ้าย' },
+            KeyG: { en: 'g', enS: 'G', th: 'เ', thS: 'ฌ', finger: 'li', fName: 'นิ้วชี้ซ้าย' },
+            KeyH: { en: 'h', enS: 'H', th: '้', thS: '็', finger: 'ri', fName: 'นิ้วชี้ขวา' },
+            KeyJ: { en: 'j', enS: 'J', th: '่', thS: '๋', finger: 'ri', fName: 'นิ้วชี้ขวา' },
+            KeyK: { en: 'k', enS: 'K', th: 'า', thS: 'ษ', finger: 'rm', fName: 'นิ้วกลางขวา' },
+            KeyL: { en: 'l', enS: 'L', th: 'ส', thS: 'ศ', finger: 'rr', fName: 'นิ้วนางขวา' },
+            Semicolon: { en: ';', enS: ':', th: 'ว', thS: 'ซ', finger: 'rp', fName: 'นิ้วก้อยขวา' },
+            Quote:     { en: "'", enS: '"', th: 'ง', thS: '.', finger: 'rp', fName: 'นิ้วก้อยขวา' },
+
+            // Row 4 (Bottom)
+            KeyZ: { en: 'z', enS: 'Z', th: 'ผ', thS: '(', finger: 'lp', fName: 'นิ้วก้อยซ้าย' },
+            KeyX: { en: 'x', enS: 'X', th: 'ป', thS: ')', finger: 'lr', fName: 'นิ้วนางซ้าย' },
+            KeyC: { en: 'c', enS: 'C', th: 'แ', thS: 'ฉ', finger: 'lm', fName: 'นิ้วกลางซ้าย' },
+            KeyV: { en: 'v', enS: 'V', th: 'อ', thS: 'ฮ', finger: 'li', fName: 'นิ้วชี้ซ้าย' },
+            KeyB: { en: 'b', enS: 'B', th: 'ิ', thS: 'ฺ', finger: 'li', fName: 'นิ้วชี้ซ้าย' },
+            KeyN: { en: 'n', enS: 'N', th: 'ื', thS: '์', finger: 'ri', fName: 'นิ้วชี้ขวา' },
+            KeyM: { en: 'm', enS: 'M', th: 'ท', thS: '?', finger: 'ri', fName: 'นิ้วชี้ขวา' },
+            Comma:  { en: ',', enS: '<', th: 'ม', thS: 'ฒ', finger: 'rm', fName: 'นิ้วกลางขวา' },
+            Period: { en: '.', enS: '>', th: 'ใ', thS: 'ฬ', finger: 'rr', fName: 'นิ้วนางขวา' },
+            Slash:  { en: '/', enS: '?', th: 'ฝ', thS: 'ฦ', finger: 'rp', fName: 'นิ้วก้อยขวา' },
+
+            // Special Keys
+            Backspace:  { en: '⌫', enS: '⌫', th: '⌫', thS: '⌫', finger: 'rp', fName: 'นิ้วก้อยขวา' },
+            Enter:      { en: '↵', enS: '↵', th: '↵', thS: '↵', finger: 'rp', fName: 'นิ้วก้อยขวา' },
+            ShiftLeft:  { en: '⇧', enS: '⇧', th: '⇧', thS: '⇧', finger: 'lp', fName: 'นิ้วก้อยซ้าย' },
+            ShiftRight: { en: '⇧', enS: '⇧', th: '⇧', thS: '⇧', finger: 'rp', fName: 'นิ้วก้อยขวา' },
+            Space:      { en: ' ', enS: ' ', th: ' ', thS: ' ', finger: 'th', fName: 'นิ้วโป้ง' },
+            ArrowUp:    { en: '▲', enS: '▲', th: '▲', thS: '▲', finger: 'rp', fName: 'นิ้วมือขวา' },
+            ArrowDown:  { en: '▼', enS: '▼', th: '▼', thS: '▼', finger: 'rp', fName: 'นิ้วมือขวา' },
+            ArrowLeft:  { en: '◀', enS: '◀', th: '◀', thS: '◀', finger: 'rp', fName: 'นิ้วมือขวา' },
+            ArrowRight: { en: '▶', enS: '▶', th: '▶', thS: '▶', finger: 'rp', fName: 'นิ้วมือขวา' }
+        };
+
+        function findKeyForChar(ch, lang) {
+            if (ch === ' ') return { code: 'Space', shift: false };
+            for (const [code, info] of Object.entries(KEY_MAP)) {
+                if (lang === 'en') {
+                    if (info.en === ch) return { code, shift: false };
+                    if (info.enS === ch) return { code, shift: true };
+                } else {
+                    if (info.th === ch) return { code, shift: false };
+                    if (info.thS === ch) return { code, shift: true };
+                }
+            }
+            return null;
+        }
+
+        function mapCodeToChar(code, shiftKey, lang) {
+            if (code && code.startsWith('Numpad') && code.length === 7) return code.slice(6);
+            const info = KEY_MAP[code];
+            if (!info) return null;
+            if (lang === 'en') return shiftKey ? info.enS : info.en;
+            return shiftKey ? info.thS : info.th;
+        }
+
+        /* =========================================================================
+           2. CONFIGURATION, PRESETS, THEMES & VOCABULARY
+           ========================================================================= */
+        const STORAGE_KEY = 'keymaster_academy_ultra_v2';
+
+        const GRADE_PRESETS = {
+            g12: { label: 'ป.1–2 (มือใหม่)', speed: 0.65, countMult: 0.75, pauseAtBottom: true },
+            g34: { label: 'ป.3–4 (พื้นฐาน)', speed: 1.00, countMult: 1.00, pauseAtBottom: false },
+            g56: { label: 'ป.5–6 (ยอดฝีมือ)', speed: 1.35, countMult: 1.25, pauseAtBottom: false }
+        };
+
+        const SWITCH_PROFILES = [
+            { id: 'thocky', name: 'Thocky Cream', desc: 'นุ่มทุ้มละมุนหู' },
+            { id: 'blue',   name: 'Blue Clicky',  desc: 'คลิกใสชัดเจน' },
+            { id: 'piano',  name: 'Piano Combo',  desc: 'ไล่โน้ตดนตรี' },
+            { id: 'arcade', name: '8-Bit Arcade', desc: 'เสียงเกมย้อนยุค' }
+        ];
+
+        const KEYCAP_THEMES = [
+            { id: 'default', name: 'คลาสสิก ฟ้า-ขาว', cost: 0, icon: '🏫', desc: 'สะอาดตา อ่านง่ายที่สุด' },
+            { id: 'pastel',  name: 'พาสเทลมาการอง',   cost: 2, icon: '🧁', desc: 'สีชมพูพาสเทลละมุนตา' },
+            { id: 'neon',    name: 'นีออนไซเบอร์',     cost: 4, icon: '🌌', desc: 'แป้นสีเข้มไฟนีออนสุดเท่' },
+            { id: 'cat',     name: 'แมวเหมียวสีชมพู',   cost: 6, icon: '🐱', desc: 'ปุ่มกลมมนสีชมพูสดใส' },
+            { id: 'lego',    name: 'บล็อกตัวต่อ',       cost: 8, icon: '🧱', desc: 'ปุ่มเหลี่ยมสีเหลืองสดใส' }
+        ];
+
+        const MASCOTS = ['🐱', '🤖', '🚀', '🦊', '🐼', '🦉'];
+
+        const STATIONS_META = [
+            { id: 1, title: '1. แป้นเหย้า',         en: 'Home Row',       game: 'เปียโนดนตรีแป้นเหย้า',          color: 'bg-blue-600',    icon: '🎹' },
+            { id: 2, title: '2. แถวบน–แถวล่าง',     en: 'Upper & Lower',  game: 'ป้อมปืนสอยอุกกาบาต',            color: 'bg-indigo-600',  icon: '☄️' },
+            { id: 3, title: '3. ปุ่ม Shift & ยกแคร่', en: 'Shift & Upper',  game: 'ประตูรหัสคู่หู Shift',           color: 'bg-violet-600',  icon: '🔐' },
+            { id: 4, title: '4. ปุ่มคำสั่งพิเศษ',    en: 'Space/Enter/BS', game: 'บรรณาธิการจิ๋วแก้คำผิด',         color: 'bg-emerald-600', icon: '📝' },
+            { id: 5, title: '5. ตัวเลข & ลูกศร',    en: 'Num & Arrows',   game: 'หุ่นยนต์เก็บคริสตัล & ตู้เซฟ',   color: 'bg-amber-500',   icon: '🤖' },
+            { id: 6, title: '6. พิมพ์คำศัพท์',      en: 'Word Sprint',    game: 'รถไฟด่วนวิทยาการคำนวณ',         color: 'bg-rose-600',    icon: '🚂' },
+            { id: 7, title: '7. รวมทุกทักษะ',       en: 'Master Combo',   game: 'หอบังคับการภารกิจอวกาศ',        color: 'bg-blue-600',    icon: '🚀' }
+        ];
+
+const VOCAB_EN = [
+            // --- คำศัพท์เดิม (10 คำ) ---
+            { word: 'CODE', meaning: 'เขียนโค้ด (ป.5/2)' },
+            { word: 'DATA', meaning: 'ข้อมูล (ป.5/4)' },
+            { word: 'LOOP', meaning: 'การทำซ้ำ (ป.5/1)' },
+            { word: 'MOUSE', meaning: 'เมาส์ (อุปกรณ์นำเข้า)' },
+            { word: 'LOGIC', meaning: 'เหตุผลเชิงตรรกะ (ป.5/1)' },
+            { word: 'ROBOT', meaning: 'หุ่นยนต์ (ป.5/2)' },
+            { word: 'DEBUG', meaning: 'ตรวจแก้ข้อผิดพลาด (ป.5/2)' },
+            { word: 'SCRATCH', meaning: 'โปรแกรมเขียนโค้ดบล็อก (ป.5/2)' },
+            { word: 'CLOUD', meaning: 'คลาวด์เก็บข้อมูล (ป.5/3)' },
+            { word: 'SAFE', meaning: 'ปลอดภัยไซเบอร์ (ป.5/3)' },
+
+            // --- เพิ่มใหม่ 100 คำ: ตรรกะและอัลกอริทึม (ป.5/1) ---
+            { word: 'STEP', meaning: 'ขั้นตอนการทำงาน (ป.5/1)' },
+            { word: 'PLAN', meaning: 'การวางแผนแก้ปัญหา (ป.5/1)' },
+            { word: 'RULE', meaning: 'กฎหรือเงื่อนไข (ป.5/1)' },
+            { word: 'TRUE', meaning: 'ค่าความจริง จริง (ป.5/1)' },
+            { word: 'FALSE', meaning: 'ค่าความจริง เท็จ (ป.5/1)' },
+            { word: 'SORT', meaning: 'การจัดเรียงลำดับ (ป.5/1)' },
+            { word: 'FIND', meaning: 'การค้นหาคำตอบ (ป.5/1)' },
+            { word: 'FLOW', meaning: 'ลำดับการไหลของงาน (ป.5/1)' },
+            { word: 'CHART', meaning: 'แผนภาพผังงาน (ป.5/1)' },
+            { word: 'START', meaning: 'จุดเริ่มต้นการทำงาน (ป.5/1)' },
+            { word: 'STOP', meaning: 'จุดสิ้นสุดการทำงาน (ป.5/1)' },
+            { word: 'NEXT', meaning: 'ขั้นตอนถัดไป (ป.5/1)' },
+            { word: 'CHECK', meaning: 'การตรวจสอบเงื่อนไข (ป.5/1)' },
+            { word: 'SOLVE', meaning: 'การแก้ปัญหา (ป.5/1)' },
+            { word: 'PATH', meaning: 'เส้นทางหรือทางเลือก (ป.5/1)' },
+
+            // --- การเขียนโปรแกรมและ Scratch (ป.5/2) ---
+            { word: 'BLOCK', meaning: 'บล็อกคำสั่งโปรแกรม (ป.5/2)' },
+            { word: 'EVENT', meaning: 'เหตุการณ์เริ่มคำสั่ง (ป.5/2)' },
+            { word: 'MOTION', meaning: 'คำสั่งการเคลื่อนไหว (ป.5/2)' },
+            { word: 'LOOKS', meaning: 'คำสั่งรูปลักษณ์ตัวละคร (ป.5/2)' },
+            { word: 'SOUND', meaning: 'คำสั่งเสียงประกอบ (ป.5/2)' },
+            { word: 'SPRITE', meaning: 'ตัวละครใน Scratch (ป.5/2)' },
+            { word: 'STAGE', meaning: 'เวทีแสดงผลใน Scratch (ป.5/2)' },
+            { word: 'SCRIPT', meaning: 'ชุดสคริปต์คำสั่ง (ป.5/2)' },
+            { word: 'MOVE', meaning: 'คำสั่งเดินหน้า (ป.5/2)' },
+            { word: 'TURN', meaning: 'คำสั่งหมุนตัวละคร (ป.5/2)' },
+            { word: 'WAIT', meaning: 'คำสั่งรอเวลา (ป.5/2)' },
+            { word: 'REPEAT', meaning: 'คำสั่งทำซ้ำตามรอบ (ป.5/2)' },
+            { word: 'SCORE', meaning: 'ตัวแปรเก็บคะแนน (ป.5/2)' },
+            { word: 'TIMER', meaning: 'ตัวจับเวลาในเกม (ป.5/2)' },
+            { word: 'CLONE', meaning: 'การสร้างร่างจำลอง (ป.5/2)' },
+            { word: 'GLIDE', meaning: 'การเลื่อนตัวละครนุ่มนวล (ป.5/2)' },
+            { word: 'SHOW', meaning: 'แสดงตัวละครบนเวที (ป.5/2)' },
+            { word: 'HIDE', meaning: 'ซ่อนตัวละครจากเวที (ป.5/2)' },
+            { word: 'PLAY', meaning: 'เริ่มเล่นเสียงหรือเกม (ป.5/2)' },
+            { word: 'ERROR', meaning: 'ข้อผิดพลาดในโปรแกรม (ป.5/2)' },
+            { word: 'FIX', meaning: 'แก้ไขจุดบกพร่อง (ป.5/2)' },
+            { word: 'TEST', meaning: 'ทดสอบการทำงาน (ป.5/2)' },
+            { word: 'RUN', meaning: 'สั่งให้โปรแกรมทำงาน (ป.5/2)' },
+            { word: 'INPUT', meaning: 'การรับค่าข้อมูลเข้า (ป.5/2)' },
+            { word: 'OUTPUT', meaning: 'การแสดงผลลัพธ์ออก (ป.5/2)' },
+
+            // --- อินเทอร์เน็ตและปลอดภัยไซเบอร์ (ป.5/3) ---
+            { word: 'WEB', meaning: 'เว็บไซต์บนอินเทอร์เน็ต (ป.5/3)' },
+            { word: 'LINK', meaning: 'ลิงก์เชื่อมโยงหน้าเว็บ (ป.5/3)' },
+            { word: 'SEARCH', meaning: 'การสืบค้นข้อมูล (ป.5/3)' },
+            { word: 'EMAIL', meaning: 'จดหมายอิเล็กทรอนิกส์ (ป.5/3)' },
+            { word: 'CHAT', meaning: 'การสนทนาออนไลน์ (ป.5/3)' },
+            { word: 'LOGIN', meaning: 'การลงชื่อเข้าใช้ระบบ (ป.5/3)' },
+            { word: 'LOCK', meaning: 'การล็อกเพื่อความปลอดภัย (ป.5/3)' },
+            { word: 'TRUST', meaning: 'ความน่าเชื่อถือของข้อมูล (ป.5/3)' },
+            { word: 'FAKE', meaning: 'ข้อมูลปลอมหรือข่าวลวง (ป.5/3)' },
+            { word: 'FACT', meaning: 'ข้อเท็จจริงที่ตรวจสอบได้ (ป.5/3)' },
+            { word: 'NEWS', meaning: 'ข่าวสารออนไลน์ (ป.5/3)' },
+            { word: 'SITE', meaning: 'ที่ตั้งของเว็บไซต์ (ป.5/3)' },
+            { word: 'WIFI', meaning: 'อินเทอร์เน็ตไร้สาย (ป.5/3)' },
+            { word: 'ONLINE', meaning: 'การเชื่อมต่อออนไลน์ (ป.5/3)' },
+            { word: 'SPAM', meaning: 'ข้อความขยะรบกวน (ป.5/3)' },
+            { word: 'VIRUS', meaning: 'ไวรัสคอมพิวเตอร์ (ป.5/3)' },
+            { word: 'ALERT', meaning: 'การแจ้งเตือนภัย (ป.5/3)' },
+            { word: 'SHARE', meaning: 'การแบ่งปันข้อมูล (ป.5/3)' },
+            { word: 'POST', meaning: 'การโพสต์ข้อความออนไลน์ (ป.5/3)' },
+            { word: 'NET', meaning: 'เครือข่ายอินเทอร์เน็ต (ป.5/3)' },
+            { word: 'KEY', meaning: 'คีย์หรือคำสำคัญ (ป.5/3)' },
+            { word: 'GUARD', meaning: 'ระบบป้องกันความปลอดภัย (ป.5/3)' },
+            { word: 'SCAM', meaning: 'การหลอกลวงออนไลน์ (ป.5/3)' },
+            { word: 'CYBER', meaning: 'โลกไซเบอร์ดิจิทัล (ป.5/3)' },
+            { word: 'USER', meaning: 'ผู้ใช้งานระบบ (ป.5/3)' },
+
+            // --- ข้อมูล ซอฟต์แวร์ และฮาร์ดแวร์ (ป.5/4) ---
+            { word: 'FILE', meaning: 'ไฟล์ข้อมูลดิจิทัล (ป.5/4)' },
+            { word: 'FOLDER', meaning: 'โฟลเดอร์เก็บไฟล์ (ป.5/4)' },
+            { word: 'SAVE', meaning: 'การบันทึกข้อมูล (ป.5/4)' },
+            { word: 'OPEN', meaning: 'การเปิดไฟล์งาน (ป.5/4)' },
+            { word: 'COPY', meaning: 'การคัดลอกข้อมูล (ป.5/4)' },
+            { word: 'PASTE', meaning: 'การวางข้อมูลที่คัดลอก (ป.5/4)' },
+            { word: 'EDIT', meaning: 'การแก้ไขเอกสาร (ป.5/4)' },
+            { word: 'PRINT', meaning: 'การพิมพ์เอกสาร (ป.5/4)' },
+            { word: 'SLIDE', meaning: 'สไลด์นำเสนองาน (ป.5/4)' },
+            { word: 'TABLE', meaning: 'ตารางจัดเก็บข้อมูล (ป.5/4)' },
+            { word: 'GRAPH', meaning: 'กราฟแสดงผลข้อมูล (ป.5/4)' },
+            { word: 'SHEET', meaning: 'ตารางคำนวณสเปรดชีต (ป.5/4)' },
+            { word: 'CELL', meaning: 'ช่องเซลล์ในตาราง (ป.5/4)' },
+            { word: 'FONT', meaning: 'รูปแบบตัวอักษร (ป.5/4)' },
+            { word: 'IMAGE', meaning: 'รูปภาพประกอบงาน (ป.5/4)' },
+            { word: 'VIDEO', meaning: 'ไฟล์วิดีโอสื่อมัลติมีเดีย (ป.5/4)' },
+            { word: 'AUDIO', meaning: 'ไฟล์เสียงประกอบ (ป.5/4)' },
+            { word: 'ICON', meaning: 'ไอคอนสัญลักษณ์แอป (ป.5/4)' },
+            { word: 'MENU', meaning: 'แถบรายการคำสั่ง (ป.5/4)' },
+            { word: 'CLICK', meaning: 'การคลิกปุ่มเมาส์ (อุปกรณ์นำเข้า)' },
+            { word: 'TYPE', meaning: 'การพิมพ์ด้วยคีย์บอร์ด (อุปกรณ์นำเข้า)' },
+            { word: 'SCREEN', meaning: 'หน้าจอแสดงผล (อุปกรณ์แสดงผล)' },
+            { word: 'LAPTOP', meaning: 'คอมพิวเตอร์พกพา (ฮาร์ดแวร์)' },
+            { word: 'TABLET', meaning: 'แท็บเล็ตหน้าจอสัมผัส (ฮาร์ดแวร์)' },
+            { word: 'PHONE', meaning: 'โทรศัพท์สมาร์ตโฟน (ฮาร์ดแวร์)' },
+            { word: 'CABLE', meaning: 'สายเชื่อมต่ออุปกรณ์ (ฮาร์ดแวร์)' },
+            { word: 'DRIVE', meaning: 'ไดรฟ์เก็บข้อมูล (อุปกรณ์เก็บข้อมูล)' },
+            { word: 'DISK', meaning: 'แผ่นจานบันทึกข้อมูล (อุปกรณ์เก็บข้อมูล)' },
+            { word: 'CHIP', meaning: 'ชิปประมวลผลขนาดเล็ก (ฮาร์ดแวร์)' },
+            { word: 'CPU', meaning: 'หน่วยประมวลผลกลาง (ฮาร์ดแวร์)' },
+            { word: 'RAM', meaning: 'หน่วยความจำชั่วคราว (ฮาร์ดแวร์)' },
+            { word: 'APP', meaning: 'แอปพลิเคชันใช้งาน (ป.5/4)' },
+            { word: 'TOOL', meaning: 'เครื่องมือในซอฟต์แวร์ (ป.5/4)' },
+            { word: 'ZOOM', meaning: 'การย่อขยายหน้าจอ (ป.5/4)' },
+            { word: 'SMART', meaning: 'เทคโนโลยีอัจฉริยะ (ป.5/4)' }
+        ];
+
+        const VOCAB_TH = [
+            // --- คำศัพท์เดิม (10 คำ) ---
+            { word: 'ข้อมูล', meaning: 'ข้อเท็จจริงที่รวบรวมได้ (ป.5/4)' },
+            { word: 'รหัส', meaning: 'กุญแจลับเข้าบัญชี (ป.5/3)' },
+            { word: 'หน้าจอ', meaning: 'จอแสดงผลคอมพิวเตอร์ (ป.5/4)' },
+            { word: 'โปรแกรม', meaning: 'ชุดคำสั่งคอมพิวเตอร์ (ป.5/2)' },
+            { word: 'อินเทอร์เน็ต', meaning: 'เครือข่ายสื่อสารทั่วโลก (ป.5/3)' },
+            { word: 'เครือข่าย', meaning: 'การเชื่อมต่อคอมพิวเตอร์ (ป.5/3)' },
+            { word: 'คอมพิวเตอร์', meaning: 'เครื่องประมวลผลข้อมูล (ป.5/4)' },
+            { word: 'ตรรกะ', meaning: 'การคิดอย่างมีเหตุผล (ป.5/1)' },
+            { word: 'ปลอดภัย', meaning: 'ป้องกันภัยไซเบอร์ (ป.5/3)' },
+            { word: 'บันทึก', meaning: 'เก็บไฟล์งานลงเครื่อง (ป.5/4)' },
+
+            // --- เพิ่มใหม่ 100 คำ: ตรรกะและอัลกอริทึม (ป.5/1) ---
+            { word: 'เหตุผล', meaning: 'การคิดวิเคราะห์อย่างมีหลักการ (ป.5/1)' },
+            { word: 'ขั้นตอน', meaning: 'ลำดับวิธีการทำงาน (ป.5/1)' },
+            { word: 'เงื่อนไข', meaning: 'ข้อกำหนดในการตัดสินใจ (ป.5/1)' },
+            { word: 'ผังงาน', meaning: 'แผนภาพแสดงลำดับงาน (ป.5/1)' },
+            { word: 'ลำดับ', meaning: 'การเรียงก่อนหลังอย่างเป็นระบบ (ป.5/1)' },
+            { word: 'ทำซ้ำ', meaning: 'การทำงานวนรอบเดิม (ป.5/1)' },
+            { word: 'ทางเลือก', meaning: 'การเลือกทำตามเงื่อนไข (ป.5/1)' },
+            { word: 'แก้ปัญหา', meaning: 'การหาทางออกอย่างเป็นระบบ (ป.5/1)' },
+            { word: 'คาดการณ์', meaning: 'การเดาผลลัพธ์ล่วงหน้า (ป.5/1)' },
+            { word: 'ผลลัพธ์', meaning: 'สิ่งที่ได้จากการทำงาน (ป.5/1)' },
+            { word: 'วางแผน', meaning: 'การเตรียมขั้นตอนล่วงหน้า (ป.5/1)' },
+            { word: 'ตรวจสอบ', meaning: 'การเช็กความถูกต้อง (ป.5/1)' },
+            { word: 'เปรียบเทียบ', meaning: 'การหาความเหมือนและความต่าง (ป.5/1)' },
+            { word: 'จัดกลุ่ม', meaning: 'การแยกประเภทข้อมูล (ป.5/1)' },
+            { word: 'เรียงลำดับ', meaning: 'การจัดเรียงจากน้อยไปมาก (ป.5/1)' },
+            { word: 'แนวคิด', meaning: 'วิธีการคิดเพื่อแก้โจทย์ (ป.5/1)' },
+            { word: 'สัญลักษณ์', meaning: 'รูปภาพแทนความหมายในผังงาน (ป.5/1)' },
+            { word: 'เริ่มต้น', meaning: 'จุดเริ่มของขั้นตอนวิธี (ป.5/1)' },
+            { word: 'สิ้นสุด', meaning: 'จุดจบของขั้นตอนวิธี (ป.5/1)' },
+            { word: 'อัลกอริทึม', meaning: 'ขั้นตอนการแก้ปัญหาที่ชัดเจน (ป.5/1)' },
+
+            // --- การเขียนโปรแกรมและ Scratch (ป.5/2) ---
+            { word: 'คำสั่ง', meaning: 'ข้อความสั่งงานคอมพิวเตอร์ (ป.5/2)' },
+            { word: 'บล็อก', meaning: 'ชิ้นส่วนคำสั่งแบบลากวาง (ป.5/2)' },
+            { word: 'ตัวละคร', meaning: 'สไปรต์ในโปรแกรมเขียนโค้ด (ป.5/2)' },
+            { word: 'เวที', meaning: 'พื้นที่แสดงผลของเกม (ป.5/2)' },
+            { word: 'ฉากหลัง', meaning: 'ภาพพื้นหลังบนเวที (ป.5/2)' },
+            { word: 'ตัวแปร', meaning: 'กล่องเก็บค่าคะแนนหรือเวลา (ป.5/2)' },
+            { word: 'หุ่นยนต์', meaning: 'เครื่องจักรที่ทำงานตามโค้ด (ป.5/2)' },
+            { word: 'โค้ด', meaning: 'รหัสคำสั่งคอมพิวเตอร์ (ป.5/2)' },
+            { word: 'ข้อผิดพลาด', meaning: 'บั๊กหรือจุดผิดในโปรแกรม (ป.5/2)' },
+            { word: 'แก้ไข', meaning: 'การปรับปรุงโค้ดให้ถูกต้อง (ป.5/2)' },
+            { word: 'ทดสอบ', meaning: 'การลองรันโปรแกรมดูผล (ป.5/2)' },
+            { word: 'เคลื่อนที่', meaning: 'คำสั่งให้ตัวละครเดิน (ป.5/2)' },
+            { word: 'หมุนตัว', meaning: 'คำสั่งเปลี่ยนทิศทางตัวละคร (ป.5/2)' },
+            { word: 'เหตุการณ์', meaning: 'ตัวกระตุ้นให้คำสั่งเริ่มทำงาน (ป.5/2)' },
+            { word: 'คะแนน', meaning: 'แต้มสะสมจากการเล่นเกม (ป.5/2)' },
+            { word: 'จับเวลา', meaning: 'การนับเวลาในการทำงาน (ป.5/2)' },
+            { word: 'ส่งสาร', meaning: 'การสื่อสารระหว่างตัวละคร (ป.5/2)' },
+            { word: 'เสียงเพลง', meaning: 'เสียงประกอบในชิ้นงาน (ป.5/2)' },
+            { word: 'ออกแบบ', meaning: 'การร่างโครงสร้างโปรแกรม (ป.5/2)' },
+            { word: 'สร้างเกม', meaning: 'การพัฒนาเกมด้วยโค้ด (ป.5/2)' },
+            { word: 'พิกัด', meaning: 'ตำแหน่งแกนแนวนอนแนวตั้ง (ป.5/2)' },
+            { word: 'ทิศทาง', meaning: 'มุมการหันหน้าของตัวละคร (ป.5/2)' },
+            { word: 'ควบคุม', meaning: 'การกำหนดจังหวะการทำงาน (ป.5/2)' },
+            { word: 'ตรวจจับ', meaning: 'การเช็กการชนหรือปุ่มกด (ป.5/2)' },
+            { word: 'คำนวณ', meaning: 'การบวกลบคูณหารในโค้ด (ป.5/2)' },
+
+            // --- อินเทอร์เน็ตและปลอดภัยไซเบอร์ (ป.5/3) ---
+            { word: 'เว็บไซต์', meaning: 'หน้าข้อมูลบนอินเทอร์เน็ต (ป.5/3)' },
+            { word: 'ค้นหา', meaning: 'การสืบค้นข้อมูลออนไลน์ (ป.5/3)' },
+            { word: 'คำค้น', meaning: 'คีย์เวิร์ดที่ใช้พิมพ์ค้นหา (ป.5/3)' },
+            { word: 'อีเมล', meaning: 'จดหมายอิเล็กทรอนิกส์ (ป.5/3)' },
+            { word: 'รหัสผ่าน', meaning: 'พาสเวิร์ดป้องกันบัญชี (ป.5/3)' },
+            { word: 'บัญชี', meaning: 'ชื่อผู้ใช้สำหรับเข้าสู่ระบบ (ป.5/3)' },
+            { word: 'ลิงก์', meaning: 'จุดคลิกเชื่อมไปยังหน้าอื่น (ป.5/3)' },
+            { word: 'แหล่งที่มา', meaning: 'ข้อมูลอ้างอิงที่น่าเชื่อถือ (ป.5/3)' },
+            { word: 'อ้างอิง', meaning: 'การระบุชื่อเจ้าของผลงาน (ป.5/3)' },
+            { word: 'น่าเชื่อถือ', meaning: 'ข้อมูลที่มีหลักฐานยืนยัน (ป.5/3)' },
+            { word: 'ข่าวปลอม', meaning: 'ข้อมูลเท็จที่สร้างความเข้าใจผิด (ป.5/3)' },
+            { word: 'ไวรัส', meaning: 'โปรแกรมอันตรายต่อเครื่อง (ป.5/3)' },
+            { word: 'สแปม', meaning: 'ข้อความขยะที่ส่งมารบกวน (ป.5/3)' },
+            { word: 'มิจฉาชีพ', meaning: 'ผู้ไม่หวังดีบนโลกออนไลน์ (ป.5/3)' },
+            { word: 'ส่วนตัว', meaning: 'ข้อมูลลับที่ไม่ควรเปิดเผย (ป.5/3)' },
+            { word: 'สื่อสาร', meaning: 'การรับส่งข้อความระหว่างกัน (ป.5/3)' },
+            { word: 'ออนไลน์', meaning: 'การใช้งานผ่านอินเทอร์เน็ต (ป.5/3)' },
+            { word: 'ไซเบอร์', meaning: 'พื้นที่ดิจิทัลและเครือข่าย (ป.5/3)' },
+            { word: 'มารยาท', meaning: 'การปฏิบัติตนที่ดีบนเน็ต (ป.5/3)' },
+            { word: 'จริยธรรม', meaning: 'หลักความถูกต้องในการใช้ไอที (ป.5/3)' },
+            { word: 'ลิขสิทธิ์', meaning: 'สิทธิความเป็นเจ้าของผลงาน (ป.5/3)' },
+            { word: 'แจ้งเตือน', meaning: 'ข้อความเตือนความปลอดภัย (ป.5/3)' },
+            { word: 'ป้องกัน', meaning: 'การระวังภัยจากโลกออนไลน์ (ป.5/3)' },
+            { word: 'ดาวน์โหลด', meaning: 'การบันทึกไฟล์จากเน็ตลงเครื่อง (ป.5/3)' },
+            { word: 'อัปโหลด', meaning: 'การส่งไฟล์จากเครื่องขึ้นเน็ต (ป.5/3)' },
+
+            // --- ข้อมูล ซอฟต์แวร์ และฮาร์ดแวร์ (ป.5/4) ---
+            { word: 'สารสนเทศ', meaning: 'ข้อมูลที่ผ่านการประมวลผลแล้ว (ป.5/4)' },
+            { word: 'รวบรวม', meaning: 'การเก็บรวบรวมข้อมูลต่างๆ (ป.5/4)' },
+            { word: 'ประเมิน', meaning: 'การคัดกรองคุณค่าของข้อมูล (ป.5/4)' },
+            { word: 'นำเสนอ', meaning: 'การถ่ายทอดข้อมูลให้ผู้อื่นเข้าใจ (ป.5/4)' },
+            { word: 'ซอฟต์แวร์', meaning: 'โปรแกรมคอมพิวเตอร์ใช้งาน (ป.5/4)' },
+            { word: 'เอกสาร', meaning: 'ไฟล์งานพิมพ์ข้อความ (ป.5/4)' },
+            { word: 'ตาราง', meaning: 'การจัดข้อมูลเป็นแถวและคอลัมน์ (ป.5/4)' },
+            { word: 'แผนภูมิ', meaning: 'กราฟแท่งหรือกราฟวงกลม (ป.5/4)' },
+            { word: 'สไลด์', meaning: 'หน้าเอกสารสำหรับนำเสนอ (ป.5/4)' },
+            { word: 'รูปภาพ', meaning: 'ภาพประกอบสื่อการเรียนรู้ (ป.5/4)' },
+            { word: 'วิดีโอ', meaning: 'สื่อภาพเคลื่อนไหวพร้อมเสียง (ป.5/4)' },
+            { word: 'ไฟล์งาน', meaning: 'แฟ้มข้อมูลที่เก็บในเครื่อง (ป.5/4)' },
+            { word: 'โฟลเดอร์', meaning: 'แฟ้มสำหรับจัดระเบียบไฟล์ (ป.5/4)' },
+            { word: 'คัดลอก', meaning: 'การทำสำเนาข้อความหรือไฟล์ (ป.5/4)' },
+            { word: 'แป้นพิมพ์', meaning: 'คีย์บอร์ดสำหรับพิมพ์ข้อความ (ฮาร์ดแวร์)' },
+            { word: 'เมาส์', meaning: 'อุปกรณ์ชี้และคลิกเลือกคำสั่ง (ฮาร์ดแวร์)' },
+            { word: 'ลำโพง', meaning: 'อุปกรณ์แสดงผลทางเสียง (ฮาร์ดแวร์)' },
+            { word: 'ไมโครโฟน', meaning: 'อุปกรณ์รับเสียงเข้าเครื่อง (ฮาร์ดแวร์)' },
+            { word: 'เว็บแคม', meaning: 'อุปกรณ์รับภาพวิดีโอ (ฮาร์ดแวร์)' },
+            { word: 'เครื่องพิมพ์', meaning: 'อุปกรณ์พิมพ์งานลงกระดาษ (ฮาร์ดแวร์)' },
+            { word: 'แท็บเล็ต', meaning: 'คอมพิวเตอร์พกพาจอสัมผัส (ฮาร์ดแวร์)' },
+            { word: 'โน้ตบุ๊ก', meaning: 'คอมพิวเตอร์แบบพับพกพา (ฮาร์ดแวร์)' },
+            { word: 'คลาวด์', meaning: 'พื้นที่เก็บข้อมูลออนไลน์ (ป.5/4)' },
+            { word: 'แฟลชไดรฟ์', meaning: 'อุปกรณ์เก็บข้อมูลแบบพกพา (ฮาร์ดแวร์)' },
+            { word: 'หน่วยความจำ', meaning: 'พื้นที่เก็บข้อมูลในเครื่อง (ฮาร์ดแวร์)' },
+            { word: 'ประมวลผล', meaning: 'การคิดคำนวณข้อมูลของซีพียู (ฮาร์ดแวร์)' },
+            { word: 'ตัวอักษร', meaning: 'แบบฟอนต์ที่ใช้พิมพ์งาน (ป.5/4)' },
+            { word: 'ข้อความ', meaning: 'ตัวหนังสือที่สื่อความหมาย (ป.5/4)' },
+            { word: 'แอปพลิเคชัน', meaning: 'โปรแกรมประยุกต์บนอุปกรณ์ (ป.5/4)' },
+            { word: 'เทคโนโลยี', meaning: 'สิ่งประดิษฐ์ช่วยอำนวยความสะดวก (ป.5/4)' }
+        ];
+
+        /* =========================================================================
+           3. STATE & SAFE LOCALSTORAGE
+           ========================================================================= */
+        const state = {
+            lang: 'th',
+            grade: 'g34',
+            fontScaleIdx: 1,
+            soundOn: true,
+            switchProfile: 'thocky',
+            fingerColorsOn: true,
+            keycapTheme: 'default',
+            studentName: '',
+            schoolName: '',
+            mascot: '🐱',
+            maxWpm: 0,
+            missionsDone: 0,
+            stations: {
+                1: { stars: 0, bestAcc: 0 },
+                2: { stars: 0, bestAcc: 0 },
+                3: { stars: 0, bestAcc: 0 },
+                4: { stars: 0, bestAcc: 0 },
+                5: { stars: 0, bestAcc: 0 },
+                6: { stars: 0, bestAcc: 0 },
+                7: { stars: 0, bestAcc: 0 }
+            },
+            heatmap: {},
+            // Live Shift States
+            shiftHeld: false,
+            virtualShift: false,
+            onShiftChange: null,
+            // Active Stage Lifecycle
+            currentStation: null,
+            activeCleanup: null,
+            activeKeyHandler: null,
+            isPaused: false,
+            resetStep: 0
+        };
+
+        function loadState() {
+            try {
+                const raw = window.localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    if (p.lang === 'th' || p.lang === 'en') state.lang = p.lang;
+                    if (GRADE_PRESETS[p.grade]) state.grade = p.grade;
+                    if (typeof p.fontScaleIdx === 'number') state.fontScaleIdx = p.fontScaleIdx;
+                    if (typeof p.soundOn === 'boolean') state.soundOn = p.soundOn;
+                    if (p.switchProfile) state.switchProfile = p.switchProfile;
+                    if (typeof p.fingerColorsOn === 'boolean') state.fingerColorsOn = p.fingerColorsOn;
+                    if (p.keycapTheme) state.keycapTheme = p.keycapTheme;
+                    if (typeof p.studentName === 'string') state.studentName = p.studentName;
+                    if (typeof p.schoolName === 'string') state.schoolName = p.schoolName;
+                    if (p.mascot) state.mascot = p.mascot;
+                    if (typeof p.maxWpm === 'number') state.maxWpm = p.maxWpm;
+                    if (typeof p.missionsDone === 'number') state.missionsDone = p.missionsDone;
+                    if (p.stations) {
+                        for (let i = 1; i <= 7; i++) if (p.stations[i]) state.stations[i] = { ...state.stations[i], ...p.stations[i] };
+                    }
+                    if (p.heatmap && typeof p.heatmap === 'object') state.heatmap = p.heatmap;
+                }
+            } catch (e) {}
+        }
+
+        function saveState() {
+            try {
+                window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    lang: state.lang,
+                    grade: state.grade,
+                    fontScaleIdx: state.fontScaleIdx,
+                    soundOn: state.soundOn,
+                    switchProfile: state.switchProfile,
+                    fingerColorsOn: state.fingerColorsOn,
+                    keycapTheme: state.keycapTheme,
+                    studentName: state.studentName,
+                    schoolName: state.schoolName,
+                    mascot: state.mascot,
+                    maxWpm: state.maxWpm,
+                    missionsDone: state.missionsDone,
+                    stations: state.stations,
+                    heatmap: state.heatmap
+                }));
+            } catch (e) {}
+            updateHeaderUI();
+        }
+
+        function getTotalStars() {
+            let s = 0;
+            for (let i = 1; i <= 7; i++) s += (state.stations[i]?.stars || 0);
+            return s;
+        }
+
+        function recordKeyStat(code, isHit) {
+            if (!code || !KEY_MAP[code] || IGNORED_MODIFIERS.has(code)) return;
+            if (!state.heatmap[code]) state.heatmap[code] = { hits: 0, misses: 0 };
+            if (isHit) state.heatmap[code].hits++;
+            else state.heatmap[code].misses++;
+        }
+
+        function isShiftCurrentlyActive(e = null) {
+            return !!(state.shiftHeld || state.virtualShift || (e && e.shiftKey));
+        }
+
+        /* =========================================================================
+           4. MECHANICAL SWITCH WEB AUDIO SYNTHESIZER (NO AI VOICE)
+           ========================================================================= */
+        class SwitchAudioEngine {
+            constructor() { this.ctx = null; }
+            ensure() {
+                try {
+                    if (!this.ctx) {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        if (AC) this.ctx = new AC();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                } catch (e) {}
+            }
+            tone(freq, type, dur, delay = 0, vol = 0.13) {
+                if (!state.soundOn) return;
+                try {
+                    this.ensure();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + dur);
+                } catch (e) {}
+            }
+            keyHit(combo = 0) {
+                const p = state.switchProfile;
+                const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+                if (p === 'blue') {
+                    this.tone(1480, 'square', 0.025, 0, 0.06);
+                    this.tone(420, 'triangle', 0.04, 0.01, 0.09);
+                } else if (p === 'thocky') {
+                    this.tone(240 + (combo % 5) * 15, 'triangle', 0.06, 0, 0.14);
+                    this.tone(130, 'sine', 0.07, 0, 0.12);
+                } else if (p === 'piano') {
+                    this.tone(scale[combo % scale.length], 'triangle', 0.16, 0, 0.14);
+                } else {
+                    this.tone(440 + (combo % 6) * 80, 'square', 0.06, 0, 0.08);
+                }
+            }
+            shiftClick() {
+                this.tone(660, 'sine', 0.04, 0, 0.07);
+            }
+            pianoNote(idx) {
+                const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00];
+                this.tone(notes[idx % notes.length], 'triangle', 0.22, 0, 0.15);
+            }
+            error() {
+                this.tone(190, 'sawtooth', 0.1, 0, 0.08);
+                this.tone(145, 'sawtooth', 0.12, 0.06, 0.07);
+            }
+            fanfare() {
+                [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => this.tone(f, 'triangle', 0.2, i * 0.07, 0.13));
+            }
+        }
+        const sfx = new SwitchAudioEngine();
+
+        function showToast(msg, ms = 1600) {
+            const el = document.getElementById('stageToast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.classList.add('hidden'), ms);
+        }
+
+        /* =========================================================================
+           5. LIVE FINGER-CODED VISUAL KEYBOARD + LIVE SHIFT LAYER SWITCHING
+           ========================================================================= */
+        const KB_ROWS = [
+            ['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace'],
+            ['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight'],
+            ['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Enter'],
+            ['ShiftLeft','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight'],
+            ['Space','ArrowLeft','ArrowUp','ArrowDown','ArrowRight']
+        ];
+
+        const kbElements = {};
+
+        function updateKeyboardShiftLayer() {
+            const shifted = isShiftCurrentlyActive();
+            const pill = document.getElementById('shiftStatusPill');
+            if (pill) pill.classList.toggle('hidden', !shifted);
+
+            Object.entries(kbElements).forEach(([code, btn]) => {
+                if (code === 'ShiftLeft' || code === 'ShiftRight') {
+                    btn.classList.toggle('shift-active', shifted);
+                    return;
+                }
+                if (code === 'Space' || code === 'Backspace' || code === 'Enter' || code.startsWith('Arrow')) return;
+
+                const info = KEY_MAP[code];
+                const mainEl = btn.querySelector('.main-char');
+                const subEl = btn.querySelector('.sub-shift');
+                if (!mainEl || !subEl) return;
+
+                if (state.lang === 'th') {
+                    mainEl.textContent = shifted ? info.thS : info.th;
+                    subEl.textContent = shifted ? info.th : info.thS;
+                } else {
+                    mainEl.textContent = shifted ? info.enS : info.en;
+                    subEl.textContent = shifted ? info.en : info.enS;
+                }
+            });
+
+            if (state.onShiftChange) state.onShiftChange(shifted);
+        }
+
+        function renderVisualKeyboard() {
+            const kb = document.getElementById('visualKeyboard');
+            const wrap = document.getElementById('keyboardWrapper');
+            wrap.className = `shrink-0 bg-white border-t-2 border-blue-200 px-2 py-1.5 sm:px-4 sm:py-2 z-20 kb-theme-${state.keycapTheme} ${state.fingerColorsOn ? 'finger-colors-on' : ''}`;
+            kb.innerHTML = '';
+
+            KB_ROWS.forEach((row) => {
+                const rowEl = document.createElement('div');
+                rowEl.className = 'flex items-center justify-center gap-1';
+
+                row.forEach(code => {
+                    const info = KEY_MAP[code];
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.code = code;
+
+                    let flexCls = 'flex-1';
+                    if (code === 'Backspace' || code === 'Enter') flexCls = 'flex-[1.6]';
+                    else if (code === 'ShiftLeft' || code === 'ShiftRight') flexCls = 'flex-[1.85]';
+                    else if (code === 'Space') flexCls = 'flex-[6] max-w-[360px]';
+                    else if (code.startsWith('Arrow')) flexCls = 'w-10 shrink-0';
+
+                    btn.className = `kb-key f-${info.finger} ${flexCls}`;
+
+                    if (code === 'Space') {
+                        btn.innerHTML = `<span class="text-xs font-extrabold opacity-75">Spacebar (เว้นวรรค)</span>`;
+                    } else if (code === 'Backspace') {
+                        btn.innerHTML = `<span class="text-xs font-extrabold">⌫ ลบ</span>`;
+                    } else if (code === 'Enter') {
+                        btn.innerHTML = `<span class="text-xs font-extrabold">↵ Enter</span>`;
+                    } else if (code === 'ShiftLeft' || code === 'ShiftRight') {
+                        btn.innerHTML = `<span class="text-xs font-extrabold">⇧ Shift</span>`;
+                    } else if (code.startsWith('Arrow')) {
+                        btn.innerHTML = `<span>${info.en}</span>`;
+                    } else {
+                        const mainCh = state.lang === 'th' ? info.th : info.en;
+                        const subCh = state.lang === 'th' ? info.thS : info.enS;
+                        btn.innerHTML = `<span class="sub-shift">${subCh}</span><span class="main-char">${mainCh}</span>`;
+                    }
+
+                    // Virtual Click / Touch Support (Sticky Shift Toggle!)
+                    btn.addEventListener('pointerdown', (e) => {
+                        e.preventDefault();
+                        if (state.isPaused) return;
+                        if (code === 'ShiftLeft' || code === 'ShiftRight') {
+                            state.virtualShift = !state.virtualShift;
+                            sfx.shiftClick();
+                            updateKeyboardShiftLayer();
+                            return;
+                        }
+                        if (state.activeKeyHandler) {
+                            const activeShift = isShiftCurrentlyActive();
+                            state.activeKeyHandler({
+                                code,
+                                shiftKey: activeShift,
+                                key: mapCodeToChar(code, activeShift, state.lang) || info.en
+                            });
+                            if (state.virtualShift) {
+                                state.virtualShift = false;
+                                updateKeyboardShiftLayer();
+                            }
+                        }
+                    });
+
+                    kbElements[code] = btn;
+                    rowEl.appendChild(btn);
+                });
+                kb.appendChild(rowEl);
+            });
+
+            const sw = SWITCH_PROFILES.find(s => s.id === state.switchProfile) || SWITCH_PROFILES[0];
+            document.getElementById('switchBadge').textContent = `🔊 สวิตช์: ${sw.name}`;
+            updateKeyboardShiftLayer();
+        }
+
+        function highlightTargetKey(code, needShift = false, customPrompt = '') {
+            Object.values(kbElements).forEach(el => el.classList.remove('target-key'));
+            const promptEl = document.getElementById('fingerGuidePrompt');
+            if (!code || !kbElements[code]) {
+                promptEl.textContent = customPrompt || '🖐️ วางนิ้วบนแป้นเหย้าแล้วเริ่มพิมพ์ได้เลย!';
+                return;
+            }
+            kbElements[code].classList.add('target-key');
+            const info = KEY_MAP[code];
+            const isLeftHand = info.finger.startsWith('l');
+            let shiftText = '';
+            if (needShift) {
+                const shiftCode = isLeftHand ? 'ShiftRight' : 'ShiftLeft';
+                if (kbElements[shiftCode]) kbElements[shiftCode].classList.add('target-key');
+                shiftText = isLeftHand ? 'ใช้นิ้วก้อยขวาค้าง Shift + ' : 'ใช้นิ้วก้อยซ้ายค้าง Shift + ';
+            }
+            const displayChar = state.lang === 'th' ? (needShift ? info.thS : info.th) : (needShift ? info.enS : info.en.toUpperCase());
+            promptEl.textContent = customPrompt || `🖐️ ${shiftText}${info.fName} กดปุ่ม [ ${displayChar} ]`;
+        }
+
+        function flashVisualKey(code, isWrong = false) {
+            const el = kbElements[code];
+            if (!el) return;
+            el.classList.add(isWrong ? 'wrong-flash' : 'pressed');
+            setTimeout(() => el.classList.remove('pressed', 'wrong-flash'), 130);
+        }
+
+        /* =========================================================================
+           6. MODAL MANAGER & HEADER UPDATES
+           ========================================================================= */
+        function openModal(id) {
+            state.isPaused = true;
+            document.getElementById(id).classList.add('open');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+            if (id === 'playgroundModal') stopPlayground();
+            state.isPaused = !!document.querySelector('.modal-overlay.open');
+        }
+
+        function updateHeaderUI() {
+            document.getElementById('totalStarsText').textContent = `${getTotalStars()}/21`;
+            document.getElementById('soundIcon').textContent = state.soundOn ? '🔊' : '🔇';
+            document.getElementById('hubMaxWpm').textContent = state.maxWpm;
+            document.getElementById('hubMissions').textContent = state.missionsDone;
+
+            const scales = [0.88, 1.0, 1.15];
+            document.documentElement.style.setProperty('--font-scale', scales[state.fontScaleIdx] || 1);
+
+            document.querySelectorAll('.lang-btn').forEach(b => {
+                b.className = b.dataset.lang === state.lang
+                    ? 'lang-btn px-2 py-1 rounded-lg bg-blue-600 text-white cursor-pointer'
+                    : 'lang-btn px-2 py-1 rounded-lg text-slate-600 hover:text-blue-900 cursor-pointer';
+            });
+            document.querySelectorAll('.grade-btn').forEach(b => {
+                b.className = b.dataset.grade === state.grade
+                    ? 'grade-btn px-2 py-1 rounded-lg bg-blue-600 text-white cursor-pointer'
+                    : 'grade-btn px-2 py-1 rounded-lg text-slate-600 hover:text-blue-900 cursor-pointer';
+            });
+            document.querySelectorAll('.fscale-btn').forEach(b => {
+                b.className = Number(b.dataset.fscale) === state.fontScaleIdx
+                    ? 'fscale-btn px-1.5 py-0.5 rounded-lg bg-blue-600 text-white cursor-pointer'
+                    : 'fscale-btn px-1.5 py-0.5 rounded-lg text-slate-600 hover:text-blue-900 cursor-pointer';
+            });
+        }
+
+        function renderHub() {
+            const grid = document.getElementById('hubGrid');
+            grid.innerHTML = '';
+            STATIONS_META.slice(0, 6).forEach(st => {
+                const rec = state.stations[st.id];
+                const starsStr = '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars);
+                const card = document.createElement('div');
+                card.className = 'card-3d p-3 sm:p-4 flex flex-col justify-between cursor-pointer';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="w-11 h-11 rounded-2xl ${st.color} text-white flex items-center justify-center text-2xl shrink-0">${st.icon}</div>
+                        <div class="text-right">
+                            <div class="text-amber-500 text-base leading-none tracking-widest">${starsStr}</div>
+                            <div class="text-[11px] font-bold text-slate-400 mt-1">${rec.bestAcc > 0 ? `แม่นยำ ${rec.bestAcc}%` : 'ยังไม่เคยเล่น'}</div>
+                        </div>
+                    </div>
+                    <div class="my-1">
+                        <h3 class="font-prompt font-extrabold text-blue-950 text-sm sm:text-base leading-tight">${st.title} <span class="text-xs font-semibold text-blue-600">(${st.en})</span></h3>
+                        <p class="text-xs text-slate-500 font-semibold truncate mt-0.5">${st.game}</p>
+                    </div>
+                    <div class="flex justify-end">
+                        <span class="px-3 py-1 rounded-xl bg-blue-50 text-blue-700 font-extrabold text-xs">เริ่มฝึก ▶</span>
+                    </div>
+                `;
+                card.addEventListener('click', () => { sfx.keyHit(0); enterStation(st.id); });
+                grid.appendChild(card);
+            });
+            const s7 = state.stations[7].stars;
+            document.getElementById('hubStars7').textContent = '★'.repeat(s7) + '☆'.repeat(3 - s7);
+        }
+
+        function goToHub() {
+            if (state.activeCleanup) { try { state.activeCleanup(); } catch (e) {} state.activeCleanup = null; }
+            state.activeKeyHandler = null;
+            state.onShiftChange = null;
+            state.currentStation = null;
+            state.virtualShift = false;
+            state.isPaused = false;
+            closeModal('summaryModal');
+            document.getElementById('stageView').classList.add('hidden');
+            document.getElementById('hubView').classList.remove('hidden');
+            document.getElementById('headerTitle').textContent = 'KeyMaster Academy';
+            document.getElementById('headerSub').textContent = 'สถาบันยอดนักพิมพ์สัมผัส • Ultra-Complete 60FPS';
+            renderHub();
+            updateHeaderUI();
+        }
+
+        function enterStation(id) {
+            if (state.activeCleanup) { try { state.activeCleanup(); } catch (e) {} state.activeCleanup = null; }
+            state.activeKeyHandler = null;
+            state.onShiftChange = null;
+            state.virtualShift = false;
+            state.currentStation = id;
+            state.isPaused = false;
+            closeModal('summaryModal');
+
+            const meta = STATIONS_META.find(s => s.id === id);
+            document.getElementById('hubView').classList.add('hidden');
+            document.getElementById('stageView').classList.remove('hidden');
+            document.getElementById('headerTitle').textContent = `${meta.icon} ${meta.title}`;
+            document.getElementById('headerSub').textContent = meta.game;
+            document.getElementById('stageBadge').textContent = `ด่าน ${id}`;
+            document.getElementById('statWpm').textContent = '⚡ 0 WPM';
+            document.getElementById('statAcc').textContent = '🎯 100%';
+            document.getElementById('statCombo').classList.add('hidden');
+
+            renderVisualKeyboard();
+            const container = document.getElementById('stageContainer');
+            container.innerHTML = '';
+
+            if (id === 1) state.activeCleanup = startStation1(container);
+            else if (id === 2) state.activeCleanup = startStation2(container);
+            else if (id === 3) state.activeCleanup = startStation3(container);
+            else if (id === 4) state.activeCleanup = startStation4(container);
+            else if (id === 5) state.activeCleanup = startStation5(container);
+            else if (id === 6) state.activeCleanup = startStation6(container);
+            else if (id === 7) state.activeCleanup = startStation7(container);
+        }
+
+        function finishStation(id, accuracy, wpm = 0) {
+            if (state.activeCleanup) { try { state.activeCleanup(); } catch (e) {} state.activeCleanup = null; }
+            state.activeKeyHandler = null;
+            state.onShiftChange = null;
+            const acc = Math.max(0, Math.min(100, Math.round(accuracy)));
+            const stars = acc >= 90 ? 3 : (acc >= 70 ? 2 : 1);
+
+            const rec = state.stations[id];
+            if (stars > rec.stars) rec.stars = stars;
+            if (acc > rec.bestAcc) rec.bestAcc = acc;
+            if (wpm > state.maxWpm) state.maxWpm = Math.round(wpm);
+            saveState();
+
+            sfx.fanfare();
+            document.getElementById('sumStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+            document.getElementById('sumTitle').textContent = stars === 3 ? 'สุดยอด! ยอดนักพิมพ์ 3 ดาว' : 'เก่งมาก! ผ่านด่านสำเร็จ';
+            document.getElementById('sumSub').textContent = wpm > 0
+                ? `ความแม่นยำ ${acc}% • ความเร็ว ${Math.round(wpm)} WPM`
+                : `ความแม่นยำ ${acc}% • สะสมครบ ${getTotalStars()}/21 ดาว`;
+            openModal('summaryModal');
+        }
+
+        function updateLiveStats(hits, misses, combo, wpm = 0) {
+            const total = hits + misses;
+            const acc = total > 0 ? Math.round((hits / total) * 100) : 100;
+            document.getElementById('statAcc').textContent = `🎯 ${acc}%`;
+            if (wpm > 0) document.getElementById('statWpm').textContent = `⚡ ${Math.round(wpm)} WPM`;
+            const cb = document.getElementById('statCombo');
+            if (combo >= 2) { cb.textContent = `🔥 x${combo}`; cb.classList.remove('hidden'); }
+            else cb.classList.add('hidden');
+        }
+
+        /* =========================================================================
+           7. STATION 1 — HOME ROW PIANO (เปียโนดนตรีแป้นเหย้า)
+           ========================================================================= */
+        function startStation1(container) {
+            const lanes = ['KeyA','KeyS','KeyD','KeyF','KeyJ','KeyK','KeyL','Semicolon'];
+            const laneColors = ['#a855f7','#3b82f6','#10b981','#eab308','#f97316','#10b981','#3b82f6','#a855f7'];
+            const preset = GRADE_PRESETS[state.grade];
+            const targetCount = Math.round(18 * preset.countMult);
+            let done = 0, hits = 0, misses = 0, combo = 0, animId = null;
+
+            document.getElementById('stagePrompt').textContent = preset.pauseAtBottom
+                ? 'โหมด ป.1–2: โน้ตจะหยุดรอที่เส้นล่าง กดปุ่มแป้นเหย้าให้ตรงกันได้เลย!'
+                : 'กดปุ่มแป้นเหย้า 8 นิ้วให้ตรงจังหวะเส้นดนตรีเพื่อทำ PERFECT!';
+            document.getElementById('stageProgressText').textContent = `0 / ${targetCount}`;
+
+            const canvas = document.createElement('canvas');
+            canvas.className = 'w-full h-full block';
+            container.appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+            let W = canvas.width = container.clientWidth;
+            let H = canvas.height = container.clientHeight;
+
+            let activeNote = null;
+            const sparks = [];
+            const judgeTexts = [];
+            const keyDepress = new Float32Array(8);
+
+            function spawnNote() {
+                const laneIdx = Math.floor(Math.random() * lanes.length);
+                const code = lanes[laneIdx];
+                const ch = state.lang === 'th' ? KEY_MAP[code].th : KEY_MAP[code].en.toUpperCase();
+                activeNote = { laneIdx, code, ch, y: 24, speed: 1.55 * preset.speed };
+                highlightTargetKey(code, false);
+            }
+            spawnNote();
+
+            state.activeKeyHandler = (e) => {
+                if (!activeNote || IGNORED_MODIFIERS.has(e.code)) return;
+                if (e.code === activeNote.code) {
+                    recordKeyStat(e.code, true);
+                    flashVisualKey(e.code, false);
+                    hits++; done++; combo++;
+                    keyDepress[activeNote.laneIdx] = 1;
+                    sfx.pianoNote(activeNote.laneIdx);
+
+                    const laneW = W / 8;
+                    const nx = activeNote.laneIdx * laneW + laneW / 2;
+                    const hitY = H - 52;
+                    const dist = Math.abs(activeNote.y - hitY);
+                    const label = dist < 32 ? 'PERFECT!' : 'GREAT!';
+                    judgeTexts.push({ text: label, x: nx, y: activeNote.y - 16, life: 1, color: dist < 32 ? '#10b981' : '#2563eb' });
+
+                    for (let i = 0; i < 8 && sparks.length < 36; i++) {
+                        sparks.push({ x: nx, y: activeNote.y, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 6, life: 1, color: laneColors[activeNote.laneIdx] });
+                    }
+                    updateLiveStats(hits, misses, combo);
+                    document.getElementById('stageProgressText').textContent = `${done} / ${targetCount}`;
+                    if (done >= targetCount) finishStation(1, (hits / (hits + misses)) * 100);
+                    else spawnNote();
+                } else if (KEY_MAP[e.code]) {
+                    recordKeyStat(activeNote.code, false);
+                    flashVisualKey(e.code, true);
+                    misses++; combo = 0; sfx.error();
+                    updateLiveStats(hits, misses, combo);
+                }
+            };
+
+            function loop() {
+                if (!state.isPaused) {
+                    ctx.clearRect(0, 0, W, H);
+                    const laneW = W / 8;
+                    const hitY = H - 52;
+
+                    for (let i = 0; i < 8; i++) {
+                        if (keyDepress[i] > 0) keyDepress[i] = Math.max(0, keyDepress[i] - 0.12);
+                        ctx.fillStyle = i % 2 === 0 ? '#f8fafc' : '#f1f5f9';
+                        ctx.fillRect(i * laneW, 0, laneW, H);
+                        ctx.strokeStyle = '#e2e8f0';
+                        ctx.beginPath(); ctx.moveTo(i * laneW, 0); ctx.lineTo(i * laneW, H); ctx.stroke();
+
+                        // Piano key at bottom
+                        const pressOffset = keyDepress[i] * 6;
+                        ctx.fillStyle = keyDepress[i] > 0.1 ? laneColors[i] : '#ffffff';
+                        ctx.beginPath();
+                        ctx.roundRect(i * laneW + 4, hitY - 18 + pressOffset, laneW - 8, 44, 8);
+                        ctx.fill();
+                        ctx.strokeStyle = laneColors[i];
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+
+                        const ch = state.lang === 'th' ? KEY_MAP[lanes[i]].th : KEY_MAP[lanes[i]].en.toUpperCase();
+                        ctx.fillStyle = keyDepress[i] > 0.1 ? '#ffffff' : '#1e293b';
+                        ctx.font = 'bold 17px Sarabun, sans-serif';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText(ch, i * laneW + laneW / 2, hitY + 4 + pressOffset);
+                    }
+
+                    if (activeNote) {
+                        if (activeNote.y < hitY) {
+                            activeNote.y += activeNote.speed;
+                        } else if (!preset.pauseAtBottom) {
+                            misses++; combo = 0; updateLiveStats(hits, misses, combo);
+                            spawnNote();
+                        }
+                        if (activeNote) {
+                            const nx = activeNote.laneIdx * laneW + laneW / 2;
+                            ctx.fillStyle = laneColors[activeNote.laneIdx];
+                            ctx.beginPath();
+                            ctx.roundRect(nx - 26, activeNote.y - 20, 52, 40, 12);
+                            ctx.fill();
+                            ctx.fillStyle = '#ffffff';
+                            ctx.font = 'bold 22px Sarabun, sans-serif';
+                            ctx.fillText(activeNote.ch, nx, activeNote.y);
+                        }
+                    }
+
+                    for (let i = sparks.length - 1; i >= 0; i--) {
+                        const s = sparks[i];
+                        s.x += s.vx; s.y += s.vy; s.life -= 0.05;
+                        if (s.life <= 0) { sparks.splice(i, 1); continue; }
+                        ctx.globalAlpha = s.life; ctx.fillStyle = s.color;
+                        ctx.fillRect(s.x - 3, s.y - 3, 6, 6);
+                    }
+                    for (let i = judgeTexts.length - 1; i >= 0; i--) {
+                        const j = judgeTexts[i];
+                        j.y -= 1.2; j.life -= 0.04;
+                        if (j.life <= 0) { judgeTexts.splice(i, 1); continue; }
+                        ctx.globalAlpha = j.life; ctx.fillStyle = j.color;
+                        ctx.font = 'bold 14px Prompt, sans-serif';
+                        ctx.fillText(j.text, j.x, j.y);
+                    }
+                    ctx.globalAlpha = 1;
+                }
+                animId = requestAnimationFrame(loop);
+            }
+
+            const onResize = () => { W = canvas.width = container.clientWidth; H = canvas.height = container.clientHeight; };
+            window.addEventListener('resize', onResize);
+            animId = requestAnimationFrame(loop);
+            return () => { cancelAnimationFrame(animId); window.removeEventListener('resize', onResize); };
+        }
+
+        /* =========================================================================
+           8. STATION 2 — METEOR DEFENSE (ป้อมปืนหันเล็ง + โล่ 5 ดวง)
+           ========================================================================= */
+        function startStation2(container) {
+            const pool = ['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM'];
+            const preset = GRADE_PRESETS[state.grade];
+            const targetCount = Math.round(14 * preset.countMult);
+            let done = 0, hits = 0, misses = 0, combo = 0, shields = 5, animId = null, turretAngle = -Math.PI / 2;
+
+            document.getElementById('stagePrompt').textContent = 'พิมพ์ตัวอักษรบนอุกกาบาตเพื่อยิงเลเซอร์ป้องกันฐานอวกาศ (โล่ 5 ดวง)!';
+            document.getElementById('stageProgressText').textContent = `0 / ${targetCount}`;
+
+            const canvas = document.createElement('canvas');
+            canvas.className = 'w-full h-full block';
+            container.appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+            let W = canvas.width = container.clientWidth;
+            let H = canvas.height = container.clientHeight;
+
+            const meteors = [], lasers = [], sparks = [];
+
+            function spawnMeteor() {
+                const code = pool[Math.floor(Math.random() * pool.length)];
+                const ch = state.lang === 'th' ? KEY_MAP[code].th : KEY_MAP[code].en.toUpperCase();
+                meteors.push({
+                    code, ch,
+                    x: 60 + Math.random() * (W - 120),
+                    y: -26,
+                    vy: (0.68 + Math.random() * 0.42) * preset.speed,
+                    r: 26
+                });
+                updateTargetLock();
+            }
+
+            function updateTargetLock() {
+                if (meteors.length === 0) return;
+                let lowest = meteors[0];
+                for (const m of meteors) if (m.y > lowest.y) lowest = m;
+                highlightTargetKey(lowest.code, false);
+            }
+            spawnMeteor();
+
+            state.activeKeyHandler = (e) => {
+                if (IGNORED_MODIFIERS.has(e.code) || !KEY_MAP[e.code]) return;
+                let matchIdx = -1, maxY = -999;
+                meteors.forEach((m, i) => {
+                    if (m.code === e.code && m.y > maxY) { maxY = m.y; matchIdx = i; }
+                });
+
+                if (matchIdx !== -1) {
+                    const m = meteors[matchIdx];
+                    meteors.splice(matchIdx, 1);
+                    recordKeyStat(e.code, true);
+                    flashVisualKey(e.code, false);
+                    hits++; done++; combo++;
+                    sfx.keyHit(combo);
+                    turretAngle = Math.atan2(m.y - (H - 18), m.x - W / 2);
+                    lasers.push({ x1: W / 2, y1: H - 20, x2: m.x, y2: m.y, life: 1 });
+                    for (let i = 0; i < 10 && sparks.length < 38; i++) {
+                        sparks.push({ x: m.x, y: m.y, vx: (Math.random() - 0.5) * 7, vy: (Math.random() - 0.5) * 7, life: 1, color: '#fbbf24' });
+                    }
+                    updateLiveStats(hits, misses, combo);
+                    document.getElementById('stageProgressText').textContent = `${done} / ${targetCount}`;
+
+                    if (done >= targetCount) finishStation(2, (hits / (hits + misses)) * 100);
+                    else {
+                        if (meteors.length === 0) spawnMeteor();
+                        else updateTargetLock();
+                    }
+                } else {
+                    if (meteors[0]) recordKeyStat(meteors[0].code, false);
+                    flashVisualKey(e.code, true);
+                    misses++; combo = 0; sfx.error();
+                    updateLiveStats(hits, misses, combo);
+                }
+            };
+
+            function loop() {
+                if (!state.isPaused) {
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(0, 0, W, H);
+
+                    // Shield hearts top-left
+                    ctx.font = 'bold 16px Sarabun, sans-serif';
+                    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.fillText(`🛡️ โล่ป้องกัน: ${'❤️'.repeat(Math.max(0, shields))}${'🤍'.repeat(Math.max(0, 5 - shields))}`, 14, 12);
+
+                    if (meteors.length < 2 && Math.random() < 0.015) spawnMeteor();
+
+                    for (let i = lasers.length - 1; i >= 0; i--) {
+                        const l = lasers[i];
+                        l.life -= 0.12;
+                        if (l.life <= 0) { lasers.splice(i, 1); continue; }
+                        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4 * l.life;
+                        ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke();
+                    }
+
+                    let lowest = meteors[0];
+                    for (const m of meteors) if (m.y > lowest.y) lowest = m;
+                    if (lowest) {
+                        const targetAngle = Math.atan2(lowest.y - (H - 18), lowest.x - W / 2);
+                        turretAngle += (targetAngle - turretAngle) * 0.15;
+                    }
+
+                    for (let i = meteors.length - 1; i >= 0; i--) {
+                        const m = meteors[i];
+                        m.y += m.vy;
+                        if (m.y > H - 40) {
+                            meteors.splice(i, 1);
+                            misses++; combo = 0; shields = Math.max(0, shields - 1);
+                            sfx.error(); updateLiveStats(hits, misses, combo);
+                            if (shields <= 0) {
+                                finishStation(2, Math.max(40, (hits / Math.max(1, hits + misses)) * 100));
+                                return;
+                            }
+                            if (meteors.length === 0) spawnMeteor();
+                            else updateTargetLock();
+                            continue;
+                        }
+                        const isTarget = m === lowest;
+                        ctx.fillStyle = isTarget ? '#f97316' : '#64748b';
+                        ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+                        ctx.strokeStyle = isTarget ? '#fde047' : '#94a3b8';
+                        ctx.lineWidth = 3; ctx.stroke();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = 'bold 22px Sarabun, sans-serif';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText(m.ch, m.x, m.y);
+                    }
+
+                    // Rotating Turret
+                    ctx.save();
+                    ctx.translate(W / 2, H - 16);
+                    ctx.rotate(turretAngle + Math.PI / 2);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillRect(-5, -34, 10, 26);
+                    ctx.restore();
+                    ctx.fillStyle = '#2563eb';
+                    ctx.beginPath(); ctx.arc(W / 2, H - 12, 24, Math.PI, 0); ctx.fill();
+
+                    for (let i = sparks.length - 1; i >= 0; i--) {
+                        const s = sparks[i];
+                        s.x += s.vx; s.y += s.vy; s.life -= 0.05;
+                        if (s.life <= 0) { sparks.splice(i, 1); continue; }
+                        ctx.globalAlpha = s.life; ctx.fillStyle = s.color;
+                        ctx.fillRect(s.x - 3, s.y - 3, 6, 6);
+                    }
+                    ctx.globalAlpha = 1;
+                }
+                animId = requestAnimationFrame(loop);
+            }
+
+            const onResize = () => { W = canvas.width = container.clientWidth; H = canvas.height = container.clientHeight; };
+            window.addEventListener('resize', onResize);
+            animId = requestAnimationFrame(loop);
+            return () => { cancelAnimationFrame(animId); window.removeEventListener('resize', onResize); };
+        }
+
+        /* =========================================================================
+           9. STATION 3 — SHIFT VAULT BREACHER (2-STEP VISUAL GUIDE • 100% ZERO-BUG)
+           ========================================================================= */
+        function startStation3(container) {
+            // Curated clear full-body Thai shifted characters (ฤ ฆ ฏ โ ฌ ษ ศ ซ ฎ ฑ ธ ณ ญ ฐ ฉ ฮ ฒ ฬ)
+            const thPool = ['KeyA','KeyS','KeyD','KeyF','KeyG','KeyK','KeyL','Semicolon','KeyE','KeyR','KeyT','KeyI','KeyP','BracketLeft','KeyC','KeyV','Comma','Period'];
+            const enPoolBase = ['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyM','KeyP','KeyZ','KeyX','KeyC'];
+            const enPoolHard = [...enPoolBase, 'Digit1', 'Slash', 'Digit2', 'Digit3'];
+            const pool = state.lang === 'th' ? thPool : (state.grade === 'g56' ? enPoolHard : enPoolBase);
+
+            let locks = [], lockIdx = 0, hits = 0, misses = 0, combo = 0;
+            const totalLocks = 5;
+
+            document.getElementById('stagePrompt').textContent = 'ปลดสลักประตูนิรภัย 5 จุด: กดปุ่ม Shift (ซ้ายหรือขวา) ค้างไว้ แล้วกดปุ่มตัวอักษรเป้าหมาย!';
+
+            container.innerHTML = `
+                <div class="w-full h-full flex flex-col items-center justify-center p-3 sm:p-4 gap-3.5">
+                    <!-- 5 Cyber Vault Locks -->
+                    <div id="vaultLocksRow" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"></div>
+
+                    <!-- 2-Step Visual Shift Guide -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 bg-white p-3.5 sm:p-4 rounded-3xl border-2 border-violet-200 shadow-sm max-w-2xl w-full">
+                        <!-- Step 1: Hold Shift Box -->
+                        <div id="shiftStep1Box" class="flex-1 min-w-[170px] p-3 rounded-2xl border-2 border-violet-300 bg-violet-50 text-center transition-colors duration-100">
+                            <div class="text-[11px] font-extrabold text-violet-600">ขั้นที่ 1</div>
+                            <div id="shiftStep1Text" class="font-prompt font-extrabold text-sm sm:text-base text-violet-950 mt-0.5">⇧ กด Shift ค้างไว้</div>
+                        </div>
+
+                        <!-- Energy Connector + -->
+                        <div id="shiftConnector" class="w-9 h-9 rounded-full bg-slate-200 text-slate-600 font-extrabold text-xl flex items-center justify-center shrink-0 transition-colors duration-100">+</div>
+
+                        <!-- Step 2: Target Key Box -->
+                        <div id="shiftStep2Box" class="flex-1 min-w-[170px] p-3 rounded-2xl border-2 border-blue-300 bg-blue-50 text-center">
+                            <div class="text-[11px] font-extrabold text-blue-600">ขั้นที่ 2</div>
+                            <div id="shiftStep2Text" class="font-prompt font-extrabold text-sm sm:text-base text-blue-950 mt-0.5">กดปุ่ม ...</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            function updateShiftBoxUI(shifted) {
+                const box1 = container.querySelector('#shiftStep1Box');
+                const txt1 = container.querySelector('#shiftStep1Text');
+                const conn = container.querySelector('#shiftConnector');
+                if (!box1) return;
+
+                if (shifted) {
+                    box1.className = 'flex-1 min-w-[170px] p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-500 text-white text-center transition-colors duration-100';
+                    txt1.className = 'font-prompt font-extrabold text-sm sm:text-base text-white mt-0.5';
+                    txt1.textContent = '✓ กด Shift ค้างอยู่แล้ว!';
+                    conn.className = 'w-9 h-9 rounded-full bg-emerald-500 text-white font-extrabold text-xl flex items-center justify-center shrink-0 transition-colors duration-100';
+                } else {
+                    box1.className = 'flex-1 min-w-[170px] p-3 rounded-2xl border-2 border-violet-300 bg-violet-50 text-center transition-colors duration-100';
+                    txt1.className = 'font-prompt font-extrabold text-sm sm:text-base text-violet-950 mt-0.5';
+                    txt1.textContent = '⇧ กด Shift ค้างไว้';
+                    conn.className = 'w-9 h-9 rounded-full bg-slate-200 text-slate-600 font-extrabold text-xl flex items-center justify-center shrink-0 transition-colors duration-100';
+                }
+            }
+
+            state.onShiftChange = updateShiftBoxUI;
+
+            function buildVault() {
+                locks = [];
+                lockIdx = 0;
+                for (let i = 0; i < totalLocks; i++) {
+                    const code = pool[Math.floor(Math.random() * pool.length)];
+                    const ch = state.lang === 'th' ? KEY_MAP[code].thS : KEY_MAP[code].enS;
+                    locks.push({ code, ch, cracked: false });
+                }
+                document.getElementById('stageProgressText').textContent = `0 / ${totalLocks} สลัก`;
+                renderVault();
+            }
+
+            function renderVault() {
+                const row = container.querySelector('#vaultLocksRow');
+                row.innerHTML = '';
+                locks.forEach((lk, i) => {
+                    const isCur = i === lockIdx;
+                    const div = document.createElement('div');
+                    div.className = `w-16 h-20 sm:w-22 sm:h-24 rounded-2xl border-2 border-b-4 flex flex-col items-center justify-center transition ${
+                        lk.cracked ? 'bg-emerald-50 border-emerald-500 text-emerald-700' :
+                        isCur ? 'bg-violet-600 border-violet-800 text-white scale-105' :
+                        'bg-white border-slate-200 text-slate-400'
+                    }`;
+                    div.innerHTML = `<div class="text-xs font-bold mb-0.5">${lk.cracked ? '🔓' : '🔒'}</div><div class="dyn-text-2xl font-extrabold leading-none">${lk.ch}</div>`;
+                    row.appendChild(div);
+                });
+
+                const cur = locks[lockIdx];
+                if (cur) {
+                    highlightTargetKey(cur.code, true);
+                    const info = KEY_MAP[cur.code];
+                    const baseCh = state.lang === 'th' ? info.th : info.en.toUpperCase();
+                    container.querySelector('#shiftStep2Text').textContent = `กดปุ่ม [ ${baseCh} ] → ได้ตัว "${cur.ch}"`;
+                    updateShiftBoxUI(isShiftCurrentlyActive());
+                }
+            }
+
+            buildVault();
+
+            state.activeKeyHandler = (e) => {
+                if (IGNORED_MODIFIERS.has(e.code)) return;
+                const cur = locks[lockIdx];
+                if (!cur) return;
+
+                const shiftActive = isShiftCurrentlyActive(e);
+                if (e.code === cur.code && shiftActive) {
+                    recordKeyStat(e.code, true);
+                    flashVisualKey(e.code, false);
+                    cur.cracked = true;
+                    hits++; combo++; lockIdx++;
+                    sfx.keyHit(combo);
+                    updateLiveStats(hits, misses, combo);
+                    document.getElementById('stageProgressText').textContent = `${lockIdx} / ${totalLocks} สลัก`;
+
+                    if (lockIdx >= locks.length) {
+                        sfx.fanfare();
+                        setTimeout(() => finishStation(3, (hits / (hits + misses)) * 100), 280);
+                    } else {
+                        renderVault();
+                    }
+                } else if (KEY_MAP[e.code]) {
+                    recordKeyStat(cur.code, false);
+                    flashVisualKey(e.code, true);
+                    misses++; combo = 0; sfx.error();
+                    updateLiveStats(hits, misses, combo);
+
+                    if (e.code === cur.code && !shiftActive) {
+                        const box1 = container.querySelector('#shiftStep1Box');
+                        box1.className = 'flex-1 min-w-[170px] p-3 rounded-2xl border-2 border-orange-500 bg-orange-100 text-orange-950 text-center anim-warn';
+                        showToast('อย่าลืมกดปุ่ม Shift ค้างไว้ก่อน แล้วค่อยกดปุ่มนี้นะ!', 1800);
+                        setTimeout(() => updateShiftBoxUI(isShiftCurrentlyActive()), 600);
+                    }
+                }
+            };
+
+            return () => { state.onShiftChange = null; };
+        }
+
+        /* =========================================================================
+           10. STATION 4 — TINY EDITOR (Backspace, Spacebar, Enter + Stamp)
+           ========================================================================= */
+        function startStation4(container) {
+const tasksTH = [
+                // --- โจทย์เดิม (5 ข้อ) ---
+                { before: 'ฉันรัก', extra: 'กก', after: 'โรงเรียน', splitRight: 'มาก' },
+                { before: 'เขียน', extra: 'ขข', after: 'โปรแกรม', splitRight: 'สนุก' },
+                { before: 'ข้อมูล', extra: 'งง', after: 'สารสนเทศ', splitRight: 'ดี' },
+                { before: 'ใช้งาน', extra: 'ดด', after: 'อินเทอร์เน็ต', splitRight: 'ปลอดภัย' },
+                { before: 'ฝึกพิมพ์', extra: 'ฟฟ', after: 'สัมผัส', splitRight: 'ทุกวัน' },
+
+                // --- เพิ่มใหม่ 45 ข้อ: ตรรกะและการเขียนโปรแกรม ---
+                { before: 'วางแผน', extra: 'ผผ', after: 'ขั้นตอน', splitRight: 'ชัดเจน' },
+                { before: 'คิดอย่าง', extra: 'ตต', after: 'มีตรรกะ', splitRight: 'เสมอ' },
+                { before: 'วาดภาพ', extra: 'พพ', after: 'ผังงาน', splitRight: 'สวยงาม' },
+                { before: 'ตรวจหา', extra: 'จจ', after: 'ข้อผิดพลาด', splitRight: 'ทันที' },
+                { before: 'สั่งงาน', extra: 'หห', after: 'หุ่นยนต์', splitRight: 'เดินหน้า' },
+                { before: 'สร้างเกม', extra: 'สส', after: 'ด้วยบล็อก', splitRight: 'คำสั่ง' },
+                { before: 'ตั้งค่า', extra: 'วว', after: 'ตัวแปร', splitRight: 'คะแนน' },
+                { before: 'ทดสอบ', extra: 'ทท', after: 'ระบบงาน', splitRight: 'ก่อนส่ง' },
+                { before: 'แก้ปัญหา', extra: 'ปป', after: 'อย่างเป็น', splitRight: 'ระบบ' },
+                { before: 'คาดการณ์', extra: 'คค', after: 'ผลลัพธ์', splitRight: 'ล่วงหน้า' },
+                { before: 'ตัวละคร', extra: 'ลล', after: 'บนเวที', splitRight: 'เคลื่อนที่' },
+                { before: 'ใส่เสียง', extra: 'ซซ', after: 'ดนตรี', splitRight: 'ประกอบ' },
+                { before: 'จัดลำดับ', extra: 'รร', after: 'คำสั่ง', splitRight: 'ถูกต้อง' },
+                { before: 'เงื่อนไข', extra: 'นน', after: 'ทางเลือก', splitRight: 'ชัดเจน' },
+                { before: 'ทำซ้ำ', extra: 'มม', after: 'ตามรอบ', splitRight: 'ที่กำหนด' },
+
+                // --- อินเทอร์เน็ตและความปลอดภัยไซเบอร์ ---
+                { before: 'ตั้งรหัส', extra: 'บบ', after: 'ผ่านให้', splitRight: 'คาดเดายาก' },
+                { before: 'ไม่บอก', extra: 'ยย', after: 'ข้อมูลลับ', splitRight: 'คนแปลกหน้า' },
+                { before: 'ตรวจสอบ', extra: 'ชช', after: 'ข่าวปลอม', splitRight: 'ก่อนแชร์' },
+                { before: 'ค้นหา', extra: 'ออ', after: 'ความรู้', splitRight: 'ด้วยคำค้น' },
+                { before: 'อ้างอิง', extra: 'ธธ', after: 'แหล่งที่มา', splitRight: 'ทุกครั้ง' },
+                { before: 'ระวัง', extra: 'ถถ', after: 'ลิงก์แปลก', splitRight: 'อันตราย' },
+                { before: 'ป้องกัน', extra: 'ภภ', after: 'ไวรัสเข้า', splitRight: 'เครื่อง' },
+                { before: 'สื่อสาร', extra: 'ศศ', after: 'ออนไลน์', splitRight: 'สุภาพ' },
+                { before: 'เคารพ', extra: 'ษษ', after: 'ลิขสิทธิ์', splitRight: 'ผลงาน' },
+                { before: 'ออกจาก', extra: 'ฮฮ', after: 'ระบบเมื่อ', splitRight: 'เลิกใช้' },
+                { before: 'ส่งอีเมล', extra: 'ฉฉ', after: 'ถึงคุณครู', splitRight: 'เรียบร้อย' },
+                { before: 'ใช้สื่อ', extra: 'ฌฌ', after: 'ดิจิทัล', splitRight: 'สร้างสรรค์' },
+                { before: 'ไม่คลิก', extra: 'ฎฎ', after: 'โฆษณา', splitRight: 'หลอกลวง' },
+                { before: 'เก็บไฟล์', extra: 'ฏฏ', after: 'บนคลาวด์', splitRight: 'สะดวก' },
+                { before: 'แบ่งเวลา', extra: 'ฐฐ', after: 'เล่นจอ', splitRight: 'พอเหมาะ' },
+
+                // --- ซอฟต์แวร์ ฮาร์ดแวร์ และห้องเรียน ---
+                { before: 'บันทึก', extra: 'ฑฑ', after: 'เอกสาร', splitRight: 'ลงเครื่อง' },
+                { before: 'จัดเก็บ', extra: 'ฒฒ', after: 'ไฟล์ลง', splitRight: 'โฟลเดอร์' },
+                { before: 'นำเสนอ', extra: 'ณณ', after: 'สไลด์หน้า', splitRight: 'ชั้นเรียน' },
+                { before: 'สร้างกราฟ', extra: 'ฝฝ', after: 'จากตาราง', splitRight: 'ข้อมูล' },
+                { before: 'ดูแล', extra: 'ฬฬ', after: 'แป้นพิมพ์', splitRight: 'สะอาด' },
+                { before: 'คลิกเมาส์', extra: 'กก', after: 'ให้ตรง', splitRight: 'เป้าหมาย' },
+                { before: 'เปิดหน้าจอ', extra: 'จจ', after: 'คอมพิวเตอร์', splitRight: 'พร้อมเรียน' },
+                { before: 'ตั้งใจ', extra: 'ตต', after: 'ฟังคุณครู', splitRight: 'อธิบาย' },
+                { before: 'ช่วยเพื่อน', extra: 'พพ', after: 'ทำงานกลุ่ม', splitRight: 'สามัคคี' },
+                { before: 'ปิดเครื่อง', extra: 'ปป', after: 'อย่างถูก', splitRight: 'วิธี' },
+                { before: 'เก็บเก้าอี้', extra: 'บบ', after: 'ให้เป็น', splitRight: 'ระเบียบ' },
+                { before: 'อ่านหนังสือ', extra: 'นน', after: 'ทบทวน', splitRight: 'บทเรียน' },
+                { before: 'คัดลอก', extra: 'คค', after: 'ข้อความ', splitRight: 'และวาง' },
+                { before: 'พิมพ์งาน', extra: 'มม', after: 'ได้อย่าง', splitRight: 'รวดเร็ว' },
+                { before: 'นักเรียน', extra: 'รร', after: 'ประถมห้า', splitRight: 'เก่งมาก' }
+            ];
+
+            const tasksEN = [
+                // --- โจทย์เดิม (5 ข้อ) ---
+                { before: 'I love', extra: 'xx', after: 'coding', splitRight: 'now' },
+                { before: 'Save', extra: 'zz', after: 'your', splitRight: 'file' },
+                { before: 'Smart', extra: 'qq', after: 'robot', splitRight: 'runs' },
+                { before: 'Click', extra: 'kk', after: 'safe', splitRight: 'link' },
+                { before: 'Good', extra: 'mm', after: 'data', splitRight: 'chart' },
+
+                // --- เพิ่มใหม่ 45 ข้อ: Logic & Coding ---
+                { before: 'Make', extra: 'vv', after: 'clear', splitRight: 'plan' },
+                { before: 'Check', extra: 'jj', after: 'each', splitRight: 'step' },
+                { before: 'Fix', extra: 'ww', after: 'that', splitRight: 'bug' },
+                { before: 'Run', extra: 'pp', after: 'your', splitRight: 'code' },
+                { before: 'Test', extra: 'bb', after: 'new', splitRight: 'game' },
+                { before: 'Use', extra: 'dd', after: 'good', splitRight: 'logic' },
+                { before: 'Draw', extra: 'ff', after: 'flow', splitRight: 'chart' },
+                { before: 'Sort', extra: 'gg', after: 'this', splitRight: 'list' },
+                { before: 'Find', extra: 'hh', after: 'best', splitRight: 'path' },
+                { before: 'Add', extra: 'nn', after: 'loop', splitRight: 'block' },
+                { before: 'Move', extra: 'tt', after: 'cat', splitRight: 'sprite' },
+                { before: 'Play', extra: 'yy', after: 'fun', splitRight: 'sound' },
+                { before: 'Show', extra: 'rr', after: 'high', splitRight: 'score' },
+                { before: 'Set', extra: 'ss', after: 'fast', splitRight: 'timer' },
+                { before: 'Build', extra: 'cc', after: 'cool', splitRight: 'app' },
+
+                // --- Internet & Cyber Safety ---
+                { before: 'Stay', extra: 'xx', after: 'safe', splitRight: 'online' },
+                { before: 'Keep', extra: 'zz', after: 'your', splitRight: 'secret' },
+                { before: 'Lock', extra: 'qq', after: 'home', splitRight: 'screen' },
+                { before: 'Stop', extra: 'vv', after: 'fake', splitRight: 'news' },
+                { before: 'Check', extra: 'jj', after: 'true', splitRight: 'fact' },
+                { before: 'Block', extra: 'kk', after: 'bad', splitRight: 'spam' },
+                { before: 'Scan', extra: 'ww', after: 'for', splitRight: 'virus' },
+                { before: 'Send', extra: 'pp', after: 'kind', splitRight: 'email' },
+                { before: 'Use', extra: 'bb', after: 'strong', splitRight: 'key' },
+                { before: 'Trust', extra: 'dd', after: 'good', splitRight: 'site' },
+                { before: 'Search', extra: 'ff', after: 'smart', splitRight: 'word' },
+                { before: 'Guard', extra: 'gg', after: 'your', splitRight: 'data' },
+                { before: 'Cite', extra: 'hh', after: 'web', splitRight: 'link' },
+                { before: 'Think', extra: 'mm', after: 'before', splitRight: 'post' },
+                { before: 'Be', extra: 'nn', after: 'nice', splitRight: 'user' },
+
+                // --- Software, Hardware & Classroom ---
+                { before: 'Open', extra: 'tt', after: 'blue', splitRight: 'folder' },
+                { before: 'Edit', extra: 'yy', after: 'text', splitRight: 'slide' },
+                { before: 'Copy', extra: 'rr', after: 'and', splitRight: 'paste' },
+                { before: 'Print', extra: 'ss', after: 'neat', splitRight: 'sheet' },
+                { before: 'Type', extra: 'cc', after: 'fast', splitRight: 'words' },
+                { before: 'Clean', extra: 'xx', after: 'your', splitRight: 'mouse' },
+                { before: 'Watch', extra: 'zz', after: 'big', splitRight: 'screen' },
+                { before: 'Store', extra: 'qq', after: 'in', splitRight: 'cloud' },
+                { before: 'Share', extra: 'vv', after: 'with', splitRight: 'class' },
+                { before: 'Learn', extra: 'jj', after: 'tech', splitRight: 'skill' },
+                { before: 'Work', extra: 'kk', after: 'as', splitRight: 'team' },
+                { before: 'Read', extra: 'ww', after: 'every', splitRight: 'rule' },
+                { before: 'Zoom', extra: 'pp', after: 'the', splitRight: 'image' },
+                { before: 'Keep', extra: 'bb', after: 'lab', splitRight: 'clean' },
+                { before: 'Great', extra: 'dd', after: 'job', splitRight: 'today' }
+            ];
+            const list = state.lang === 'th' ? tasksTH : tasksEN;
+            let idx = 0, extraLeft = '', needsSpace = true, stamped = false, hits = 0, misses = 0, combo = 0;
+
+            document.getElementById('stagePrompt').textContent = '1) กด Backspace ลบตัวเกินสีแดง → 2) กด Spacebar เว้นวรรค → 3) กด Enter ประทับตรา!';
+
+            container.innerHTML = `
+                <div class="w-full h-full flex flex-col items-center justify-center p-4">
+                    <div class="w-full max-w-2xl bg-white rounded-3xl border-2 border-emerald-200 p-5 sm:p-6 shadow-sm text-center relative overflow-hidden">
+                        <div class="text-xs font-extrabold text-emerald-700 mb-3">📝 แผ่นต้นฉบับที่ <span id="docNum">1</span> / ${list.length}</div>
+                        <div id="docDisplay" class="dyn-text-xl font-extrabold text-slate-800 leading-relaxed flex flex-wrap items-center justify-center gap-1.5"></div>
+                        <div id="docActionHint" class="mt-4 inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold"></div>
+                        <div id="stampOverlay" class="hidden absolute top-4 right-5 px-3 py-1 rounded-xl border-4 border-emerald-600 text-emerald-600 font-prompt font-extrabold text-lg anim-stamp">
+                            ผ่านการตรวจ ✓
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            function loadDoc() {
+                const t = list[idx];
+                extraLeft = t.extra; needsSpace = true; stamped = false;
+                container.querySelector('#stampOverlay').classList.add('hidden');
+                document.getElementById('docNum').textContent = idx + 1;
+                document.getElementById('stageProgressText').textContent = `${idx} / ${list.length}`;
+                renderDoc();
+            }
+
+            function renderDoc() {
+                const t = list[idx];
+                const disp = container.querySelector('#docDisplay');
+                const hint = container.querySelector('#docActionHint');
+
+                const extraHtml = extraLeft.length > 0
+                    ? `<span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-600 line-through border border-rose-300">${extraLeft}</span>`
+                    : '';
+                const spaceHtml = needsSpace
+                    ? `<span class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 text-xs border border-sky-300">[␣ กด Space]</span>`
+                    : `<span class="inline-block w-4"></span>`;
+
+                disp.innerHTML = `<span>${t.before}</span>${extraHtml}<span>${t.after}</span>${spaceHtml}<span>${t.splitRight}</span>`;
+
+                if (extraLeft.length > 0) {
+                    hint.className = 'mt-4 inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-rose-50 text-rose-700 border border-rose-200';
+                    hint.textContent = `ขั้นที่ 1: กดปุ่ม ⌫ Backspace ลบตัวเกินสีแดง (${extraLeft.length} ตัว)`;
+                    highlightTargetKey('Backspace', false, '🖐️ ใช้นิ้วก้อยขวา กดปุ่ม [ ⌫ Backspace ] ลบตัวอักษรสีแดง');
+                } else if (needsSpace) {
+                    hint.className = 'mt-4 inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-sky-50 text-sky-800 border border-sky-200';
+                    hint.textContent = 'ขั้นที่ 2: กดปุ่ม ␣ Spacebar เว้นวรรคตรงช่องสีฟ้า';
+                    highlightTargetKey('Space', false, '🖐️ ใช้นิ้วโป้ง กดปุ่ม [ Spacebar ] เว้นวรรค');
+                } else {
+                    hint.className = 'mt-4 inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-emerald-600 text-white shadow-sm';
+                    hint.textContent = 'ขั้นที่ 3: ↵ กด Enter ส่งต้นฉบับ!';
+                    highlightTargetKey('Enter', false, '🖐️ ใช้นิ้วก้อยขวา กดปุ่ม [ ↵ Enter ] ประทับตราผ่านการตรวจ');
+                }
+            }
+            loadDoc();
+
+            state.activeKeyHandler = (e) => {
+                if (IGNORED_MODIFIERS.has(e.code) || stamped) return;
+                if (extraLeft.length > 0) {
+                    if (e.code === 'Backspace') {
+                        extraLeft = extraLeft.slice(0, -1);
+                        recordKeyStat('Backspace', true); flashVisualKey('Backspace', false);
+                        hits++; combo++; sfx.keyHit(combo); updateLiveStats(hits, misses, combo);
+                        renderDoc();
+                    } else if (KEY_MAP[e.code]) {
+                        recordKeyStat('Backspace', false); flashVisualKey(e.code, true);
+                        misses++; combo = 0; sfx.error(); updateLiveStats(hits, misses, combo);
+                    }
+                } else if (needsSpace) {
+                    if (e.code === 'Space') {
+                        needsSpace = false;
+                        recordKeyStat('Space', true); flashVisualKey('Space', false);
+                        hits++; combo++; sfx.keyHit(combo); updateLiveStats(hits, misses, combo);
+                        renderDoc();
+                    } else if (KEY_MAP[e.code]) {
+                        recordKeyStat('Space', false); flashVisualKey(e.code, true);
+                        misses++; combo = 0; sfx.error(); updateLiveStats(hits, misses, combo);
+                    }
+                } else {
+                    if (e.code === 'Enter') {
+                        stamped = true;
+                        recordKeyStat('Enter', true); flashVisualKey('Enter', false);
+                        hits++; combo++; sfx.fanfare();
+                        container.querySelector('#stampOverlay').classList.remove('hidden');
+                        updateLiveStats(hits, misses, combo);
+                        idx++;
+                        setTimeout(() => {
+                            if (idx >= list.length) finishStation(4, (hits / (hits + misses)) * 100);
+                            else loadDoc();
+                        }, 500);
+                    } else if (KEY_MAP[e.code]) {
+                        recordKeyStat('Enter', false); flashVisualKey(e.code, true);
+                        misses++; combo = 0; sfx.error(); updateLiveStats(hits, misses, combo);
+                    }
+                }
+            };
+
+            return () => {};
+        }
+
+        /* =========================================================================
+           11. STATION 5 — ARROW KEYS & NUMBER PAD (หุ่นยนต์เก็บคริสตัล & ตู้เซฟ)
+           ========================================================================= */
+        function startStation5(container) {
+            const COLS = 7, ROWS = 5;
+            let room = 1, totalRooms = 3, phase = 'maze';
+            let bot = { x: 0, y: 2 }, door = { x: 6, y: 2 };
+            let walls = new Set(), crystals = [];
+            let codeDigits = '', typedDigits = '', hits = 0, misses = 0, combo = 0;
+
+            container.innerHTML = `
+                <div class="w-full h-full flex items-center justify-center p-3 gap-4">
+                    <div id="mazeBox" class="grid gap-1 bg-slate-200 p-2 rounded-2xl border-2 border-slate-300"></div>
+                    <div id="vaultPanel" class="hidden w-64 bg-white rounded-2xl border-2 border-amber-300 p-4 text-center shadow-sm">
+                        <div class="text-3xl mb-1">🔐</div>
+                        <div class="text-xs font-extrabold text-amber-800">พิมพ์รหัสตัวเลขปลดล็อกตู้เซฟ!</div>
+                        <div id="vaultCodeTarget" class="text-2xl font-extrabold tracking-widest text-blue-950 my-2 bg-amber-50 py-1.5 rounded-xl border border-amber-200"></div>
+                        <div id="vaultCodeTyped" class="text-xl font-extrabold tracking-widest text-emerald-600 min-h-[28px]"></div>
+                    </div>
+                </div>
+            `;
+
+            function setupRoom() {
+                phase = 'maze';
+                bot = { x: 0, y: 2 }; door = { x: 6, y: 2 };
+                walls = new Set(['2,1','2,2','4,2','4,3']);
+                crystals = [{ x: 1, y: 0 }, { x: 3, y: 4 }, { x: 5, y: 0 }];
+                const len = state.grade === 'g12' ? 3 : (state.grade === 'g34' ? 4 : 5);
+                codeDigits = '';
+                for (let i = 0; i < len; i++) codeDigits += String(Math.floor(Math.random() * 10));
+                typedDigits = '';
+
+                container.querySelector('#vaultPanel').classList.add('hidden');
+                document.getElementById('stagePrompt').textContent = `ห้องที่ ${room}/${totalRooms}: ใช้ปุ่มลูกศรพาหุ่นยนต์เก็บคริสตัล 3 ชิ้น แล้วเดินไปที่ตู้เซฟ!`;
+                document.getElementById('stageProgressText').textContent = `ห้อง ${room} / ${totalRooms}`;
+                highlightTargetKey('ArrowRight', false, '🖐️ ใช้ปุ่มลูกศร [ ◀ ▲ ▼ ▶ ] บังคับหุ่นยนต์เก็บคริสตัล');
+                renderMaze();
+            }
+
+            function renderMaze() {
+                const box = container.querySelector('#mazeBox');
+                box.style.gridTemplateColumns = `repeat(${COLS}, 42px)`;
+                box.innerHTML = '';
+                for (let y = 0; y < ROWS; y++) {
+                    for (let x = 0; x < COLS; x++) {
+                        const cell = document.createElement('div');
+                        const k = `${x},${y}`;
+                        const isWall = walls.has(k);
+                        const isBot = bot.x === x && bot.y === y;
+                        const isDoor = door.x === x && door.y === y;
+                        const hasCrys = crystals.some(c => c.x === x && c.y === y);
+
+                        cell.className = `w-[42px] h-[42px] rounded-lg flex items-center justify-center text-xl font-bold ${
+                            isWall ? 'bg-slate-700' : isDoor ? 'bg-amber-100 border-2 border-amber-400' : 'bg-white'
+                        }`;
+                        if (isBot) cell.textContent = '🤖';
+                        else if (hasCrys) cell.textContent = '💎';
+                        else if (isDoor) cell.textContent = crystals.length === 0 ? '🔓' : '🚪';
+                        box.appendChild(cell);
+                    }
+                }
+            }
+
+            function updateVaultUI() {
+                container.querySelector('#vaultCodeTarget').textContent = codeDigits.split('').join(' ');
+                container.querySelector('#vaultCodeTyped').textContent = typedDigits.split('').join(' ');
+                const nextDigit = codeDigits[typedDigits.length];
+                if (nextDigit !== undefined) {
+                    highlightTargetKey(`Digit${nextDigit}`, false, `🖐️ พิมพ์ตัวเลข [ ${nextDigit} ] (แถวบนหรือ Numpad ก็ได้)`);
+                }
+            }
+            setupRoom();
+
+            state.activeKeyHandler = (e) => {
+                if (IGNORED_MODIFIERS.has(e.code)) return;
+                if (phase === 'maze') {
+                    let dx = 0, dy = 0;
+                    if (e.code === 'ArrowUp') dy = -1;
+                    else if (e.code === 'ArrowDown') dy = 1;
+                    else if (e.code === 'ArrowLeft') dx = -1;
+                    else if (e.code === 'ArrowRight') dx = 1;
+                    else return;
+
+                    flashVisualKey(e.code, false);
+                    const nx = bot.x + dx, ny = bot.y + dy;
+                    if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS && !walls.has(`${nx},${ny}`)) {
+                        bot.x = nx; bot.y = ny; sfx.keyHit(0);
+                        const cIdx = crystals.findIndex(c => c.x === nx && c.y === ny);
+                        if (cIdx !== -1) {
+                            crystals.splice(cIdx, 1); hits++; combo++; sfx.pianoNote(5);
+                            updateLiveStats(hits, misses, combo);
+                        }
+                        renderMaze();
+                        if (nx === door.x && ny === door.y) {
+                            if (crystals.length === 0) {
+                                phase = 'vault';
+                                container.querySelector('#vaultPanel').classList.remove('hidden');
+                                document.getElementById('stagePrompt').textContent = 'พิมพ์รหัสตัวเลข (แถวบน หรือ Numpad) เพื่อปลดล็อกตู้เซฟ!';
+                                updateVaultUI();
+                            } else {
+                                showToast(`เก็บคริสตัลให้ครบอีก ${crystals.length} ชิ้นก่อนนะ!`, 1200);
+                            }
+                        }
+                    } else { sfx.error(); }
+                } else {
+                    let digit = null;
+                    if (e.code.startsWith('Digit') && e.code.length === 6) digit = e.code.slice(5);
+                    else if (e.code.startsWith('Numpad') && e.code.length === 7) digit = e.code.slice(6);
+                    if (digit === null) return;
+
+                    const expected = codeDigits[typedDigits.length];
+                    if (digit === expected) {
+                        recordKeyStat(`Digit${expected}`, true);
+                        flashVisualKey(`Digit${expected}`, false);
+                        typedDigits += digit; hits++; combo++; sfx.keyHit(combo);
+                        updateLiveStats(hits, misses, combo);
+                        if (typedDigits.length >= codeDigits.length) {
+                            sfx.fanfare(); room++;
+                            if (room > totalRooms) finishStation(5, (hits / (hits + misses)) * 100);
+                            else setTimeout(setupRoom, 350);
+                        } else { updateVaultUI(); }
+                    } else {
+                        recordKeyStat(`Digit${expected}`, false);
+                        flashVisualKey(e.code, true);
+                        misses++; combo = 0; sfx.error(); updateLiveStats(hits, misses, combo);
+                    }
+                }
+            };
+
+            return () => {};
+        }
+
+        /* =========================================================================
+           12. STATION 6 — WORD SPRINT (รถไฟด่วนวิทยาการคำนวณ • WPM & Accuracy)
+           ========================================================================= */
+        function startStation6(container) {
+            const list = (state.lang === 'th' ? VOCAB_TH : VOCAB_EN).slice();
+            const targetWords = state.grade === 'g12' ? 6 : (state.grade === 'g34' ? 8 : 10);
+            let wIdx = 0, cIdx = 0, hits = 0, misses = 0, combo = 0;
+            const startTime = performance.now();
+
+            document.getElementById('stagePrompt').textContent = 'พิมพ์คำศัพท์วิทยาการคำนวณต่อเนื่องเพื่อเร่งความเร็วรถไฟเข้าสถานี!';
+
+            container.innerHTML = `
+                <div class="w-full h-full flex flex-col items-center justify-center p-4 gap-4">
+                    <div class="w-full max-w-3xl bg-sky-50 rounded-2xl border-2 border-sky-200 p-4 relative overflow-hidden">
+                        <div class="flex items-center justify-between text-xs font-extrabold text-sky-900 mb-1.5">
+                            <span>🚉 สถานีเริ่มต้น</span>
+                            <span>🏁 สถานีปลายทาง</span>
+                        </div>
+                        <div class="relative h-12 flex items-center">
+                            <div id="trainSprite" class="text-4xl transition-transform duration-300" style="transform: translate3d(0px,0,0);">🚂</div>
+                        </div>
+                        <div class="h-2.5 w-full rounded-full bg-slate-300 train-track"></div>
+                    </div>
+
+                    <div class="w-full max-w-2xl bg-white rounded-3xl border-2 border-blue-200 p-5 text-center shadow-sm">
+                        <div id="sprintWordChars" class="dyn-text-2xl font-extrabold tracking-wider flex flex-wrap items-center justify-center gap-0.5"></div>
+                        <div id="sprintWordMeaning" class="text-sm font-bold text-blue-700 mt-2">ความหมาย: ...</div>
+                    </div>
+                </div>
+            `;
+
+            function renderWord() {
+                const item = list[wIdx % list.length];
+                const chars = Array.from(item.word);
+                const el = container.querySelector('#sprintWordChars');
+                el.innerHTML = chars.map((ch, i) => {
+                    if (i < cIdx) return `<span class="text-emerald-600">${ch}</span>`;
+                    if (i === cIdx) return `<span class="px-1.5 rounded-lg bg-blue-600 text-white">${ch}</span>`;
+                    return `<span class="text-slate-400">${ch}</span>`;
+                }).join('');
+                container.querySelector('#sprintWordMeaning').textContent = `💡 ความหมาย: ${item.meaning}`;
+                document.getElementById('stageProgressText').textContent = `${wIdx} / ${targetWords} คำ`;
+
+                const trackW = Math.max(200, (container.querySelector('.train-track')?.clientWidth || 400) - 48);
+                container.querySelector('#trainSprite').style.transform = `translate3d(${Math.round((wIdx / targetWords) * trackW)}px, 0, 0)`;
+
+                const nextCh = chars[cIdx];
+                // For English word sprint, accept lowercase or uppercase gracefully unless specifically shifted
+                const lookupCh = state.lang === 'en' ? nextCh.toLowerCase() : nextCh;
+                const mapped = findKeyForChar(lookupCh, state.lang);
+                if (mapped) highlightTargetKey(mapped.code, mapped.shift);
+            }
+            renderWord();
+
+            state.activeKeyHandler = (e) => {
+                if (IGNORED_MODIFIERS.has(e.code)) return;
+                const item = list[wIdx % list.length];
+                const chars = Array.from(item.word);
+                const expectedCh = chars[cIdx];
+                const lookupCh = state.lang === 'en' ? expectedCh.toLowerCase() : expectedCh;
+                const expectedKey = findKeyForChar(lookupCh, state.lang);
+                if (!expectedKey) return;
+
+                const shiftActive = isShiftCurrentlyActive(e);
+                const shiftMatches = state.lang === 'en' ? true : (shiftActive === expectedKey.shift);
+
+                if (e.code === expectedKey.code && shiftMatches) {
+                    recordKeyStat(e.code, true);
+                    flashVisualKey(e.code, false);
+                    hits++; combo++; cIdx++;
+                    sfx.keyHit(combo);
+                    const mins = Math.max(0.05, (performance.now() - startTime) / 60000);
+                    const wpm = (hits / 5) / mins;
+                    updateLiveStats(hits, misses, combo, wpm);
+
+                    if (cIdx >= chars.length) {
+                        wIdx++; cIdx = 0;
+                        if (wIdx >= targetWords) finishStation(6, (hits / (hits + misses)) * 100, wpm);
+                        else renderWord();
+                    } else { renderWord(); }
+                } else if (KEY_MAP[e.code]) {
+                    recordKeyStat(expectedKey.code, false);
+                    flashVisualKey(e.code, true);
+                    misses++; combo = 0; sfx.error();
+                    updateLiveStats(hits, misses, combo);
+                }
+            };
+
+            return () => {};
+        }
+
+        /* =========================================================================
+           13. STATION 7 — SPACE COMMAND CENTER (4-STATION ENDLESS MASTER COMBO)
+           ========================================================================= */
+        function startStation7(container) {
+            let missions = 0, step = 1, hits = 0, misses = 0, combo = 0;
+            let reticle = { x: 1, y: 1 }, sat = { x: 3, y: 1 };
+            let freqCode = '4829', freqTyped = '';
+            let glitches = 3;
+            let cmdStr = '', cmdIdx = 0, readyEnter = false;
+
+const cmdsEN = [
+                // --- คำสั่งเดิม (4 คำ) ---
+                'Go mars', 'Fly up', 'Run now', 'Go moon',
+
+                // --- เพิ่มใหม่ 46 คำ (รวม 50 คำ) ---
+                'Go star', 'Fly far', 'Fly high', 'Go home', 'Set map',
+                'Fix ship', 'Run code', 'Open bay', 'Scan sky', 'Lock door',
+                'Turn left', 'Turn on', 'Jump now', 'Stop ship', 'Save data',
+                'Send ping', 'Zoom in', 'Zoom out', 'Fuel up', 'Lift off',
+                'Land now', 'Find sun', 'See star', 'Call base', 'Check air',
+                'Load bot', 'Start up', 'Power on', 'Beam up', 'Move fast',
+                'Stay safe', 'Aim high', 'Push red', 'Pull bar', 'Read log',
+                'Link net', 'Test pod', 'Spin jet', 'Drop pod', 'Hold on',
+                'Next zone', 'Go fast', 'Fly low', 'Scan rock', 'Fix wing',
+                'Win race'
+            ];
+
+            const cmdsTH = [
+                // --- คำสั่งเดิม (3 คำ) ---
+                'โอม ดาว', 'ฤดู บิน', 'ซิ่ง ยาน',
+
+                // --- เพิ่มใหม่ 47 คำ (รวม 50 คำ — ขึ้นต้นด้วยอักษรยกแคร่ + เว้นวรรค) ---
+                'โลก สวย', 'โลก กว้าง', 'โคจร ดาว', 'โซน ดาว', 'โหมด บิน',
+                'โฟกัส ดาว', 'โค้ด ยาน', 'โชว์ แสง', 'โอน ข้อมูล', 'โยน หิน',
+                'โยง สาย', 'โรบอต บิน', 'โล่ พลัง', 'โบก มือ', 'โผล่ พ้น',
+                'โหม่ง ดาว', 'โห่ ร้อง', 'โกย คะแนน', 'โดด ข้าม', 'โต้ คลื่น',
+                'โปร โค้ด', 'ซ่อม ยาน', 'ซูม ดาว', 'ซ้าย มือ', 'ซ่อน ตัว',
+                'ซ้อม บิน', 'ซับ แสง', 'ซิ่ง ด่วน', 'ซ่า สุด', 'ซัด คลื่น',
+                'ซ่อม ปีก', 'ฐาน ยาน', 'ฐาน ลับ', 'ฐาน ดาว', 'ฐาน ทัพ',
+                'ฐาน บิน', 'ศูนย์ บิน', 'ศูนย์ ยาน', 'ศูนย์ ดาว', 'ศึก อวกาศ',
+                'ฉาย แสง', 'ฉับ ไว', 'ฉลาด ล้ำ', 'ธง ชาติ', 'ธาตุ ดาว',
+                'ฮีโร่ บิน', 'ฮีโร่ ยาน'
+            ];
+
+            container.innerHTML = `
+                <div class="w-full h-full max-w-4xl mx-auto p-3 flex flex-col justify-between gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl border-2 border-blue-200 px-3 py-1.5">
+                        <div id="spaceLeds" class="flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold"></div>
+                        <div class="flex items-center gap-2">
+                            <span id="captainRank" class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">ยศ: นักบินฝึกหัด</span>
+                            <button id="btnFinishSpace" type="button" class="btn-3d px-3 py-1 rounded-xl bg-amber-400 text-amber-950 border-b-amber-600 font-extrabold text-xs cursor-pointer">
+                                🏆 สรุปภารกิจ (<span id="missionCountBtn">0</span>)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="spaceConsole" class="flex-1 min-h-0 bg-slate-900 text-white rounded-3xl border-4 border-blue-500 p-4 flex flex-col items-center justify-center relative overflow-hidden"></div>
+                </div>
+            `;
+
+            container.querySelector('#btnFinishSpace').addEventListener('click', () => {
+                const acc = (hits + misses) > 0 ? (hits / (hits + misses)) * 100 : 100;
+                finishStation(7, missions > 0 ? acc : 70);
+            });
+
+            function startMission() {
+                step = 1;
+                reticle = { x: 1, y: 1 };
+                sat = { x: 3 + Math.floor(Math.random() * 2), y: Math.floor(Math.random() * 3) };
+                freqCode = String(1000 + Math.floor(Math.random() * 9000));
+                freqTyped = '';
+                glitches = 3;
+                const pool = state.lang === 'th' ? cmdsTH : cmdsEN;
+                cmdStr = pool[Math.floor(Math.random() * pool.length)];
+                cmdIdx = 0; readyEnter = false;
+                renderMission();
+            }
+
+            function renderMission() {
+                const labels = ['1. เรดาร์ (ลูกศร)', '2. ความถี่ (ตัวเลข)', '3. ล้างสัญญาณ (BS)', '4. คำสั่ง (Shift+Space+Enter)'];
+                container.querySelector('#spaceLeds').innerHTML = labels.map((lb, i) => {
+                    const s = i + 1;
+                    const cls = s < step ? 'bg-emerald-500 text-white' : (s === step ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-400');
+                    return `<span class="px-2 py-0.5 rounded-full ${cls}">${s < step ? '✓ ' : ''}${lb}</span>`;
+                }).join('');
+                container.querySelector('#missionCountBtn').textContent = missions;
+                container.querySelector('#captainRank').textContent = missions >= 5 ? 'ยศ: จอมพลอวกาศ 👑' : (missions >= 2 ? 'ยศ: กัปตันยาน ⭐' : 'ยศ: นักบินฝึกหัด 🚀');
+                document.getElementById('stageProgressText').textContent = `ภารกิจ #${missions + 1}`;
+
+                const con = container.querySelector('#spaceConsole');
+                if (step === 1) {
+                    document.getElementById('stagePrompt').textContent = 'สเตชัน 1 (ลูกศร): บังคับเป้าเล็งสีฟ้าบนเรดาร์ไปล็อกดาวเทียม 🛰️!';
+                    highlightTargetKey('ArrowRight', false, '🖐️ ใช้ปุ่มลูกศร [ ◀ ▲ ▼ ▶ ] เล็งเป้าไปที่ดาวเทียม');
+                    let cells = '';
+                    for (let y = 0; y < 3; y++) {
+                        for (let x = 0; x < 5; x++) {
+                            const isR = reticle.x === x && reticle.y === y;
+                            const isS = sat.x === x && sat.y === y;
+                            cells += `<div class="w-12 h-12 rounded-xl border ${isR ? 'border-sky-400 bg-sky-500/30' : 'border-slate-700 bg-slate-800'} flex items-center justify-center text-2xl">${isR ? '🎯' : (isS ? '🛰️' : '')}</div>`;
+                        }
+                    }
+                    con.innerHTML = `<div class="text-xs font-bold text-sky-300 mb-2">📡 จอเรดาร์ล็อกสัญญาณดาวเทียม</div><div class="grid grid-cols-5 gap-1.5">${cells}</div>`;
+                } else if (step === 2) {
+                    document.getElementById('stagePrompt').textContent = `สเตชัน 2 (ตัวเลข): พิมพ์รหัสความถี่ 4 หลัก "${freqCode}" เชื่อมต่อระบบ!`;
+                    const nextD = freqCode[freqTyped.length];
+                    highlightTargetKey(`Digit${nextD}`, false, `🖐️ พิมพ์ตัวเลข [ ${nextD} ] (แถวบนหรือ Numpad)`);
+                    con.innerHTML = `<div class="text-xs font-bold text-amber-300 mb-2">📻 เชื่อมต่อรหัสความถี่ 4 หลัก</div><div class="text-4xl font-extrabold tracking-widest text-white">${freqCode}</div><div class="text-2xl font-extrabold tracking-widest text-emerald-400 mt-2 min-h-[32px]">${freqTyped || '...'}</div>`;
+                } else if (step === 3) {
+                    document.getElementById('stagePrompt').textContent = 'สเตชัน 3 (Backspace): กด Backspace 3 ครั้งเพื่อลบสัญญาณรบกวนสีแดง!';
+                    highlightTargetKey('Backspace', false, '🖐️ ใช้นิ้วก้อยขวา กด [ ⌫ Backspace ] ลบสัญญาณรบกวน');
+                    con.innerHTML = `<div class="text-xs font-bold text-rose-300 mb-2">⚡ พบสัญญาณรบกวนในระบบสื่อสาร!</div><div class="flex gap-2 mt-1">${'<span class="px-3 py-1 rounded-xl bg-rose-600 text-white font-extrabold text-2xl">###</span>'.repeat(glitches)}</div>`;
+                } else if (step === 4) {
+                    if (!readyEnter) {
+                        document.getElementById('stagePrompt').textContent = 'สเตชัน 4 (Shift + คำศัพท์ + Space): พิมพ์รหัสคำสั่งปล่อยยาน!';
+                        const chars = Array.from(cmdStr);
+                        const mapped = findKeyForChar(chars[cmdIdx], state.lang);
+                        if (mapped) highlightTargetKey(mapped.code, mapped.shift);
+                        const html = chars.map((ch, i) => {
+                            const disp = ch === ' ' ? '␣' : ch;
+                            if (i < cmdIdx) return `<span class="text-emerald-400">${disp}</span>`;
+                            if (i === cmdIdx) return `<span class="px-1.5 rounded bg-blue-500 text-white">${disp}</span>`;
+                            return `<span class="text-slate-400">${disp}</span>`;
+                        }).join('');
+                        con.innerHTML = `<div class="text-xs font-bold text-sky-300 mb-2">💻 ป้อนคำสั่งปล่อยยาน (ตัวแรกกด Shift ค้าง!)</div><div class="dyn-text-2xl font-extrabold tracking-wider flex gap-1">${html}</div>`;
+                    } else {
+                        document.getElementById('stagePrompt').textContent = 'พร้อมแล้ว! กดปุ่ม ↵ Enter เพื่อจุดระเบิดปล่อยจรวดขึ้นสู่อวกาศ!';
+                        highlightTargetKey('Enter', false, '🖐️ ใช้นิ้วก้อยขวา กด [ ↵ Enter ] ปล่อยจรวด!');
+                        con.innerHTML = `<div class="text-6xl mb-2">🚀</div><div class="px-5 py-2 rounded-2xl bg-emerald-500 text-white font-extrabold text-lg">คำสั่งพร้อม! กด ↵ Enter ปล่อยจรวดเลย!</div>`;
+                    }
+                }
+            }
+            startMission();
+
+            state.activeKeyHandler = (e) => {
+                if (IGNORED_MODIFIERS.has(e.code)) return;
+                if (step === 1) {
+                    if (e.code === 'ArrowUp' && reticle.y > 0) reticle.y--;
+                    else if (e.code === 'ArrowDown' && reticle.y < 2) reticle.y++;
+                    else if (e.code === 'ArrowLeft' && reticle.x > 0) reticle.x--;
+                    else if (e.code === 'ArrowRight' && reticle.x < 4) reticle.x++;
+                    else return;
+                    flashVisualKey(e.code, false); sfx.keyHit(0);
+                    if (reticle.x === sat.x && reticle.y === sat.y) { hits++; combo++; step = 2; sfx.pianoNote(4); }
+                    renderMission();
+                } else if (step === 2) {
+                    let d = null;
+                    if (e.code.startsWith('Digit') && e.code.length === 6) d = e.code.slice(5);
+                    else if (e.code.startsWith('Numpad') && e.code.length === 7) d = e.code.slice(6);
+                    if (d === null) return;
+                    if (d === freqCode[freqTyped.length]) {
+                        freqTyped += d; hits++; combo++; flashVisualKey(`Digit${d}`, false); sfx.keyHit(combo);
+                        if (freqTyped.length >= freqCode.length) { step = 3; sfx.pianoNote(5); }
+                        renderMission();
+                    } else { misses++; combo = 0; flashVisualKey(e.code, true); sfx.error(); }
+                    updateLiveStats(hits, misses, combo);
+                } else if (step === 3) {
+                    if (e.code === 'Backspace') {
+                        glitches--; hits++; combo++; flashVisualKey('Backspace', false); sfx.keyHit(combo);
+                        if (glitches <= 0) { step = 4; sfx.pianoNote(6); }
+                        renderMission();
+                    } else if (KEY_MAP[e.code]) { misses++; combo = 0; flashVisualKey(e.code, true); sfx.error(); }
+                    updateLiveStats(hits, misses, combo);
+                } else if (step === 4) {
+                    if (!readyEnter) {
+                        const chars = Array.from(cmdStr);
+                        const expectedKey = findKeyForChar(chars[cmdIdx], state.lang);
+                        const shiftActive = isShiftCurrentlyActive(e);
+                        if (expectedKey && e.code === expectedKey.code && shiftActive === expectedKey.shift) {
+                            hits++; combo++; cmdIdx++; flashVisualKey(e.code, false); sfx.keyHit(combo);
+                            if (cmdIdx >= chars.length) { readyEnter = true; sfx.pianoNote(7); }
+                            renderMission();
+                        } else if (KEY_MAP[e.code]) {
+                            misses++; combo = 0; flashVisualKey(e.code, true); sfx.error();
+                            if (expectedKey && e.code === expectedKey.code && expectedKey.shift && !shiftActive) {
+                                showToast('ตัวอักษรนี้ต้องกด Shift ค้างไว้ด้วยนะ!', 1300);
+                            }
+                        }
+                        updateLiveStats(hits, misses, combo);
+                    } else if (e.code === 'Enter') {
+                        missions++; state.missionsDone++;
+                        hits++; combo++; flashVisualKey('Enter', false); sfx.fanfare();
+                        const st = missions >= 3 ? 3 : (missions === 2 ? 2 : 1);
+                        if (st > state.stations[7].stars) state.stations[7].stars = st;
+                        saveState();
+                        showToast(`🚀 ปล่อยจรวดภารกิจที่ ${missions} สำเร็จ! เตรียมภารกิจถัดไป!`, 1400);
+                        startMission();
+                    }
+                }
+            };
+
+            return () => {};
+        }
+
+        /* =========================================================================
+           14. SHOP, LICENSE PNG GENERATOR (1200x720 + HEATMAP) & PIANO PLAYGROUND
+           ========================================================================= */
+        function openShopModal() {
+            const stars = getTotalStars();
+            const grid = document.getElementById('shopGrid');
+            grid.innerHTML = '';
+            KEYCAP_THEMES.forEach(th => {
+                const unlocked = stars >= th.cost;
+                const active = state.keycapTheme === th.id;
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-2xl border-2 flex flex-col justify-between gap-2 ${active ? 'bg-violet-50 border-violet-500' : 'bg-white border-slate-200'}`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl">${th.icon}</span>
+                        <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
+                            ${th.cost === 0 ? 'ฟรี' : (unlocked ? 'ปลดล็อกแล้ว' : `ใช้ ${th.cost} ⭐`)}
+                        </span>
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-sm text-slate-900">${th.name}</div>
+                        <div class="text-xs text-slate-500">${th.desc}</div>
+                    </div>
+                    <button type="button" ${unlocked ? '' : 'disabled'} class="btn-3d w-full py-1.5 rounded-xl font-bold text-xs cursor-pointer ${active ? 'bg-violet-600 text-white border-b-violet-800' : (unlocked ? 'bg-blue-100 text-blue-900 border-b-blue-300' : 'bg-slate-100 text-slate-400 cursor-not-allowed')}">
+                        ${active ? '✓ กำลังใช้งาน' : (unlocked ? 'ใช้ธีมนี้' : `สะสมอีก ${th.cost - stars} ⭐`)}
+                    </button>
+                `;
+                if (unlocked) {
+                    card.querySelector('button').addEventListener('click', () => {
+                        sfx.keyHit(3); state.keycapTheme = th.id; saveState(); renderVisualKeyboard(); openShopModal();
+                    });
+                }
+                grid.appendChild(card);
+            });
+            openModal('shopModal');
+        }
+
+        function drawRadarChart(ctx, cx, cy, r) {
+            const labels = ['แป้นเหย้า', 'บน–ล่าง', 'Shift', 'คำสั่งพิเศษ', 'เลข/ลูกศร', 'คำศัพท์'];
+            const vals = [1, 2, 3, 4, 5, 6].map(id => Math.max(0.18, (state.stations[id].bestAcc || state.stations[id].stars * 30) / 100));
+            for (let k = 1; k <= 4; k++) {
+                const rad = (r * k) / 4;
+                ctx.beginPath();
+                for (let i = 0; i < 6; i++) {
+                    const a = (i * Math.PI) / 3 - Math.PI / 2;
+                    i === 0 ? ctx.moveTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad) : ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+                }
+                ctx.closePath(); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; ctx.stroke();
+            }
+            ctx.font = `bold ${Math.round(r * 0.16)}px Sarabun, sans-serif`;
+            ctx.fillStyle = '#1e3a8a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            for (let i = 0; i < 6; i++) {
+                const a = (i * Math.PI) / 3 - Math.PI / 2;
+                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+                ctx.strokeStyle = '#e2e8f0'; ctx.stroke();
+                ctx.fillText(labels[i], cx + Math.cos(a) * (r + 24), cy + Math.sin(a) * (r + 18));
+            }
+            ctx.beginPath();
+            vals.forEach((v, i) => {
+                const a = (i * Math.PI) / 3 - Math.PI / 2;
+                i === 0 ? ctx.moveTo(cx + Math.cos(a) * r * v, cy + Math.sin(a) * r * v) : ctx.lineTo(cx + Math.cos(a) * r * v, cy + Math.sin(a) * r * v);
+            });
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(37, 99, 235, 0.28)'; ctx.fill();
+            ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5; ctx.stroke();
+        }
+
+        function openLicenseModal() {
+            document.getElementById('licNameInput').value = state.studentName;
+            document.getElementById('licSchoolInput').value = state.schoolName;
+            const stars = getTotalStars();
+            document.getElementById('licRankText').textContent = stars >= 18 ? 'ปรมาจารย์พิมพ์สัมผัส 👑' : (stars >= 10 ? 'นักพิมพ์ระดับชำนาญ ⭐' : 'นักพิมพ์ฝึกหัด 🌱');
+            document.getElementById('licWpmText').textContent = `${state.maxWpm} WPM`;
+            document.getElementById('licStarsText').textContent = `${stars}/21`;
+
+            const picker = document.getElementById('mascotPicker');
+            picker.innerHTML = '';
+            MASCOTS.forEach(m => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `py-1.5 rounded-xl border-2 text-xl cursor-pointer ${state.mascot === m ? 'bg-emerald-50 border-emerald-500' : 'bg-white border-slate-200'}`;
+                btn.textContent = m;
+                btn.addEventListener('click', () => { sfx.keyHit(0); state.mascot = m; saveState(); openLicenseModal(); });
+                picker.appendChild(btn);
+            });
+
+            const rc = document.getElementById('radarPreview');
+            const rctx = rc.getContext('2d');
+            rctx.clearRect(0, 0, rc.width, rc.height);
+            drawRadarChart(rctx, 115, 102, 66);
+            openModal('licenseModal');
+        }
+
+        function downloadLicensePNG() {
+            state.studentName = document.getElementById('licNameInput').value.trim() || 'ยอดนักพิมพ์สัมผัสรุ่นจิ๋ว';
+            state.schoolName = document.getElementById('licSchoolInput').value.trim();
+            saveState();
+
+            const c = document.createElement('canvas');
+            c.width = 1200; c.height = 720;
+            const ctx = c.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, 1200, 720);
+            grad.addColorStop(0, '#eff6ff'); grad.addColorStop(1, '#dbeafe');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, 1200, 720);
+            ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 16; ctx.strokeRect(20, 20, 1160, 680);
+
+            ctx.fillStyle = '#1d4ed8'; ctx.fillRect(28, 28, 1144, 106);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 40px Sarabun, sans-serif';
+            ctx.fillText('🪪 ใบอนุญาตนักพิมพ์สัมผัส (KEYMASTER TYPING LICENSE)', 64, 95);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.roundRect(64, 165, 180, 180, 24); ctx.fill();
+            ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 4; ctx.stroke();
+            ctx.font = '104px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(state.mascot, 154, 260);
+
+            ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 42px Sarabun, sans-serif';
+            ctx.fillText(state.studentName, 275, 220);
+            if (state.schoolName) {
+                ctx.fillStyle = '#475569'; ctx.font = 'bold 24px Sarabun, sans-serif';
+                ctx.fillText(`โรงเรียน: ${state.schoolName}`, 275, 258);
+            }
+            const stars = getTotalStars();
+            ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 26px Sarabun, sans-serif';
+            ctx.fillText(`ความเร็วสูงสุด: ${state.maxWpm} WPM  •  ดาวสะสม: ⭐ ${stars}/21`, 275, 304);
+            ctx.fillStyle = '#059669';
+            ctx.fillText(`ภารกิจอวกาศสำเร็จ: 🚀 ${state.missionsDone} ภารกิจ`, 275, 342);
+
+            drawRadarChart(ctx, 975, 295, 115);
+
+            ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 22px Sarabun, sans-serif';
+            ctx.fillText('แผนที่ความแม่นยำปุ่มกด (Keyboard Heatmap): เขียว ≥90% | ส้ม 70–89% | แดง <70%', 64, 412);
+
+            const hmRows = [KB_ROWS[1], KB_ROWS[2], KB_ROWS[3].slice(1, 11)];
+            hmRows.forEach((row, rIdx) => {
+                row.forEach((code, cIdx) => {
+                    const kx = 64 + rIdx * 22 + cIdx * 56;
+                    const ky = 432 + rIdx * 54;
+                    const st = state.heatmap[code];
+                    let fill = '#e2e8f0', txt = '#475569';
+                    if (st && (st.hits + st.misses) > 0) {
+                        const acc = st.hits / (st.hits + st.misses);
+                        if (acc >= 0.9) { fill = '#10b981'; txt = '#ffffff'; }
+                        else if (acc >= 0.7) { fill = '#f59e0b'; txt = '#ffffff'; }
+                        else { fill = '#ef4444'; txt = '#ffffff'; }
+                    }
+                    ctx.fillStyle = fill;
+                    ctx.beginPath(); ctx.roundRect(kx, ky, 48, 44, 8); ctx.fill();
+                    ctx.fillStyle = txt; ctx.font = 'bold 20px Sarabun, sans-serif';
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    const ch = state.lang === 'th' ? KEY_MAP[code].th : KEY_MAP[code].en.toUpperCase();
+                    ctx.fillText(ch, kx + 24, ky + 22);
+                });
+            });
+
+            ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+            ctx.fillStyle = '#64748b'; ctx.font = '600 20px Sarabun, sans-serif';
+            ctx.fillText(`ออกโดย KeyMaster Academy • วันที่ ${new Date().toLocaleDateString('th-TH')}`, 64, 655);
+
+            try {
+                const a = document.createElement('a');
+                a.download = `keymaster-license-${Date.now()}.png`;
+                a.href = c.toDataURL('image/png');
+                a.click();
+                sfx.fanfare();
+            } catch (e) {}
+        }
+
+        // Free Playground (60FPS, <=40 particles, NO shadowBlur)
+        let pgAnimId = null, pgParticles = [], pgLetters = [];
+
+        function startPlayground() {
+            stopPlayground();
+            const canvas = document.getElementById('playgroundCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth || 720;
+            canvas.height = canvas.parentElement.clientHeight || 400;
+            pgParticles = []; pgLetters = [];
+
+            const loop = () => {
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.25)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                for (let i = pgParticles.length - 1; i >= 0; i--) {
+                    const p = pgParticles[i];
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.1; p.life -= 0.025;
+                    if (p.life <= 0) { pgParticles.splice(i, 1); continue; }
+                    ctx.globalAlpha = p.life; ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
+                }
+                for (let i = pgLetters.length - 1; i >= 0; i--) {
+                    const l = pgLetters[i];
+                    l.y -= 1.8; l.life -= 0.02;
+                    if (l.life <= 0) { pgLetters.splice(i, 1); continue; }
+                    ctx.globalAlpha = l.life; ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 42px Sarabun, sans-serif';
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(l.ch, l.x, l.y);
+                }
+                ctx.globalAlpha = 1;
+                pgAnimId = requestAnimationFrame(loop);
+            };
+            pgAnimId = requestAnimationFrame(loop);
+        }
+
+        function triggerPlaygroundBurst(ch, code) {
+            const canvas = document.getElementById('playgroundCanvas');
+            if (!canvas) return;
+            const x = 80 + Math.random() * (canvas.width - 160);
+            const y = 80 + Math.random() * (canvas.height - 160);
+            const hue = Math.random() * 360;
+            sfx.pianoNote(code.charCodeAt(code.length - 1));
+            pgLetters.push({ ch, x, y, life: 1 });
+            const allowed = Math.min(12, 40 - pgParticles.length);
+            for (let i = 0; i < allowed; i++) {
+                const a = (i / allowed) * Math.PI * 2;
+                pgParticles.push({ x, y, vx: Math.cos(a) * 4.5, vy: Math.sin(a) * 4.5, life: 1, color: `hsl(${hue}, 95%, 60%)` });
+            }
+        }
+
+        function stopPlayground() {
+            cancelAnimationFrame(pgAnimId);
+            pgAnimId = null;
+        }
+
+        function openSettingsModal() {
+            const sp = document.getElementById('switchPicker');
+            sp.innerHTML = '';
+            SWITCH_PROFILES.forEach(p => {
+                const active = state.switchProfile === p.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `p-2.5 rounded-xl border-2 text-left cursor-pointer ${active ? 'bg-blue-50 border-blue-500' : 'bg-white border-slate-200'}`;
+                btn.innerHTML = `<div class="font-extrabold text-xs text-blue-950">${p.name}</div><div class="text-[11px] text-slate-500">${p.desc}</div>`;
+                btn.addEventListener('click', () => {
+                    state.switchProfile = p.id; saveState(); sfx.keyHit(2); renderVisualKeyboard(); openSettingsModal();
+                });
+                sp.appendChild(btn);
+            });
+            const fcBtn = document.getElementById('btnToggleFingerColors');
+            fcBtn.textContent = state.fingerColorsOn ? 'เปิดอยู่' : 'ปิดอยู่';
+            fcBtn.className = state.fingerColorsOn
+                ? 'px-3 py-1.5 rounded-xl font-extrabold text-xs cursor-pointer bg-blue-600 text-white'
+                : 'px-3 py-1.5 rounded-xl font-extrabold text-xs cursor-pointer bg-slate-200 text-slate-700';
+            openModal('settingsModal');
+        }
+
+        /* =========================================================================
+           15. GLOBAL KEYBOARD LISTENERS (ZERO-BUG SHIFT) & INITIALIZATION
+           ========================================================================= */
+        function initApp() {
+            loadState();
+            updateHeaderUI();
+            renderHub();
+
+            // Track physical Shift held cleanly on keydown / keyup / blur
+            window.addEventListener('keydown', (e) => {
+                const tag = e.target?.tagName?.toUpperCase() || '';
+                if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+                if (e.getModifierState) {
+                    document.getElementById('capsWarning').classList.toggle('hidden', !e.getModifierState('CapsLock'));
+                }
+
+                // Handle Shift press without ever counting as an error
+                if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+                    if (!state.shiftHeld) {
+                        state.shiftHeld = true;
+                        updateKeyboardShiftLayer();
+                    }
+                    return;
+                }
+
+                // Ignore all other standalone modifiers
+                if (IGNORED_MODIFIERS.has(e.code)) {
+                    if (e.code === 'Tab') e.preventDefault();
+                    return;
+                }
+
+                // Playground mode
+                if (document.getElementById('playgroundModal').classList.contains('open')) {
+                    if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Backspace','Slash'].includes(e.code)) e.preventDefault();
+                    const ch = mapCodeToChar(e.code, isShiftCurrentlyActive(e), state.lang) || e.key;
+                    if (ch && ch.length === 1) triggerPlaygroundBurst(ch, e.code);
+                    return;
+                }
+
+                // Active Station Gameplay
+                if (state.currentStation && !state.isPaused && state.activeKeyHandler) {
+                    if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Backspace','Tab','Slash'].includes(e.code)) {
+                        e.preventDefault();
+                    }
+                    state.activeKeyHandler(e);
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+                    state.shiftHeld = false;
+                    updateKeyboardShiftLayer();
+                }
+            });
+
+            window.addEventListener('blur', () => {
+                if (state.shiftHeld || state.virtualShift) {
+                    state.shiftHeld = false;
+                    state.virtualShift = false;
+                    updateKeyboardShiftLayer();
+                }
+            });
+
+            // Header Controls
+            document.querySelectorAll('.lang-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    state.lang = b.dataset.lang; saveState(); sfx.keyHit(0);
+                    if (state.currentStation) enterStation(state.currentStation);
+                });
+            });
+            document.querySelectorAll('.grade-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    state.grade = b.dataset.grade; saveState(); sfx.keyHit(0);
+                    if (state.currentStation) enterStation(state.currentStation);
+                });
+            });
+            document.querySelectorAll('.fscale-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    state.fontScaleIdx = Number(b.dataset.fscale); saveState(); sfx.keyHit(0);
+                });
+            });
+
+            document.getElementById('btnLogoHub').addEventListener('click', () => { sfx.keyHit(0); goToHub(); });
+            document.getElementById('btnStageBack').addEventListener('click', () => { sfx.keyHit(0); goToHub(); });
+            document.getElementById('hubMasterCard').addEventListener('click', () => { sfx.keyHit(2); enterStation(7); });
+
+            document.getElementById('btnOpenShop').addEventListener('click', () => { sfx.keyHit(0); openShopModal(); });
+            document.getElementById('btnOpenLicense').addEventListener('click', () => { sfx.keyHit(0); openLicenseModal(); });
+            document.getElementById('btnDownloadLicense').addEventListener('click', downloadLicensePNG);
+            document.getElementById('btnOpenPlayground').addEventListener('click', () => { sfx.keyHit(0); openModal('playgroundModal'); startPlayground(); });
+            document.getElementById('btnOpenSettings').addEventListener('click', () => { sfx.keyHit(0); openSettingsModal(); });
+
+            document.getElementById('btnToggleFingerColors').addEventListener('click', () => {
+                state.fingerColorsOn = !state.fingerColorsOn; saveState(); renderVisualKeyboard(); openSettingsModal();
+            });
+
+            document.getElementById('btnToggleSound').addEventListener('click', () => {
+                state.soundOn = !state.soundOn; saveState();
+                if (state.soundOn) sfx.keyHit(0);
+            });
+
+            document.getElementById('btnFullscreen').addEventListener('click', () => {
+                try {
+                    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                    else document.exitFullscreen().catch(() => {});
+                } catch (e) {}
+            });
+
+            document.getElementById('btnResetAll').addEventListener('click', () => {
+                const btn = document.getElementById('btnResetAll');
+                if (state.resetStep === 0) {
+                    state.resetStep = 1;
+                    btn.textContent = '⚠️ กดอีกครั้งเพื่อยืนยันการล้างสถิติ';
+                    setTimeout(() => { state.resetStep = 0; btn.textContent = '🔄 ล้างสถิติสำหรับคาบเรียนถัดไป'; }, 3000);
+                } else {
+                    state.resetStep = 0;
+                    btn.textContent = '🔄 ล้างสถิติสำหรับคาบเรียนถัดไป';
+                    state.maxWpm = 0; state.missionsDone = 0; state.heatmap = {}; state.studentName = ''; state.schoolName = '';
+                    for (let i = 1; i <= 7; i++) state.stations[i] = { stars: 0, bestAcc: 0 };
+                    saveState(); closeModal('settingsModal'); goToHub();
+                }
+            });
+
+            document.getElementById('btnSumHub').addEventListener('click', () => { sfx.keyHit(0); goToHub(); });
+            document.getElementById('btnSumReplay').addEventListener('click', () => { sfx.keyHit(0); enterStation(state.currentStation); });
+            document.getElementById('btnSumNext').addEventListener('click', () => {
+                sfx.keyHit(0);
+                enterStation(state.currentStation < 7 ? state.currentStation + 1 : 1);
+            });
+
+            document.querySelectorAll('[data-close]').forEach(btn => {
+                btn.addEventListener('click', () => closeModal(btn.dataset.close));
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

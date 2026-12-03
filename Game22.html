@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Link ป.5: วิทยาการคำนวณ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun (ภาษาไทยหัวกลมอ่านง่าย) + Fredoka (ภาษาอังกฤษชัดเจน) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --scale: 1;
+            /* ธีมเริ่มต้น: ห้องเรียนฟ้า-ขาว (Clean White & Blue Arcade) */
+            --bg-main: #eef6ff;
+            --bg-grad-1: #e0f2fe;
+            --bg-grad-2: #f8fbff;
+            --bg-dot: rgba(37, 99, 235, 0.11);
+            --surface: #ffffff;
+            --surface-soft: #f0f9ff;
+            --border-color: #bfdbfe;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --accent: #2563eb;
+            --accent-dark: #1d4ed8;
+            --accent-light: #dbeafe;
+            --banner-from: #2563eb;
+            --banner-to: #0284c7;
+            --tile-bg: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+            --tile-border: #93c5fd;
+            --tile-shadow: #3b82f6;
+            --tile-solved-bg: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+            --tile-solved-border: #059669;
+            --tile-solved-text: #ffffff;
+            --wheel-bg: rgba(255, 255, 255, 0.88);
+            --wheel-ring: #93c5fd;
+            --node-bg: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+            --node-border: #3b82f6;
+            --node-text: #1e3a8a;
+            --node-active-bg: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+            --node-active-text: #ffffff;
+            --line-stroke: #2563eb;
+        }
+
+        /* ธีม 2: คาเฟ่อบอุ่น (Warm Café) */
+        body.theme-cafe {
+            --bg-main: #f5e6d3;
+            --bg-grad-1: #f7ead9;
+            --bg-grad-2: #e9d2b5;
+            --bg-dot: rgba(146, 64, 14, 0.08);
+            --surface: #fffbf5;
+            --surface-soft: #fef3e2;
+            --border-color: #e6c79c;
+            --text-main: #451a03;
+            --text-muted: #78350f;
+            --accent: #c25938;
+            --accent-dark: #9a3412;
+            --accent-light: #ffedd5;
+            --banner-from: #b45309;
+            --banner-to: #c25938;
+            --tile-bg: linear-gradient(180deg, #ffffff 0%, #fef3e2 100%);
+            --tile-border: #d9a066;
+            --tile-shadow: #b45309;
+            --tile-solved-bg: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+            --tile-solved-border: #b45309;
+            --tile-solved-text: #ffffff;
+            --wheel-bg: rgba(255, 251, 245, 0.88);
+            --wheel-ring: #d9a066;
+            --node-bg: linear-gradient(180deg, #ffffff 0%, #fff7ed 100%);
+            --node-border: #c25938;
+            --node-text: #7c2d12;
+            --node-active-bg: linear-gradient(180deg, #ea580c 0%, #c2410c 100%);
+            --node-active-text: #ffffff;
+            --line-stroke: #c25938;
+        }
+
+        body {
+            font-family: 'Sarabun', 'TH Sarabun New', sans-serif;
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(circle at 18px 18px, var(--bg-dot) 1.5px, transparent 0),
+                linear-gradient(160deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 100%);
+            background-size: 34px 34px, 100% 100%;
+            color: var(--text-main);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', 'Sarabun', sans-serif;
+        }
+
+        .themed-card {
+            background-color: var(--surface);
+            border-color: var(--border-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .themed-banner {
+            background: linear-gradient(90deg, var(--banner-from), var(--banner-to));
+        }
+
+        /* กระเบื้องตารางอักษรไขว้ 3D */
+        .cw-tile {
+            width: calc(2.75rem * var(--scale));
+            height: calc(2.75rem * var(--scale));
+            font-size: calc(1.35rem * var(--scale));
+            background: var(--tile-bg);
+            border: 2px solid var(--tile-border);
+            border-bottom: 4px solid var(--tile-shadow);
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            position: relative;
+        }
+        @media (min-width: 768px) {
+            .cw-tile {
+                width: calc(3.25rem * var(--scale));
+                height: calc(3.25rem * var(--scale));
+                font-size: calc(1.65rem * var(--scale));
+            }
+        }
+        .cw-tile.compact-tile {
+            width: calc(2.25rem * var(--scale));
+            height: calc(2.25rem * var(--scale));
+            font-size: calc(1.15rem * var(--scale));
+        }
+        @media (min-width: 768px) {
+            .cw-tile.compact-tile {
+                width: calc(2.65rem * var(--scale));
+                height: calc(2.65rem * var(--scale));
+                font-size: calc(1.35rem * var(--scale));
+            }
+        }
+        .cw-tile.focused-word {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35);
+            border-color: var(--accent);
+        }
+        body.theme-cafe .cw-tile.focused-word {
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.4);
+        }
+        .cw-tile.solved {
+            background: var(--tile-solved-bg);
+            border-color: var(--tile-solved-border);
+            border-bottom-color: var(--tile-solved-border);
+            color: var(--tile-solved-text);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.18);
+        }
+        .cw-tile.hinted {
+            background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+            border-color: #f59e0b;
+            border-bottom-color: #d97706;
+            color: #92400e;
+        }
+
+        @keyframes flipPop {
+            0% { transform: scale(0.75) rotateX(65deg); }
+            60% { transform: scale(1.12) rotateX(-10deg); }
+            100% { transform: scale(1) rotateX(0deg); }
+        }
+        .anim-flip {
+            animation: flipPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* วงล้อตัวอักษร (Letter Wheel) */
+        .wheel-container {
+            width: 230px;
+            height: 230px;
+            background: var(--wheel-bg);
+            border: 4px solid var(--wheel-ring);
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1), inset 0 2px 10px rgba(255,255,255,0.8);
+            touch-action: none;
+            position: relative;
+        }
+        @media (min-width: 640px) {
+            .wheel-container {
+                width: 264px;
+                height: 264px;
+            }
+        }
+
+        .wheel-node {
+            width: calc(3.4rem * var(--scale));
+            height: calc(3.4rem * var(--scale));
+            font-size: calc(1.5rem * var(--scale));
+            background: var(--node-bg);
+            border: 3px solid var(--node-border);
+            border-bottom-width: 5px;
+            color: var(--node-text);
+            border-radius: 9999px;
+            position: absolute;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease, color 0.15s ease;
+            z-index: 10;
+            touch-action: none;
+        }
+        .wheel-node.selected {
+            background: var(--node-active-bg);
+            color: var(--node-active-text);
+            border-color: var(--accent-dark);
+            transform: translate(-50%, -50%) scale(1.14);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+        }
+        .wheel-node:hover:not(.selected) {
+            transform: translate(-50%, -50%) scale(1.06);
+        }
+
+        /* แอนิเมชันสั่นเมื่อคำไม่ถูกต้อง */
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+        .anim-shake {
+            animation: shakeX 0.35s ease-in-out;
+        }
+
+        /* ปุ่ม 3D กดยุบ */
+        .btn-3d {
+            border-bottom-width: 3px;
+            transition: transform 0.1s ease, border-bottom-width 0.1s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+        }
+
+        .hint-text-scale {
+            font-size: calc(0.92rem * var(--scale));
+        }
+
+        /* ลายพื้นหลังเฉพาะธีม */
+        .cafe-bg-motifs { display: none; }
+        body.theme-cafe .cafe-bg-motifs { display: block; }
+        body.theme-cafe .arcade-bg-motifs { display: none; }
+
+        /* Scrollbar เฉพาะใน Modal */
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 99px; }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col relative">
+
+    <!-- Canvas Confetti สำหรับฉลองผ่านด่าน -->
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- ลายพื้นหลังธีม 1: ห้องเรียนฟ้า-ขาว -->
+    <div class="arcade-bg-motifs fixed inset-0 pointer-events-none z-0 opacity-40 overflow-hidden">
+        <svg class="absolute top-20 left-8 w-14 h-14 text-sky-300" viewBox="0 0 64 64" fill="currentColor"><rect x="12" y="12" width="40" height="40" rx="12" transform="rotate(15 32 32)"/></svg>
+        <svg class="absolute bottom-14 right-10 w-20 h-20 text-blue-200" viewBox="0 0 64 64" fill="currentColor"><circle cx="32" cy="32" r="24"/></svg>
+        <svg class="absolute bottom-24 left-12 w-12 h-12 text-amber-200" viewBox="0 0 64 64" fill="currentColor"><polygon points="32,6 60,54 4,54"/></svg>
+    </div>
+
+    <!-- ลายพื้นหลังธีม 2: คาเฟ่อบอุ่น (Inline SVG กาแฟและคัพเค้ก) -->
+    <div class="cafe-bg-motifs fixed inset-0 pointer-events-none z-0 opacity-20 overflow-hidden text-amber-900">
+        <svg class="absolute top-24 left-10 w-20 h-20" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M14 26h28v16a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10V26z"/>
+            <path d="M42 30h6a5 5 0 0 1 0 10h-6"/><path d="M10 54h36"/>
+            <path d="M22 18c0-4 4-4 4-8M30 18c0-4 4-4 4-8"/>
+        </svg>
+        <svg class="absolute bottom-16 right-12 w-20 h-20" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 36h28l-4 18H22l-4-18z"/>
+            <path d="M16 36c0-8 7-12 16-12s16 4 16 12"/>
+            <circle cx="32" cy="18" r="4"/>
+        </svg>
+        <svg class="absolute top-1/2 right-8 w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M14 26h28v16a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10V26z"/>
+            <path d="M42 30h6a5 5 0 0 1 0 10h-6"/>
+        </svg>
+    </div>
+
+    <!-- ==================== 1. TOP CONTROL BAR ==================== -->
+    <header class="themed-card border-b-2 px-3 py-1.5 sm:px-5 sm:py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 shadow-sm z-20">
+        <!-- โลโก้และชื่อเกม -->
+        <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-400 text-white flex items-center justify-center shadow-md shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/>
+                    <line x1="10.7" y1="7.2" x2="6.3" y2="15.8"/><line x1="13.3" y1="7.2" x2="17.7" y2="15.8"/><line x1="7.5" y1="18" x2="16.5" y2="18"/>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center gap-1.5">
+                    <h1 class="font-extrabold text-sm sm:text-lg leading-tight tracking-tight">Word Link ป.5</h1>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-extrabold bg-blue-100 text-blue-800 border border-blue-200">
+                        ว 4.2 ป.5/1–4
+                    </span>
+                </div>
+                <p class="text-[11px] opacity-70 font-semibold hidden lg:block">เกมเชื่อมตัวอักษรฝึกตรรกะและคำศัพท์ วิทยาการคำนวณ ป.5</p>
+            </div>
+        </div>
+
+        <!-- ปุ่มควบคุมกลางและขวา -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <!-- สลับภาษา -->
+            <div class="inline-flex rounded-xl border-2 border-blue-200 bg-slate-100 p-0.5" role="group">
+                <button id="btnLangEN" type="button" class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-blue-600 text-white transition cursor-pointer">🇬🇧 อังกฤษ</button>
+                <button id="btnLangTH" type="button" class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-blue-900 transition cursor-pointer">🇹🇭 ไทย</button>
+            </div>
+
+            <!-- เลือกด่าน -->
+            <select id="levelSelect" aria-label="เลือกด่าน"
+                class="bg-white text-slate-800 font-bold text-xs sm:text-sm rounded-xl border-2 border-blue-200 px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-400 cursor-pointer max-w-[155px] sm:max-w-[200px]">
+            </select>
+
+            <!-- ปุ่มสุ่มด่านไม่ซ้ำ -->
+            <button id="btnRandomLevel" type="button" title="สุ่มด่านไม่ซ้ำ (Endless Random)"
+                class="btn-3d px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border-2 border-indigo-200 border-b-indigo-400 font-extrabold text-xs sm:text-sm cursor-pointer">
+                🎲 <span class="hidden sm:inline">สุ่มด่าน</span>
+            </button>
+
+            <!-- หีบคำโบนัส -->
+            <button id="btnBonusChest" type="button" title="หีบคำโบนัส (สะสมครบ 3 คำ รับ +50 เหรียญ)"
+                class="btn-3d px-2.5 py-1 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 border-2 border-purple-200 border-b-purple-400 font-extrabold text-xs sm:text-sm flex items-center gap-1 cursor-pointer">
+                <span>🎁</span><span id="bonusChestText">0/3</span>
+            </button>
+
+            <!-- เหรียญสะสม -->
+            <div class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-900 border-2 border-amber-300 font-extrabold text-xs sm:text-sm flex items-center gap-1 shadow-xs" title="เหรียญสะสมสำหรับใช้ตัวช่วย">
+                <span>🪙</span><span id="coinsText">150</span>
+            </div>
+
+            <!-- ปรับขนาดตัวอักษร 3 ระดับ -->
+            <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-xl border-2 border-blue-200">
+                <button type="button" data-scale="0" class="scale-btn px-1.5 py-0.5 rounded-lg text-xs font-extrabold text-slate-600 cursor-pointer">ก-</button>
+                <button type="button" data-scale="1" class="scale-btn px-1.5 py-0.5 rounded-lg text-xs font-extrabold bg-blue-600 text-white cursor-pointer">ก</button>
+                <button type="button" data-scale="2" class="scale-btn px-1.5 py-0.5 rounded-lg text-xs font-extrabold text-slate-600 cursor-pointer">ก+</button>
+            </div>
+
+            <!-- สลับธีม ฟ้า-ขาว / คาเฟ่ -->
+            <button id="btnThemeToggle" type="button" title="สลับธีม ห้องเรียนฟ้า-ขาว / คาเฟ่อบอุ่น"
+                class="btn-3d px-2.5 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-300 border-b-amber-500 font-extrabold text-xs cursor-pointer">
+                <span id="themeIcon">☕</span>
+            </button>
+
+            <!-- คู่มือตัวชี้วัด -->
+            <button id="btnCurriculum" type="button" title="คู่มือตัวชี้วัด ว 4.2 ป.5"
+                class="btn-3d px-2.5 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border-2 border-sky-200 border-b-sky-400 font-extrabold text-xs cursor-pointer">
+                📖 <span class="hidden xl:inline">ตัวชี้วัด</span>
+            </button>
+
+            <!-- เสียง & เต็มจอ -->
+            <button id="btnSound" type="button" title="เปิด/ปิดเสียง"
+                class="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border-2 border-blue-200 flex items-center justify-center cursor-pointer">
+                <span id="soundIcon">🔊</span>
+            </button>
+            <button id="btnFullscreen" type="button" title="ขยายเต็มหน้าจอ"
+                class="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border-2 border-blue-200 flex items-center justify-center cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+                    <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== 2. CATEGORY & SMART HINT BANNER ==================== -->
+    <section class="themed-banner text-white px-4 py-2 sm:px-6 shrink-0 shadow-md z-10">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- ป้ายด่าน หมวดหมู่ และตัวชี้วัด -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span id="levelBadge" class="px-2.5 py-0.5 rounded-xl bg-white text-slate-900 font-extrabold text-xs sm:text-sm shadow-xs">
+                    ด่านที่ 1
+                </span>
+                <span id="diffBadge" class="px-2.5 py-0.5 rounded-full bg-white/20 border border-white/35 font-bold text-xs">
+                    🌱 ระดับ 1: เริ่มต้น (3 อักษร)
+                </span>
+                <span id="catBadge" class="px-2.5 py-0.5 rounded-lg bg-black/20 font-bold text-xs">
+                    🧩 ตรรกะและคำศัพท์
+                </span>
+                <span id="indBadge" class="px-2 py-0.5 rounded-lg bg-black/25 border border-white/20 font-bold text-[11px]">
+                    ว 4.2 ป.5/1
+                </span>
+            </div>
+
+            <!-- คำใบ้ความหมายภาษาไทยของคำที่กำลังเลือกบนตาราง -->
+            <div class="flex items-center gap-2 bg-white/15 backdrop-blur-xs border border-white/25 rounded-xl px-3 py-1 max-w-full">
+                <span class="text-amber-300 font-extrabold text-xs sm:text-sm shrink-0">💡 คำใบ้:</span>
+                <span id="activeHintText" class="hint-text-scale font-bold text-white truncate max-w-[220px] sm:max-w-[380px]">
+                    คลิกช่องบนตารางเพื่อดูคำใบ้ความหมาย
+                </span>
+                <button id="btnCycleHint" type="button" title="เปลี่ยนไปดูคำใบ้คำถัดไป"
+                    class="px-2 py-0.5 rounded-lg bg-white text-slate-900 hover:bg-amber-100 font-extrabold text-[11px] shrink-0 cursor-pointer transition">
+                    เปลี่ยนคำใบ้ ↻
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. MAIN PLAY AREA (2-Column Balanced Split) ==================== -->
+    <main class="flex-1 min-h-0 max-w-7xl w-full mx-auto px-3 py-2.5 sm:px-6 sm:py-3 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 z-10">
+
+        <!-- ฝั่งซ้าย: ตารางอักษรไขว้ (Crossword Grid) + แถบคำศัพท์ที่ค้นพบ -->
+        <section class="md:col-span-7 themed-card rounded-3xl border-2 shadow-md p-3 sm:p-4 flex flex-col justify-between min-h-0 overflow-hidden">
+            <div class="flex items-center justify-between border-b border-slate-200/70 pb-1.5 shrink-0">
+                <span class="text-xs sm:text-sm font-extrabold opacity-80">
+                    🧩 ตารางอักษรไขว้ (คลิกที่ช่องเพื่อดูคำใบ้คำนั้น)
+                </span>
+                <span id="wordsProgressBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                    ค้นพบแล้ว 0/2 คำ
+                </span>
+            </div>
+
+            <!-- ตารางอักษรไขว้ตรงกลาง -->
+            <div class="flex-1 min-h-0 flex items-center justify-center p-2 overflow-hidden">
+                <div id="crosswordGrid" class="grid gap-1.5 sm:gap-2">
+                    <!-- สร้างโดย JS -->
+                </div>
+            </div>
+
+            <!-- แถบคำศัพท์ที่ค้นพบในด่านนี้ + ปุ่มฟังเสียง -->
+            <div class="border-t border-slate-200/70 pt-2 shrink-0">
+                <div class="text-[11px] font-extrabold opacity-70 mb-1">📖 คำศัพท์ที่ค้นพบในด่านนี้:</div>
+                <div id="discoveredWordsBar" class="custom-scroll flex items-center gap-1.5 overflow-x-auto pb-1 min-h-[34px]">
+                    <span class="text-xs opacity-50 italic">ลากเส้นเชื่อมตัวอักษรเพื่อค้นหาคำศัพท์แรก...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ฝั่งขวา: แถบพรีวิวคำ + วงล้อเชื่อมตัวอักษร (Drag + Click) + ปุ่มตัวช่วย -->
+        <section class="md:col-span-5 themed-card rounded-3xl border-2 shadow-md p-3 sm:p-4 flex flex-col items-center justify-between min-h-0 relative overflow-hidden">
+            <!-- ข้อความแจ้งเตือนสถานะสั้นๆ -->
+            <div id="feedbackBanner" class="text-xs sm:text-sm font-extrabold opacity-80 text-center min-h-[20px]">
+                ลากเส้นเชื่อมตัวอักษร หรือคลิกทีละตัวแล้วกดส่งคำ!
+            </div>
+
+            <!-- แถบพรีวิวคำที่กำลังเชื่อม + ปุ่มส่งคำ/ล้าง (สำหรับโหมดคลิก) -->
+            <div class="flex items-center justify-center gap-2 my-1 min-h-[44px]">
+                <div id="wordPreviewPill"
+                    class="font-display px-5 py-1.5 rounded-2xl bg-blue-600 text-white font-extrabold text-xl sm:text-2xl tracking-widest shadow-md min-w-[110px] text-center opacity-0 scale-90 transition-all duration-150">
+                </div>
+                <button id="btnSubmitClick" type="button"
+                    class="hidden btn-3d px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white border-b-emerald-700 font-extrabold text-xs sm:text-sm cursor-pointer">
+                    ✓ ส่งคำ
+                </button>
+                <button id="btnClearClick" type="button"
+                    class="hidden btn-3d px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 border-b-slate-400 font-extrabold text-xs sm:text-sm cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- วงล้อตัวอักษรพร้อม SVG เส้นเชื่อม -->
+            <div class="relative flex items-center justify-center my-1">
+                <div id="letterWheel" class="wheel-container rounded-full select-none">
+                    <!-- SVG วาดเส้นเชื่อมระหว่างปุ่มและตามนิ้ว/เมาส์ -->
+                    <svg id="wheelSvg" class="absolute inset-0 w-full h-full pointer-events-none z-0">
+                        <polyline id="wheelLine" points="" fill="none" stroke="var(--line-stroke)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+                        <line id="wheelLiveLine" x1="0" y1="0" x2="0" y2="0" stroke="var(--line-stroke)" stroke-width="8" stroke-linecap="round" opacity="0.6" class="hidden"/>
+                    </svg>
+                    <!-- จุดกลางวงล้อ -->
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div class="w-10 h-10 rounded-full border-2 border-dashed border-slate-300/70 opacity-60"></div>
+                    </div>
+                    <!-- ปุ่มตัวอักษรสร้างโดย JS -->
+                    <div id="wheelNodesLayer" class="absolute inset-0"></div>
+                </div>
+            </div>
+
+            <!-- แถบปุ่มด้านล่างวงล้อ: แว่นขยายเปิด 1 ช่อง (ซ้าย) และ ปุ่มสลับตำแหน่ง (ขวา) -->
+            <div class="w-full flex items-center justify-between gap-2 pt-1">
+                <button id="btnHintCell" type="button"
+                    class="btn-3d flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-300 border-b-amber-500 font-extrabold text-xs sm:text-sm cursor-pointer shadow-xs">
+                    <span class="text-base">🔍</span>
+                    <div class="text-left leading-tight">
+                        <div>เปิด 1 ช่อง</div>
+                        <div id="hintCostLabel" class="text-[10px] text-amber-800">ใช้ 25 🪙</div>
+                    </div>
+                </button>
+
+                <button id="btnShuffle" type="button"
+                    class="btn-3d flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-950 border-2 border-sky-300 border-b-sky-500 font-extrabold text-xs sm:text-sm cursor-pointer shadow-xs">
+                    <span class="text-base">🔀</span>
+                    <span>สลับตัวอักษร</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== 4. LEVEL CLEAR MODAL ==================== -->
+    <div id="levelClearModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="bg-white text-slate-800 rounded-3xl border-2 border-blue-200 max-w-lg w-full p-5 sm:p-6 shadow-2xl">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-100 border-2 border-emerald-200 mx-auto flex items-center justify-center text-3xl mb-2">
+                🏆
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-center text-emerald-700">ผ่านด่านสำเร็จ!</h2>
+            <p id="clearSubtitle" class="text-xs sm:text-sm text-center text-slate-500 font-bold mt-0.5">
+                รับโบนัสผ่านด่าน +30 🪙 เหรียญ
+            </p>
+
+            <!-- สรุปคำศัพท์ที่ได้เรียนรู้ในด่านนี้ -->
+            <div class="mt-3.5 bg-blue-50 border-2 border-blue-200 rounded-2xl p-3 max-h-[210px] overflow-y-auto custom-scroll">
+                <div class="text-xs font-extrabold text-blue-800 mb-2">🎓 คำศัพท์ที่พิชิตได้ในด่านนี้:</div>
+                <div id="clearWordsList" class="space-y-1.5"></div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-2 gap-2.5">
+                <button id="btnModalRandom" type="button"
+                    class="btn-3d py-2.5 px-4 rounded-2xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 border-2 border-indigo-200 border-b-indigo-400 font-extrabold text-sm cursor-pointer">
+                    🎲 สุ่มด่านต่อไป
+                </button>
+                <button id="btnModalNext" type="button"
+                    class="btn-3d py-2.5 px-4 rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 text-white border-b-blue-800 font-extrabold text-sm cursor-pointer shadow-md">
+                    ด่านถัดไป ➡️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. BONUS WORDS MODAL ==================== -->
+    <div id="bonusModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="bg-white text-slate-800 rounded-3xl border-2 border-purple-200 max-w-md w-full p-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b pb-2.5">
+                <h3 class="font-extrabold text-purple-900 text-base sm:text-lg">🎁 หีบคำโบนัส (Bonus Words)</h3>
+                <button id="closeBonusModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-extrabold cursor-pointer">✕</button>
+            </div>
+            <p class="text-xs text-slate-600 font-semibold mt-2">
+                หากผสมคำที่มีความหมายจริงแต่ไม่ได้อยู่บนตาราง ระบบจะเก็บลงหีบนี้ สะสมครบทุก 3 คำ รับรางวัล <strong>+50 🪙 เหรียญ</strong>!
+            </p>
+            <div id="bonusWordsList" class="mt-3 flex flex-wrap gap-1.5 min-h-[60px] p-3 bg-purple-50 rounded-2xl border border-purple-200"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. CURRICULUM MODAL ==================== -->
+    <div id="curriculumModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="bg-white text-slate-800 rounded-3xl border-2 border-blue-200 max-w-xl w-full p-5 sm:p-6 shadow-2xl max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between border-b pb-2.5">
+                <div>
+                    <h3 class="font-extrabold text-blue-950 text-base sm:text-lg">📖 ตัวชี้วัด วิทยาการคำนวณ ป.5 & สถิติ</h3>
+                    <p id="statsSummaryText" class="text-xs text-slate-500 font-bold">ผ่านแล้ว 0 ด่าน • สะสม 0 คำ</p>
+                </div>
+                <button id="closeCurriculumModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-extrabold cursor-pointer">✕</button>
+            </div>
+            <div class="custom-scroll overflow-y-auto py-3 space-y-2 text-xs sm:text-sm">
+                <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200">
+                    <div class="font-extrabold text-blue-900">🧩 ว 4.2 ป.5/1 — เหตุผลเชิงตรรกะ</div>
+                    <p class="text-slate-700 mt-0.5">ฝึกวิเคราะห์เงื่อนไขของจำนวนช่องและตัวอักษรจุดตัดในตารางอักษรไขว้เพื่อคาดการณ์คำตอบ</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-violet-50 border border-violet-200">
+                    <div class="font-extrabold text-violet-900">🐱 ว 4.2 ป.5/2 — ออกแบบลำดับและแก้ข้อผิดพลาด</div>
+                    <p class="text-slate-700 mt-0.5">ทดลองจัดเรียงลำดับตัวอักษร ตรวจสอบผลลัพธ์ และปรับแก้เมื่อคำไม่ลงล็อก พร้อมคำศัพท์การเขียนโปรแกรม</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-cyan-50 border border-cyan-200">
+                    <div class="font-extrabold text-cyan-900">🌐 ว 4.2 ป.5/3 — การใช้อินเทอร์เน็ตอย่างปลอดภัย</div>
+                    <p class="text-slate-700 mt-0.5">เรียนรู้คำศัพท์เครือข่าย อินเทอร์เน็ต และความปลอดภัยไซเบอร์ผ่านการเชื่อมคำ</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                    <div class="font-extrabold text-emerald-900">📊 ว 4.2 ป.5/4 — ข้อมูล สารสนเทศ และคำศัพท์รอบตัว</div>
+                    <p class="text-slate-700 mt-0.5">จำแนกหมวดหมู่ข้อมูล ซอฟต์แวร์ และคำศัพท์พื้นฐาน ป.5 ทั้งภาษาอังกฤษและภาษาไทย</p>
+                </div>
+            </div>
+            <div class="pt-2.5 border-t flex justify-between items-center">
+                <button id="btnResetStats" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer">
+                    รีเซ็ตความก้าวหน้า
+                </button>
+                <button id="btnOkCurriculum" type="button" class="btn-3d px-5 py-1.5 rounded-xl bg-blue-600 text-white border-b-blue-800 font-extrabold text-sm cursor-pointer">
+                    กลับสู่เกม
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT GAME ENGINE ==================== -->
+    <script>
+        /**
+         * 1. คลังด่านเกมที่ตรวจสอบพิกัดทางคณิตศาสตร์ครบ 100% (45 ด่าน: อังกฤษ 30 ด่าน + ไทย 15 ด่าน)
+         */
+        const DIFF_LABELS = {
+            1: '🌱 ระดับ 1: เริ่มต้น (3 อักษร)',
+            2: '⚡ ระดับ 2: พื้นฐาน (4 อักษร)',
+            3: '🔥 ระดับ 3: ก้าวหน้า (5 อักษร)',
+            4: '👑 ระดับ 4: ท้าทาย (6 อักษร)'
+        };
+
+        const LEVELS_DB = [
+            // ===================== ENGLISH LEVELS (30 ด่าน) =====================
+            {
+                id: 'EN-01', lang: 'en', difficulty: 1, category: 'คำศัพท์เริ่มต้น ป.5', indicator: 'ว 4.2 ป.5/1',
+                letters: ['O','P','T'],
+                words: [
+                    { word: 'TOP', row: 1, col: 0, dir: 'H', meaning: 'ด้านบน / ยอดสุด', hint: 'ตำแหน่งบนสุดหรือยอดสุด' },
+                    { word: 'POT', row: 0, col: 1, dir: 'V', meaning: 'หม้อทำอาหาร', hint: 'ภาชนะทรงกลมสำหรับต้มอาหาร' }
+                ],
+                bonus: ['OPT']
+            },
+            {
+                id: 'EN-02', lang: 'en', difficulty: 1, category: 'สัตว์และการกระทำ', indicator: 'ว 4.2 ป.5/1',
+                letters: ['C','A','T'],
+                words: [
+                    { word: 'CAT', row: 1, col: 0, dir: 'H', meaning: 'แมว', hint: 'สัตว์เลี้ยงขี้อ้อน ร้องเหมียวๆ' },
+                    { word: 'ACT', row: 0, col: 0, dir: 'V', meaning: 'การกระทำ / แสดง', hint: 'การแสดงบทบาทหรือการกระทำ' }
+                ],
+                bonus: []
+            },
+            {
+                id: 'EN-03', lang: 'en', difficulty: 1, category: 'การขนส่ง (Transport)', indicator: 'ว 4.2 ป.5/4',
+                letters: ['B','U','S'],
+                words: [
+                    { word: 'BUS', row: 1, col: 0, dir: 'H', meaning: 'รถบัส / รถโดยสาร', hint: 'รถโดยสารขนาดใหญ่บรรทุกได้หลายคน' },
+                    { word: 'SUB', row: 0, col: 1, dir: 'V', meaning: 'เรือดำน้ำ / ย่อย', hint: 'คำย่อของเรือดำน้ำ (Submarine)' }
+                ],
+                bonus: []
+            },
+            {
+                id: 'EN-04', lang: 'en', difficulty: 1, category: 'อินเทอร์เน็ตและตัวเลข', indicator: 'ว 4.2 ป.5/3',
+                letters: ['N','E','T'],
+                words: [
+                    { word: 'NET', row: 1, col: 0, dir: 'H', meaning: 'เครือข่าย / ตาข่าย', hint: 'คำสั้นๆ ของอินเทอร์เน็ต (Internet)' },
+                    { word: 'TEN', row: 0, col: 1, dir: 'V', meaning: 'เลขสิบ (10)', hint: 'จำนวนตัวเลขที่มากกว่า 9 อยู่ 1' }
+                ],
+                bonus: []
+            },
+            {
+                id: 'EN-05', lang: 'en', difficulty: 1, category: 'ศิลปะและสัตว์', indicator: 'ว 4.2 ป.5/4',
+                letters: ['A','R','T'],
+                words: [
+                    { word: 'ART', row: 0, col: 0, dir: 'H', meaning: 'ศิลปะ', hint: 'วิชาวาดภาพและสร้างสรรค์ผลงาน' },
+                    { word: 'TAR', row: 0, col: 2, dir: 'V', meaning: 'ยางมะตอย', hint: 'วัสดุสีดำที่ใช้ปูพื้นถนน' },
+                    { word: 'RAT', row: 2, col: 2, dir: 'H', meaning: 'หนู', hint: 'สัตว์ฟันแทะตัวเล็กที่แมวชอบจับ' }
+                ],
+                bonus: []
+            },
+            {
+                id: 'EN-06', lang: 'en', difficulty: 2, category: 'สัตว์ (Animals)', indicator: 'ว 4.2 ป.5/4',
+                letters: ['C','A','T','S'],
+                words: [
+                    { word: 'CATS', row: 1, col: 0, dir: 'H', meaning: 'แมวหลายตัว', hint: 'สัตว์เลี้ยงร้องเหมียวๆ หลายตัว' },
+                    { word: 'ACT', row: 0, col: 0, dir: 'V', meaning: 'การกระทำ', hint: 'การแสดงหรือการลงมือทำ' },
+                    { word: 'SAT', row: 1, col: 3, dir: 'V', meaning: 'นั่งลง (อดีต)', hint: 'กริยาช่อง 2 ของคำว่า Sit (นั่ง)' },
+                    { word: 'CAT', row: 3, col: 1, dir: 'H', meaning: 'แมว 1 ตัว', hint: 'สัตว์เลี้ยงขี้อ้อน 1 ตัว' }
+                ],
+                bonus: ['CAST', 'ACTS']
+            },
+            {
+                id: 'EN-07', lang: 'en', difficulty: 2, category: 'อวกาศและศิลปะ', indicator: 'ว 4.2 ป.5/4',
+                letters: ['S','T','A','R'],
+                words: [
+                    { word: 'STAR', row: 0, col: 0, dir: 'H', meaning: 'ดวงดาว', hint: 'แสงสว่างระยิบระยับบนท้องฟ้ากลางคืน' },
+                    { word: 'RAT', row: 0, col: 3, dir: 'V', meaning: 'หนู', hint: 'สัตว์ฟันแทะตัวเล็ก' },
+                    { word: 'ART', row: 2, col: 1, dir: 'H', meaning: 'ศิลปะ', hint: 'งานวาดภาพและงานปั้น' },
+                    { word: 'ARTS', row: 2, col: 1, dir: 'V', meaning: 'แขนงศิลปะ', hint: 'ศิลปะหลายแขนง (พหูพจน์)' }
+                ],
+                bonus: ['SAT', 'TAR', 'RATS']
+            },
+            {
+                id: 'EN-08', lang: 'en', difficulty: 2, category: 'ตรรกะและขั้นตอนวิธี', indicator: 'ว 4.2 ป.5/1',
+                letters: ['L','O','O','P'],
+                words: [
+                    { word: 'LOOP', row: 1, col: 0, dir: 'H', meaning: 'การวนซ้ำ', hint: 'การทำงานซ้ำๆ วนไปตามเงื่อนไขในโปรแกรม' },
+                    { word: 'POOL', row: 1, col: 3, dir: 'V', meaning: 'สระว่ายน้ำ', hint: 'บ่อน้ำสำหรับว่ายน้ำออกกำลังกาย' },
+                    { word: 'POLO', row: 3, col: 2, dir: 'H', meaning: 'กีฬาโปโล / เสื้อคอปก', hint: 'ชื่อเสื้อยืดมีปกคอหรือกีฬาขี่ม้า' },
+                    { word: 'LOP', row: 1, col: 0, dir: 'V', meaning: 'ตัดแต่งกิ่ง', hint: 'การตัดกิ่งไม้ส่วนเกินออก' }
+                ],
+                bonus: ['POP']
+            },
+            {
+                id: 'EN-09', lang: 'en', difficulty: 2, category: 'ข้อมูลและซอฟต์แวร์', indicator: 'ว 4.2 ป.5/4',
+                letters: ['F','I','L','E'],
+                words: [
+                    { word: 'FILE', row: 1, col: 0, dir: 'H', meaning: 'ไฟล์ข้อมูล', hint: 'แฟ้มเอกสารหรือรูปภาพที่บันทึกในคอมพิวเตอร์' },
+                    { word: 'LIFE', row: 1, col: 2, dir: 'V', meaning: 'ชีวิต', hint: 'พลังชีวิตในเกมหรือสิ่งมีชีวิต' },
+                    { word: 'ELF', row: 4, col: 2, dir: 'H', meaning: 'เอลฟ์ (ภูตจิ๋ว)', hint: 'ภูตตัวน้อยในนิทานคริสต์มาส' }
+                ],
+                bonus: ['LIE']
+            },
+            {
+                id: 'EN-10', lang: 'en', difficulty: 2, category: 'ข้อมูลและซอฟต์แวร์', indicator: 'ว 4.2 ป.5/4',
+                letters: ['S','A','V','E'],
+                words: [
+                    { word: 'SAVE', row: 0, col: 0, dir: 'H', meaning: 'บันทึกข้อมูล', hint: 'คำสั่งเก็บไฟล์งานลงในคอมพิวเตอร์' },
+                    { word: 'VASE', row: 0, col: 2, dir: 'V', meaning: 'แจกันดอกไม้', hint: 'ภาชนะสำหรับใส่ดอกไม้ตกแต่งโต๊ะ' },
+                    { word: 'SEA', row: 2, col: 2, dir: 'H', meaning: 'ทะเล', hint: 'แหล่งน้ำเค็มกว้างใหญ่ที่มีชายหาด' }
+                ],
+                bonus: ['AVE']
+            },
+            {
+                id: 'EN-11', lang: 'en', difficulty: 2, category: 'การทำงานร่วมกัน', indicator: 'ว 4.2 ป.5/3',
+                letters: ['T','E','A','M'],
+                words: [
+                    { word: 'TEAM', row: 0, col: 0, dir: 'H', meaning: 'ทีม / กลุ่มทำงาน', hint: 'กลุ่มเพื่อนที่ร่วมมือกันทำงานให้สำเร็จ' },
+                    { word: 'MEAT', row: 0, col: 3, dir: 'V', meaning: 'เนื้อสัตว์', hint: 'อาหารประเภทโปรตีนจากสัตว์' },
+                    { word: 'EAT', row: 3, col: 1, dir: 'H', meaning: 'กิน / รับประทาน', hint: 'กริยาการรับประทานอาหาร' },
+                    { word: 'TEA', row: 0, col: 0, dir: 'V', meaning: 'น้ำชา', hint: 'เครื่องดื่มหอมๆ ที่ชงจากใบชา' }
+                ],
+                bonus: ['MAT', 'MET', 'ATE', 'MATE', 'TAME']
+            },
+            {
+                id: 'EN-12', lang: 'en', difficulty: 2, category: 'การขนส่ง (Transport)', indicator: 'ว 4.2 ป.5/4',
+                letters: ['B','O','A','T'],
+                words: [
+                    { word: 'BOAT', row: 0, col: 0, dir: 'H', meaning: 'เรือ', hint: 'พาหนะที่แล่นบนผิวน้ำในแม่น้ำหรือทะเล' },
+                    { word: 'OAT', row: 0, col: 1, dir: 'V', meaning: 'ข้าวโอ๊ต', hint: 'ธัญพืชที่มีประโยชน์ นิยมทำอาหารเช้า' },
+                    { word: 'TAB', row: 0, col: 3, dir: 'V', meaning: 'แท็บ (ปุ่มคีย์บอร์ด)', hint: 'แถบหน้าเว็บในเบราว์เซอร์หรือปุ่มบนคีย์บอร์ด' },
+                    { word: 'BAT', row: 2, col: 3, dir: 'H', meaning: 'ค้างคาว / ไม้ตี', hint: 'สัตว์เลี้ยงลูกด้วยนมที่บินได้ตอนกลางคืน' }
+                ],
+                bonus: ['BOT']
+            },
+            {
+                id: 'EN-13', lang: 'en', difficulty: 2, category: 'การเขียนโปรแกรม Scratch', indicator: 'ว 4.2 ป.5/2',
+                letters: ['P','L','A','Y'],
+                words: [
+                    { word: 'PLAY', row: 0, col: 0, dir: 'H', meaning: 'เล่น / เล่นเสียง', hint: 'บล็อกคำสั่งเล่นเสียงดนตรีใน Scratch' },
+                    { word: 'LAP', row: 0, col: 1, dir: 'V', meaning: 'ตัก / รอบสนาม', hint: 'การวิ่งครบรอบสนาม 1 รอบ' },
+                    { word: 'PAY', row: 2, col: 1, dir: 'H', meaning: 'จ่ายเงิน', hint: 'การชำระเงินเมื่อซื้อสินค้า' }
+                ],
+                bonus: ['LAY', 'PAL']
+            },
+            {
+                id: 'EN-14', lang: 'en', difficulty: 2, category: 'การเขียนโปรแกรม Scratch', indicator: 'ว 4.2 ป.5/2',
+                letters: ['T','I','M','E'],
+                words: [
+                    { word: 'TIME', row: 0, col: 0, dir: 'H', meaning: 'เวลา', hint: 'ใช้จับเวลาในเกมด้วยตัวแปรหรือ Timer' },
+                    { word: 'ITEM', row: 0, col: 1, dir: 'V', meaning: 'ไอเทม / สิ่งของ', hint: 'สิ่งของหรือรางวัลที่เก็บได้ในเกม' },
+                    { word: 'MET', row: 3, col: 1, dir: 'H', meaning: 'ได้พบกัน (อดีต)', hint: 'กริยาช่อง 2 ของคำว่า Meet' },
+                    { word: 'TIE', row: 3, col: 3, dir: 'V', meaning: 'เนกไท / ผูกเชือก', hint: 'การผูกเชือกรองเท้าหรือเนกไท' }
+                ],
+                bonus: ['EMIT', 'MITE']
+            },
+            {
+                id: 'EN-15', lang: 'en', difficulty: 2, category: 'อินเทอร์เน็ตและปลอดภัย', indicator: 'ว 4.2 ป.5/3',
+                letters: ['L','I','N','K'],
+                words: [
+                    { word: 'LINK', row: 1, col: 0, dir: 'H', meaning: 'ลิงก์เชื่อมโยง', hint: 'จุดคลิกเพื่อเปิดไปยังหน้าเว็บไซต์อื่น' },
+                    { word: 'INK', row: 1, col: 1, dir: 'V', meaning: 'น้ำหมึก', hint: 'หมึกในปากกาหรือเครื่องพิมพ์' },
+                    { word: 'KIN', row: 3, col: 1, dir: 'H', meaning: 'เครือญาติ', hint: 'สมาชิกในครอบครัวและญาติพี่น้อง' }
+                ],
+                bonus: ['KILN', 'NIL']
+            },
+            {
+                id: 'EN-16', lang: 'en', difficulty: 3, category: 'อุปกรณ์คอมพิวเตอร์', indicator: 'ว 4.2 ป.5/4',
+                letters: ['M','O','U','S','E'],
+                words: [
+                    { word: 'MOUSE', row: 2, col: 0, dir: 'H', meaning: 'เมาส์คอมพิวเตอร์', hint: 'อุปกรณ์ชี้ตำแหน่งและคลิกบนหน้าจอ' },
+                    { word: 'USE', row: 0, col: 4, dir: 'V', meaning: 'ใช้งาน', hint: 'การนำอุปกรณ์หรือโปรแกรมมาใช้ประโยชน์' },
+                    { word: 'MUSE', row: 2, col: 0, dir: 'V', meaning: 'แรงบันดาลใจ', hint: 'สิ่งที่จุดประกายความคิดสร้างสรรค์' },
+                    { word: 'SUM', row: 4, col: 0, dir: 'H', meaning: 'ผลรวม (สูตร Excel)', hint: 'คำสั่งหาผลบวกรวมตัวเลขในตารางทำงาน' }
+                ],
+                bonus: ['SUE', 'EMU']
+            },
+            {
+                id: 'EN-17', lang: 'en', difficulty: 3, category: 'อินเทอร์เน็ตและคลาวด์', indicator: 'ว 4.2 ป.5/3',
+                letters: ['C','L','O','U','D'],
+                words: [
+                    { word: 'CLOUD', row: 2, col: 0, dir: 'H', meaning: 'คลาวด์ / ก้อนเมฆ', hint: 'พื้นที่เก็บไฟล์ออนไลน์ เช่น Google Drive' },
+                    { word: 'OLD', row: 0, col: 4, dir: 'V', meaning: 'เก่า / อายุมาก', hint: 'ตรงข้ามกับคำว่า New (ใหม่)' },
+                    { word: 'COLD', row: 2, col: 0, dir: 'V', meaning: 'หนาวเย็น', hint: 'อุณหภูมิต่ำเหมือนน้ำแข็ง' },
+                    { word: 'LOUD', row: 4, col: 0, dir: 'H', meaning: 'เสียงดัง', hint: 'ระดับเสียงที่ดังชัดเจน' }
+                ],
+                bonus: ['COD', 'DUO']
+            },
+            {
+                id: 'EN-18', lang: 'en', difficulty: 3, category: 'ตรรกะและขั้นตอนวิธี', indicator: 'ว 4.2 ป.5/1',
+                letters: ['L','O','G','I','C'],
+                words: [
+                    { word: 'LOGIC', row: 0, col: 0, dir: 'H', meaning: 'ตรรกะ / เหตุผล', hint: 'การใช้เหตุผลคิดวิเคราะห์อย่างเป็นระบบ' },
+                    { word: 'LOG', row: 0, col: 0, dir: 'V', meaning: 'ท่อนซุง / บันทึกระบบ', hint: 'บันทึกประวัติการทำงานของโปรแกรม' },
+                    { word: 'COIL', row: 0, col: 4, dir: 'V', meaning: 'ขดลวด', hint: 'เส้นลวดที่ม้วนเป็นเกลียววงกลม' },
+                    { word: 'OIL', row: 1, col: 4, dir: 'H', meaning: 'น้ำมัน', hint: 'น้ำมันพืชสำหรับทำอาหารหรือน้ำมันเชื้อเพลิง' }
+                ],
+                bonus: ['COG']
+            },
+            {
+                id: 'EN-19', lang: 'en', difficulty: 3, category: 'อินเทอร์เน็ตและสื่อสาร', indicator: 'ว 4.2 ป.5/3',
+                letters: ['E','M','A','I','L'],
+                words: [
+                    { word: 'EMAIL', row: 0, col: 0, dir: 'H', meaning: 'อีเมล (จดหมายไฟฟ้า)', hint: 'จดหมายอิเล็กทรอนิกส์ที่ใช้ส่งข้อความออนไลน์' },
+                    { word: 'MAIL', row: 0, col: 1, dir: 'V', meaning: 'จดหมาย / ไปรษณีย์', hint: 'ข้อความหรือพัสดุที่ส่งถึงกัน' },
+                    { word: 'LIME', row: 3, col: 1, dir: 'H', meaning: 'มะนาว', hint: 'ผลไม้สีเขียว รสเปรี้ยวจัด' },
+                    { word: 'MILE', row: 3, col: 3, dir: 'V', meaning: 'ไมล์ (หน่วยวัดระยะ)', hint: 'หน่วยวัดระยะทางประมาณ 1.6 กิโลเมตร' }
+                ],
+                bonus: ['AIM', 'ALE', 'LIE']
+            },
+            {
+                id: 'EN-20', lang: 'en', difficulty: 3, category: 'ผลไม้ (Fruits)', indicator: 'ว 4.2 ป.5/4',
+                letters: ['A','P','P','L','E'],
+                words: [
+                    { word: 'APPLE', row: 0, col: 0, dir: 'H', meaning: 'แอปเปิล', hint: 'ผลไม้เปลือกสีแดงหรือเขียว เนื้อกรอบหวาน' },
+                    { word: 'APE', row: 0, col: 0, dir: 'V', meaning: 'ลิงไม่มีหาง', hint: 'สัตว์ตระกูลลิงขนาดใหญ่ เช่น กอริลลา' },
+                    { word: 'LEAP', row: 0, col: 3, dir: 'V', meaning: 'กระโดดไกล', hint: 'การกระโจนไปข้างหน้าอย่างแรง' },
+                    { word: 'PALE', row: 3, col: 3, dir: 'H', meaning: 'สีซีดจาง', hint: 'สีอ่อนมากหรือหน้าซีด' }
+                ],
+                bonus: ['PEA', 'LAP', 'PAL']
+            },
+            {
+                id: 'EN-21', lang: 'en', difficulty: 3, category: 'การขนส่ง (Transport)', indicator: 'ว 4.2 ป.5/4',
+                letters: ['T','R','A','I','N'],
+                words: [
+                    { word: 'TRAIN', row: 0, col: 0, dir: 'H', meaning: 'รถไฟ', hint: 'ยานพาหนะทางรางที่มีตู้โดยสารต่อกันยาว' },
+                    { word: 'RAIN', row: 0, col: 1, dir: 'V', meaning: 'ฝน', hint: 'หยดน้ำที่ตกลงมาจากก้อนเมฆ' },
+                    { word: 'ANT', row: 3, col: 0, dir: 'H', meaning: 'มด', hint: 'แมลงตัวเล็กขยันทำงานเป็นกลุ่ม' },
+                    { word: 'ART', row: 3, col: 0, dir: 'V', meaning: 'ศิลปะ', hint: 'การวาดภาพระบายสี' }
+                ],
+                bonus: ['RAT', 'AIR', 'RAN', 'TAN', 'TIN']
+            },
+            {
+                id: 'EN-22', lang: 'en', difficulty: 3, category: 'เทคโนโลยีอัจฉริยะ', indicator: 'ว 4.2 ป.5/1',
+                letters: ['S','M','A','R','T'],
+                words: [
+                    { word: 'SMART', row: 0, col: 0, dir: 'H', meaning: 'ฉลาด / อัจฉริยะ', hint: 'คำนำหน้าอุปกรณ์สมัยใหม่ เช่น Smart Phone' },
+                    { word: 'STAR', row: 0, col: 0, dir: 'V', meaning: 'ดวงดาว', hint: 'ดาวบนท้องฟ้าหรือดาวรางวัล' },
+                    { word: 'ARM', row: 2, col: 0, dir: 'H', meaning: 'แขน', hint: 'อวัยวะเชื่อมต่อระหว่างไหล่กับมือ' },
+                    { word: 'TAR', row: 0, col: 4, dir: 'V', meaning: 'ยางมะตอย', hint: 'วัสดุสีดำสำหรับทำถนน' }
+                ],
+                bonus: ['ARTS', 'RAT', 'MAT', 'SAT', 'RAM']
+            },
+            {
+                id: 'EN-23', lang: 'en', difficulty: 3, category: 'หุ่นยนต์และโค้ดดิ้ง', indicator: 'ว 4.2 ป.5/2',
+                letters: ['R','O','B','O','T'],
+                words: [
+                    { word: 'ROBOT', row: 0, col: 0, dir: 'H', meaning: 'หุ่นยนต์', hint: 'เครื่องจักรอัตโนมัติที่ทำงานตามโปรแกรม' },
+                    { word: 'ROOT', row: 0, col: 0, dir: 'V', meaning: 'รากไม้ / รากฐาน', hint: 'ส่วนของพืชที่อยู่ใต้ดินดูดซึมน้ำ' },
+                    { word: 'BOOT', row: 0, col: 2, dir: 'V', meaning: 'เปิดเครื่อง / รองเท้าบูต', hint: 'การเริ่มเปิดระบบคอมพิวเตอร์ (Boot)' },
+                    { word: 'TOO', row: 3, col: 2, dir: 'H', meaning: 'ด้วย / เกินไป', hint: 'คำว่า "เช่นกัน" เช่น Me too' }
+                ],
+                bonus: ['ROT', 'ORB', 'BOO']
+            },
+            {
+                id: 'EN-24', lang: 'en', difficulty: 3, category: 'ข้อมูลและแผนภูมิ', indicator: 'ว 4.2 ป.5/4',
+                letters: ['C','H','A','R','T'],
+                words: [
+                    { word: 'CHART', row: 0, col: 0, dir: 'H', meaning: 'แผนภูมิ', hint: 'แผนภูมิแท่งหรือวงกลมสำหรับสรุปข้อมูล' },
+                    { word: 'CHAT', row: 0, col: 0, dir: 'V', meaning: 'แชต / พูดคุยออนไลน์', hint: 'การพิมพ์สนทนาผ่านอินเทอร์เน็ต' },
+                    { word: 'ART', row: 2, col: 0, dir: 'H', meaning: 'ศิลปะ', hint: 'งานสร้างสรรค์ภาพวาด' },
+                    { word: 'TAR', row: 0, col: 4, dir: 'V', meaning: 'ยางมะตอย', hint: 'วัสดุสีดำสำหรับปูถนน' }
+                ],
+                bonus: ['CART', 'HAT', 'CAT', 'RAT', 'CAR']
+            },
+            {
+                id: 'EN-25', lang: 'en', difficulty: 3, category: 'การวัดและข้อมูล', indicator: 'ว 4.2 ป.5/4',
+                letters: ['S','C','A','L','E'],
+                words: [
+                    { word: 'SCALE', row: 0, col: 0, dir: 'H', meaning: 'มาตราส่วน / ตาชั่ง', hint: 'เครื่องชั่งน้ำหนักหรือสัดส่วนขนาดภาพ' },
+                    { word: 'SALE', row: 0, col: 0, dir: 'V', meaning: 'ลดราคา / การขาย', hint: 'ป้ายลดราคาสินค้าในห้างสรรพสินค้า' },
+                    { word: 'LACE', row: 2, col: 0, dir: 'H', meaning: 'เชือกรองเท้า / ลูกไม้', hint: 'เชือกสำหรับผูกกระชับรองเท้าผ้าใบ' },
+                    { word: 'CASE', row: 2, col: 2, dir: 'V', meaning: 'เคสคอมพิวเตอร์ / กล่อง', hint: 'ตัวถังคอมพิวเตอร์หรือปลอกใส่มือถือ' }
+                ],
+                bonus: ['SEA', 'ACE', 'ALE']
+            },
+            {
+                id: 'EN-26', lang: 'en', difficulty: 4, category: 'การสืบค้นข้อมูล', indicator: 'ว 4.2 ป.5/3',
+                letters: ['S','E','A','R','C','H'],
+                words: [
+                    { word: 'SEARCH', row: 0, col: 0, dir: 'H', meaning: 'การค้นหาข้อมูล', hint: 'การสืบค้นความรู้ผ่านเครื่องมืออย่าง Google' },
+                    { word: 'SHARE', row: 0, col: 0, dir: 'V', meaning: 'การแบ่งปัน / แชร์', hint: 'การส่งต่อข้อมูลอย่างมีวิจารณญาณ' },
+                    { word: 'CARE', row: 0, col: 4, dir: 'V', meaning: 'ดูแลเอาใจใส่', hint: 'การใส่ใจและระมัดระวัง' },
+                    { word: 'HEAR', row: 3, col: 3, dir: 'H', meaning: 'ได้ยิน', hint: 'การรับฟังเสียงด้วยหู' },
+                    { word: 'EAR', row: 4, col: 0, dir: 'H', meaning: 'หู', hint: 'อวัยวะที่ใช้รับฟังเสียง' }
+                ],
+                bonus: ['REACH', 'CAR', 'SEA', 'HER']
+            },
+            {
+                id: 'EN-27', lang: 'en', difficulty: 4, category: 'การเขียนโปรแกรม', indicator: 'ว 4.2 ป.5/2',
+                letters: ['C','O','D','I','N','G'],
+                words: [
+                    { word: 'CODING', row: 0, col: 0, dir: 'H', meaning: 'การเขียนโค้ด', hint: 'การเขียนชุดคำสั่งให้คอมพิวเตอร์ทำงาน' },
+                    { word: 'COIN', row: 0, col: 0, dir: 'V', meaning: 'เหรียญ', hint: 'เหรียญรางวัลที่สะสมได้ในเกม' },
+                    { word: 'ICON', row: 2, col: 0, dir: 'H', meaning: 'ไอคอนสัญลักษณ์', hint: 'รูปภาพเล็กๆ บนหน้าจอแทนโปรแกรม' },
+                    { word: 'NOD', row: 2, col: 3, dir: 'V', meaning: 'พยักหน้า', hint: 'การก้มศีรษะเบาๆ เพื่อตอบตกลง' },
+                    { word: 'DOG', row: 4, col: 3, dir: 'H', meaning: 'สุนัข', hint: 'สัตว์เลี้ยงแสนซื่อสัตย์ ร้องโฮ่งๆ' }
+                ],
+                bonus: ['DOING', 'DIG']
+            },
+            {
+                id: 'EN-28', lang: 'en', difficulty: 4, category: 'วิทยาศาสตร์และอวกาศ', indicator: 'ว 4.2 ป.5/4',
+                letters: ['P','L','A','N','E','T'],
+                words: [
+                    { word: 'PLANET', row: 0, col: 0, dir: 'H', meaning: 'ดาวเคราะห์', hint: 'ดวงดาวที่โคจรรอบดวงอาทิตย์ เช่น โลกของเรา' },
+                    { word: 'PLANT', row: 0, col: 0, dir: 'V', meaning: 'พืช / ต้นไม้', hint: 'สิ่งมีชีวิตสีเขียวที่สังเคราะห์ด้วยแสงได้' },
+                    { word: 'ANT', row: 2, col: 0, dir: 'H', meaning: 'มด', hint: 'แมลงตัวเล็กที่ทำงานร่วมกันเป็นทีม' },
+                    { word: 'TALE', row: 0, col: 5, dir: 'V', meaning: 'นิทาน / เรื่องเล่า', hint: 'เรื่องราวสนุกๆ ที่เล่าให้เด็กฟัง' },
+                    { word: 'TAPE', row: 4, col: 0, dir: 'H', meaning: 'เทปกาว', hint: 'แถบกาวสำหรับติดกระดาษหรือกล่อง' }
+                ],
+                bonus: ['PLANE', 'LATE', 'PAN', 'NET', 'TEN', 'EAT', 'TEA']
+            },
+            {
+                id: 'EN-29', lang: 'en', difficulty: 4, category: 'อุปกรณ์ดิจิทัล', indicator: 'ว 4.2 ป.5/4',
+                letters: ['T','A','B','L','E','T'],
+                words: [
+                    { word: 'TABLET', row: 0, col: 0, dir: 'H', meaning: 'แท็บเล็ต', hint: 'คอมพิวเตอร์พกพาหน้าจอสัมผัส' },
+                    { word: 'TABLE', row: 0, col: 0, dir: 'V', meaning: 'ตาราง / โต๊ะ', hint: 'การจัดข้อมูลเป็นแถวและคอลัมน์' },
+                    { word: 'BELT', row: 2, col: 0, dir: 'H', meaning: 'เข็มขัด', hint: 'สายคาดเอวชุดนักเรียน' },
+                    { word: 'EAT', row: 4, col: 0, dir: 'H', meaning: 'รับประทาน', hint: 'การกินอาหารเพื่อเพิ่มพลังงาน' },
+                    { word: 'TALE', row: 0, col: 5, dir: 'V', meaning: 'นิทาน', hint: 'เรื่องเล่าชวนฝัน' }
+                ],
+                bonus: ['LATE', 'BEAT', 'BAT', 'TEA', 'LET']
+            },
+            {
+                id: 'EN-30', lang: 'en', difficulty: 4, category: 'ฮาร์ดแวร์และหน้าจอ', indicator: 'ว 4.2 ป.5/4',
+                letters: ['S','C','R','E','E','N'],
+                words: [
+                    { word: 'SCREEN', row: 2, col: 0, dir: 'H', meaning: 'หน้าจอแสดงผล', hint: 'จอภาพของคอมพิวเตอร์หรือแท็บเล็ต' },
+                    { word: 'SEEN', row: 0, col: 4, dir: 'V', meaning: 'ได้เห็นแล้ว', hint: 'กริยาช่อง 3 ของคำว่า See (มองเห็น)' },
+                    { word: 'SEE', row: 0, col: 4, dir: 'H', meaning: 'มองเห็น', hint: 'การใช้ดวงตาดูสิ่งต่างๆ' },
+                    { word: 'SCENE', row: 2, col: 0, dir: 'V', meaning: 'ฉากหลัง', hint: 'ฉากแสดงในเกมหรือแอนิเมชัน' }
+                ],
+                bonus: []
+            },
+
+            // ===================== THAI LEVELS (15 ด่าน — แนวระนาบ ไร้สระลอย) =====================
+            {
+                id: 'TH-01', lang: 'th', difficulty: 1, category: 'ตรรกะและลำดับ', indicator: 'ว 4.2 ป.5/1',
+                letters: ['ต','า','ม'],
+                words: [
+                    { word: 'ตาม', row: 0, col: 0, dir: 'H', meaning: 'ทำตามลำดับขั้นตอน', hint: 'ปฏิบัติทีละขั้นอย่างต่อเนื่อง' },
+                    { word: 'ตา', row: 0, col: 0, dir: 'V', meaning: 'ดวงตา', hint: 'อวัยวะที่ใช้มองเห็นสิ่งรอบตัว' },
+                    { word: 'มา', row: 0, col: 2, dir: 'V', meaning: 'เคลื่อนที่เข้ามา', hint: 'ตรงข้ามกับคำว่า ไป' }
+                ],
+                bonus: []
+            },
+            {
+                id: 'TH-02', lang: 'th', difficulty: 1, category: 'การทำงานและกิจกรรม', indicator: 'ว 4.2 ป.5/1',
+                letters: ['ก','า','ร'],
+                words: [
+                    { word: 'การ', row: 0, col: 0, dir: 'H', meaning: 'งาน / กิจกรรม', hint: 'คำนำหน้ากริยา เช่น การบ้าน การเรียน' },
+                    { word: 'กา', row: 0, col: 0, dir: 'V', meaning: 'นกกา / กาน้ำ', hint: 'นกตัวสีดำ ร้องกาๆ' },
+                    { word: 'รา', row: 0, col: 2, dir: 'V', meaning: 'เชื้อรา', hint: 'สิ่งมีชีวิตเล็กๆ ที่ขึ้นบนขนมปังเก่า' }
+                ],
+                bonus: []
+            },
+            {
+                id: 'TH-03', lang: 'th', difficulty: 1, category: 'การวัดและสุขภาพ', indicator: 'ว 4.2 ป.5/4',
+                letters: ['ย','า','ว'],
+                words: [
+                    { word: 'ยาว', row: 0, col: 0, dir: 'H', meaning: 'ความยาว', hint: 'ตรงข้ามกับคำว่า สั้น' },
+                    { word: 'ยา', row: 0, col: 0, dir: 'V', meaning: 'ยารักษาโรค', hint: 'สิ่งที่กินเพื่อรักษาอาการเจ็บป่วย' },
+                    { word: 'วาย', row: 0, col: 2, dir: 'V', meaning: 'หมดฤดูกาล / สิ้นสุด', hint: 'ผลไม้ที่ใกล้หมดฤดูกาลเรียกว่าใกล้...' }
+                ],
+                bonus: []
+            },
+            {
+                id: 'TH-04', lang: 'th', difficulty: 2, category: 'สัตว์และธรรมชาติ', indicator: 'ว 4.2 ป.5/4',
+                letters: ['ก','า','ร','น'],
+                words: [
+                    { word: 'การ', row: 0, col: 0, dir: 'H', meaning: 'งาน / กิจกรรม', hint: 'เช่น การบ้าน การเขียนโปรแกรม' },
+                    { word: 'กาน', row: 0, col: 0, dir: 'V', meaning: 'กาน้ำ / ตัดกิ่ง', hint: 'การตัดแต่งกิ่งไม้' },
+                    { word: 'นาก', row: 2, col: 0, dir: 'H', meaning: 'ตัวนาก', hint: 'สัตว์เลี้ยงลูกด้วยนมว่ายน้ำเก่ง ชอบกินปลา' }
+                ],
+                bonus: ['ราน', 'กา', 'นา', 'รา']
+            },
+            {
+                id: 'TH-05', lang: 'th', difficulty: 2, category: 'สีสันและชีวิตประจำวัน', indicator: 'ว 4.2 ป.5/4',
+                letters: ['ข','า','ย','ว'],
+                words: [
+                    { word: 'ขาย', row: 0, col: 0, dir: 'H', meaning: 'ขายสินค้า', hint: 'ตรงข้ามกับคำว่า ซื้อ' },
+                    { word: 'ขาว', row: 0, col: 0, dir: 'V', meaning: 'สีขาว', hint: 'สีของก้อนเมฆและกระดาษสะอาด' },
+                    { word: 'ยาว', row: 0, col: 2, dir: 'V', meaning: 'ความยาว', hint: 'วัดความ...ด้วยไม้บรรทัด' },
+                    { word: 'วาย', row: 2, col: 2, dir: 'H', meaning: 'หมด / สิ้นสุด', hint: 'หมดช่วงเวลาหรือหมดฤดูกาล' }
+                ],
+                bonus: ['ขา', 'ยา']
+            },
+            {
+                id: 'TH-06', lang: 'th', difficulty: 2, category: 'งานและภาชนะ', indicator: 'ว 4.2 ป.5/4',
+                letters: ['จ','า','น','ง'],
+                words: [
+                    { word: 'จาน', row: 0, col: 0, dir: 'H', meaning: 'จานใส่อาหาร', hint: 'ภาชนะทรงกลมแบนสำหรับตักข้าว' },
+                    { word: 'จาง', row: 0, col: 0, dir: 'V', meaning: 'สีอ่อนลง', hint: 'สีที่ซีดลงจนไม่เข้ม' },
+                    { word: 'งาน', row: 2, col: 0, dir: 'H', meaning: 'ภารกิจ / ชิ้นงาน', hint: 'สิ่งที่ได้รับมอบหมายให้ทำส่งคุณครู' },
+                    { word: 'นาง', row: 2, col: 2, dir: 'V', meaning: 'คำนำหน้าชื่อสตรี', hint: 'คำนำหน้าชื่อผู้หญิงที่แต่งงานแล้ว' }
+                ],
+                bonus: ['งา', 'นา', 'จา']
+            },
+            {
+                id: 'TH-07', lang: 'th', difficulty: 2, category: 'อวกาศและของใช้', indicator: 'ว 4.2 ป.5/4',
+                letters: ['ด','า','ว','บ'],
+                words: [
+                    { word: 'ดาว', row: 0, col: 0, dir: 'H', meaning: 'ดวงดาว', hint: 'ส่องแสงระยิบระยับบนท้องฟ้ากลางคืน' },
+                    { word: 'ดาบ', row: 0, col: 0, dir: 'V', meaning: 'อาวุธมีคม', hint: 'อาวุธยาวของนักรบสมัยโบราณ' },
+                    { word: 'บาด', row: 2, col: 0, dir: 'H', meaning: 'ถูกของมีคมบาด', hint: 'อาการที่กระดาษหรือมีดกรีดผิวหนัง' }
+                ],
+                bonus: ['วาด', 'บาว']
+            },
+            {
+                id: 'TH-08', lang: 'th', difficulty: 2, category: 'ข้อมูลตัวเลข', indicator: 'ว 4.2 ป.5/4',
+                letters: ['เ','ล','ข','า'],
+                words: [
+                    { word: 'เลขา', row: 0, col: 0, dir: 'H', meaning: 'ผู้ช่วยจัดการงาน', hint: 'ตำแหน่งผู้ช่วยจัดทำเอกสารและตารางนัดหมาย' },
+                    { word: 'เลข', row: 0, col: 0, dir: 'V', meaning: 'ตัวเลข', hint: 'ข้อมูลเชิงปริมาณ เช่น 0 ถึง 9' },
+                    { word: 'ขา', row: 2, col: 0, dir: 'H', meaning: 'ขาทั้งสองข้าง', hint: 'อวัยวะที่ใช้เดินและวิ่ง' }
+                ],
+                bonus: ['ลา']
+            },
+            {
+                id: 'TH-09', lang: 'th', difficulty: 3, category: 'สัตว์และอุปกรณ์เรียน', indicator: 'ว 4.2 ป.5/4',
+                letters: ['แ','ม','ว','ก','า'],
+                words: [
+                    { word: 'แมว', row: 0, col: 0, dir: 'H', meaning: 'สัตว์เลี้ยงร้องเหมียว', hint: 'ตัวละครหลักของโปรแกรม Scratch' },
+                    { word: 'มาก', row: 0, col: 1, dir: 'V', meaning: 'จำนวนเยอะ', hint: 'ตรงข้ามกับคำว่า น้อย' },
+                    { word: 'กาว', row: 2, col: 1, dir: 'H', meaning: 'กาวติดกระดาษ', hint: 'อุปกรณ์ประสานกระดาษในวิชาศิลปะ' }
+                ],
+                bonus: ['มา', 'กา', 'วา']
+            },
+            {
+                id: 'TH-10', lang: 'th', difficulty: 3, category: 'สัตว์น้ำและศิลปะ', indicator: 'ว 4.2 ป.5/4',
+                letters: ['ป','ล','า','ด','ว'],
+                words: [
+                    { word: 'ปลา', row: 0, col: 0, dir: 'H', meaning: 'สัตว์น้ำมีครีบ', hint: 'สัตว์น้ำที่หายใจด้วยเหงือก' },
+                    { word: 'ปาด', row: 0, col: 0, dir: 'V', meaning: 'ปาดให้เรียบ', hint: 'การใช้มีดหรือไม้พายปาดครีมเค้ก' },
+                    { word: 'ดาว', row: 2, col: 0, dir: 'H', meaning: 'ดวงดาวบนฟ้า', hint: 'แสงสว่างยามค่ำคืน' },
+                    { word: 'วาด', row: 2, col: 2, dir: 'V', meaning: 'วาดรูป', hint: 'การใช้ดินสอหรือเมาส์สร้างภาพ' }
+                ],
+                bonus: ['ลา', 'ลาว']
+            },
+            {
+                id: 'TH-11', lang: 'th', difficulty: 3, category: 'สถานที่ในชุมชน', indicator: 'ว 4.2 ป.5/4',
+                letters: ['ต','ล','า','ด','น'],
+                words: [
+                    { word: 'ตลาด', row: 0, col: 0, dir: 'H', meaning: 'แหล่งซื้อขายสินค้า', hint: 'สถานที่ซื้อผัก ผลไม้ และอาหารสด' },
+                    { word: 'ตาล', row: 0, col: 0, dir: 'V', meaning: 'ต้นตาล', hint: 'ต้นไม้สูงที่มีลูกตาลหวานอร่อย' },
+                    { word: 'ลาน', row: 2, col: 0, dir: 'H', meaning: 'พื้นที่โล่งกว้าง', hint: 'เช่น ลานกีฬา หรือลานกิจกรรมโรงเรียน' }
+                ],
+                bonus: ['ลาด', 'ตา', 'ลา', 'นา']
+            },
+            {
+                id: 'TH-12', lang: 'th', difficulty: 3, category: 'การขนส่งและการสื่อสาร', indicator: 'ว 4.2 ป.5/4',
+                letters: ['ส','า','ม','ร','ถ'],
+                words: [
+                    { word: 'สาม', row: 0, col: 0, dir: 'H', meaning: 'เลข 3', hint: 'จำนวนที่อยู่ระหว่าง 2 กับ 4' },
+                    { word: 'สาร', row: 0, col: 0, dir: 'V', meaning: 'ข้อความ / ข้อมูล', hint: 'รากศัพท์ของคำว่า สารสนเทศ' },
+                    { word: 'รถ', row: 2, col: 0, dir: 'H', meaning: 'ยานพาหนะทางบก', hint: 'พาหนะมีล้อสำหรับเดินทางบนถนน' },
+                    { word: 'ถาม', row: 2, col: 1, dir: 'V', meaning: 'ตั้งคำถาม', hint: 'การซักถามเมื่อสงสัยในบทเรียน' }
+                ],
+                bonus: ['มาร', 'มา', 'รา']
+            },
+            {
+                id: 'TH-13', lang: 'th', difficulty: 3, category: 'การเคลื่อนที่และทิศทาง', indicator: 'ว 4.2 ป.5/1',
+                letters: ['ไ','ป','ม','า','ร'],
+                words: [
+                    { word: 'ไปมา', row: 0, col: 0, dir: 'H', meaning: 'เดินทางไปและกลับ', hint: 'การเคลื่อนที่ไปข้างหน้าและย้อนกลับ' },
+                    { word: 'ไป', row: 0, col: 0, dir: 'V', meaning: 'เคลื่อนที่ออกไป', hint: 'ตรงข้ามกับคำว่า มา' },
+                    { word: 'มาร', row: 0, col: 2, dir: 'V', meaning: 'ตัวร้ายในวรรณคดี', hint: 'ผู้ขัดขวางความดีในนิทานโบราณ' },
+                    { word: 'ราม', row: 2, col: 2, dir: 'H', meaning: 'พระราม', hint: 'ตัวเอกในวรรณคดีเรื่องรามเกียรติ์' }
+                ],
+                bonus: ['มา', 'รา']
+            },
+            {
+                id: 'TH-14', lang: 'th', difficulty: 4, category: 'วัฒนธรรมและเส้นทาง', indicator: 'ว 4.2 ป.5/1',
+                letters: ['ก','ร','ะ','ท','ง','า'],
+                words: [
+                    { word: 'กระทง', row: 0, col: 0, dir: 'H', meaning: 'กระทงใบตอง', hint: 'สิ่งที่นำไปลอยขอขมาพระแม่คงคาในวันเพ็ญเดือน 12' },
+                    { word: 'ทาง', row: 0, col: 3, dir: 'V', meaning: 'เส้นทางเดิน', hint: 'เส้นทางจากจุดเริ่มต้นไปยังเป้าหมาย' },
+                    { word: 'งา', row: 2, col: 3, dir: 'H', meaning: 'งาช้าง / เมล็ดงา', hint: 'เขี้ยวยาวสีขาวของช้าง' },
+                    { word: 'กา', row: 0, col: 0, dir: 'V', meaning: 'นกกา / กาน้ำ', hint: 'ภาชนะต้มน้ำร้อน' }
+                ],
+                bonus: ['ทา', 'รา', 'กะ']
+            },
+            {
+                id: 'TH-15', lang: 'th', difficulty: 4, category: 'การเขียนโปรแกรม', indicator: 'ว 4.2 ป.5/2',
+                letters: ['โ','ป','ร','แ','ก','ม'],
+                words: [
+                    { word: 'โปรแกรม', row: 0, col: 0, dir: 'H', meaning: 'ชุดคำสั่งคอมพิวเตอร์', hint: 'ซอฟต์แวร์หรือชุดคำสั่งที่เขียนขึ้นให้คอมพิวเตอร์ทำงาน' },
+                    { word: 'ปม', row: 0, col: 1, dir: 'V', meaning: 'ปมเชือก / ปัญหา', hint: 'เงื่อนที่ผูกกันแน่นต้องค่อยๆ แก้' },
+                    { word: 'แกม', row: 0, col: 3, dir: 'V', meaning: 'ปนกัน / ผสมกัน', hint: 'มีลักษณะปะปนกัน เช่น เขียวแกมเหลือง' }
+                ],
+                bonus: []
+            }
+        ];
+
+        /**
+         * ตัวตรวจสอบความถูกต้องของพิกัดตารางอักษรไขว้ทุกด่านอัตโนมัติ (Runtime Grid Validator)
+         */
+        function validateAllLevels() {
+            LEVELS_DB.forEach(lvl => {
+                const map = new Map();
+                lvl.words.forEach(w => {
+                    const chars = Array.from(w.word);
+                    chars.forEach((ch, idx) => {
+                        const r = w.dir === 'H' ? w.row : w.row + idx;
+                        const c = w.dir === 'H' ? w.col + idx : w.col;
+                        const key = `${r},${c}`;
+                        if (map.has(key) && map.get(key) !== ch) {
+                            console.warn(`Grid mismatch in ${lvl.id} at (${key}): ${map.get(key)} vs ${ch}`);
+                        }
+                        map.set(key, ch);
+                    });
+                });
+            });
+        }
+
+        /**
+         * 2. ระบบเสียงสังเคราะห์ Web Audio API (Marimba/Chime ไล่เสียงสูงขึ้นตามตัวอักษร)
+         */
+        class SoundEngine {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+            init() {
+                try {
+                    if (!this.ctx) {
+                        const Ctx = window.AudioContext || window.webkitAudioContext;
+                        if (Ctx) this.ctx = new Ctx();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                } catch (e) {}
+            }
+            tone(freq, type = 'sine', dur = 0.12, delay = 0, vol = 0.14) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + dur);
+                } catch (e) {}
+            }
+            selectNote(step) {
+                const scale = [440, 493.88, 554.37, 659.25, 739.99, 880, 987.77];
+                this.tone(scale[Math.min(step, scale.length - 1)], 'sine', 0.11, 0, 0.14);
+            }
+            solveWord() {
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'triangle', 0.18, i * 0.06, 0.14));
+            }
+            bonusWord() {
+                [587.33, 739.99, 880, 1174.66].forEach((f, i) => this.tone(f, 'sine', 0.16, i * 0.05, 0.13));
+            }
+            invalid() {
+                this.tone(210, 'triangle', 0.13, 0, 0.12);
+                this.tone(165, 'triangle', 0.16, 0.08, 0.1);
+            }
+            shuffle() {
+                this.tone(620, 'sine', 0.06, 0, 0.09);
+                this.tone(760, 'sine', 0.07, 0.05, 0.09);
+            }
+            levelClear() {
+                [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => this.tone(f, 'triangle', 0.25, i * 0.08, 0.16));
+            }
+        }
+        const sfx = new SoundEngine();
+
+        /**
+         * 3. ระบบคอนเฟตติ (Canvas Confetti)
+         */
+        const confetti = {
+            particles: [],
+            running: false,
+            launch() {
+                try {
+                    const canvas = document.getElementById('confettiCanvas');
+                    if (!canvas) return;
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                    const colors = ['#2563eb', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'];
+                    this.particles = [];
+                    for (let i = 0; i < 80; i++) {
+                        this.particles.push({
+                            x: canvas.width * (0.2 + Math.random() * 0.6),
+                            y: canvas.height * 0.35,
+                            vx: (Math.random() - 0.5) * 14,
+                            vy: -Math.random() * 12 - 4,
+                            size: Math.random() * 8 + 5,
+                            color: colors[Math.floor(Math.random() * colors.length)],
+                            rot: Math.random() * 360,
+                            vrot: (Math.random() - 0.5) * 14,
+                            alpha: 1
+                        });
+                    }
+                    if (!this.running) {
+                        this.running = true;
+                        this.loop();
+                    }
+                } catch (e) {}
+            },
+            loop() {
+                const canvas = document.getElementById('confettiCanvas');
+                if (!canvas) { this.running = false; return; }
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let alive = 0;
+                for (const p of this.particles) {
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rot += p.vrot; p.alpha -= 0.012;
+                    if (p.alpha > 0) {
+                        alive++;
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, p.alpha);
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rot * Math.PI) / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                        ctx.restore();
+                    }
+                }
+                if (alive > 0) requestAnimationFrame(() => this.loop());
+                else { ctx.clearRect(0, 0, canvas.width, canvas.height); this.running = false; }
+            }
+        };
+
+        /**
+         * 4. สถานะเกม (Game State) & LocalStorage
+         */
+        const STORAGE_KEY = 'word_link_p5_v1';
+        const SCALES = [0.88, 1.0, 1.12];
+
+        const state = {
+            lang: 'en',
+            theme: 'arcade', // 'arcade' | 'cafe'
+            scaleIdx: 1,
+            coins: 150,
+            bonusChestCount: 0, // 0..3
+            clearedLevelIds: new Set(),
+            totalWordsMastered: 0,
+            randomQueue: [],
+
+            currentLevel: null,
+            wheelLetters: [], // [{ idx, char, x, y }]
+            solvedWords: new Set(),
+            hintedCells: new Set(), // "r,c"
+            foundBonusWords: new Set(),
+            focusedWordIndex: 0,
+
+            // สถานะการเชื่อมตัวอักษร (รองรับทั้ง Drag และ Click)
+            selectedNodeIndices: [],
+            isDragging: false,
+            dragMoved: false,
+            clickModeActive: false,
+            pointerPos: { x: 0, y: 0 }
+        };
+
+        function loadSave() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const d = JSON.parse(raw);
+                    if (typeof d.coins === 'number') state.coins = d.coins;
+                    if (typeof d.bonusChestCount === 'number') state.bonusChestCount = d.bonusChestCount;
+                    if (Array.isArray(d.clearedLevelIds)) state.clearedLevelIds = new Set(d.clearedLevelIds);
+                    if (typeof d.totalWordsMastered === 'number') state.totalWordsMastered = d.totalWordsMastered;
+                    if (d.theme === 'cafe' || d.theme === 'arcade') state.theme = d.theme;
+                    if (typeof d.scaleIdx === 'number') state.scaleIdx = d.scaleIdx;
+                }
+            } catch (e) {}
+            applyTheme(state.theme);
+            applyScale(state.scaleIdx);
+            updateTopCounters();
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    coins: state.coins,
+                    bonusChestCount: state.bonusChestCount,
+                    clearedLevelIds: Array.from(state.clearedLevelIds),
+                    totalWordsMastered: state.totalWordsMastered,
+                    theme: state.theme,
+                    scaleIdx: state.scaleIdx
+                }));
+            } catch (e) {}
+            updateTopCounters();
+        }
+
+        function applyTheme(theme) {
+            state.theme = theme;
+            document.body.classList.toggle('theme-cafe', theme === 'cafe');
+            document.getElementById('themeIcon').textContent = theme === 'cafe' ? '🏫' : '☕';
+        }
+
+        function applyScale(idx) {
+            state.scaleIdx = Math.max(0, Math.min(SCALES.length - 1, idx));
+            document.documentElement.style.setProperty('--scale', SCALES[state.scaleIdx]);
+            document.querySelectorAll('.scale-btn').forEach(btn => {
+                const bIdx = Number(btn.dataset.scale);
+                btn.className = bIdx === state.scaleIdx
+                    ? 'scale-btn px-1.5 py-0.5 rounded-lg text-xs font-extrabold bg-blue-600 text-white cursor-pointer'
+                    : 'scale-btn px-1.5 py-0.5 rounded-lg text-xs font-extrabold text-slate-600 cursor-pointer';
+            });
+            if (state.currentLevel) renderWheel();
+        }
+
+        function updateTopCounters() {
+            document.getElementById('coinsText').textContent = state.coins;
+            document.getElementById('bonusChestText').textContent = `${state.bonusChestCount}/3`;
+            const hintCostEl = document.getElementById('hintCostLabel');
+            if (hintCostEl) {
+                hintCostEl.textContent = state.coins >= 25 ? 'ใช้ 25 🪙' : 'เติมฟรี +50 🪙';
+            }
+        }
+
+        /**
+         * 5. โหลดด่านและสร้างตารางอักษรไขว้
+         */
+        function getLangLevels() {
+            return LEVELS_DB.filter(l => l.lang === state.lang);
+        }
+
+        function populateLevelDropdown() {
+            const select = document.getElementById('levelSelect');
+            const levels = getLangLevels();
+            select.innerHTML = '';
+            levels.forEach((lvl, i) => {
+                const opt = document.createElement('option');
+                opt.value = lvl.id;
+                const clearedMark = state.clearedLevelIds.has(lvl.id) ? '✓ ' : '';
+                opt.textContent = `${clearedMark}ด่าน ${i + 1}: ${lvl.category} (${lvl.letters.length} ตัว)`;
+                select.appendChild(opt);
+            });
+            if (state.currentLevel) select.value = state.currentLevel.id;
+        }
+
+        function loadLevel(levelObj) {
+            state.currentLevel = levelObj;
+            state.solvedWords.clear();
+            state.hintedCells.clear();
+            state.foundBonusWords.clear();
+            state.selectedNodeIndices = [];
+            state.isDragging = false;
+            state.clickModeActive = false;
+            state.focusedWordIndex = 0;
+
+            // เตรียมตัวอักษรบนวงล้อ
+            state.wheelLetters = levelObj.letters.map((ch, i) => ({ idx: i, char: ch, x: 0, y: 0 }));
+
+            document.getElementById('levelClearModal').classList.add('hidden');
+            populateLevelDropdown();
+
+            const langLevels = getLangLevels();
+            const levelNum = langLevels.findIndex(l => l.id === levelObj.id) + 1;
+            document.getElementById('levelBadge').textContent = `ด่านที่ ${levelNum}`;
+            document.getElementById('diffBadge').textContent = DIFF_LABELS[levelObj.difficulty] || '';
+            document.getElementById('catBadge').textContent = `📚 ${levelObj.category}`;
+            document.getElementById('indBadge').textContent = levelObj.indicator;
+
+            setFeedback('ลากเส้นเชื่อมตัวอักษร หรือคลิกทีละตัวแล้วกดส่งคำ!', 'neutral');
+            updatePreviewPill();
+            renderCrossword();
+            renderWheel();
+            renderDiscoveredBar();
+            updateActiveHintBanner();
+        }
+
+        function updateActiveHintBanner() {
+            const words = state.currentLevel.words;
+            // ถ้าคำที่เลือกถูกเฉลยแล้ว ให้เลื่อนไปยังคำที่ยังไม่เฉลยตัวแรก
+            if (state.solvedWords.has(words[state.focusedWordIndex]?.word)) {
+                const nextIdx = words.findIndex(w => !state.solvedWords.has(w.word));
+                if (nextIdx !== -1) state.focusedWordIndex = nextIdx;
+            }
+            const target = words[state.focusedWordIndex];
+            if (!target) return;
+            const dirLabel = target.dir === 'H' ? 'แนวนอน' : 'แนวตั้ง';
+            document.getElementById('activeHintText').textContent = `[${dirLabel} ${Array.from(target.word).length} ตัว] ${target.hint}`;
+        }
+
+        function renderCrossword(justSolvedWord = null, justHintedKey = null) {
+            const gridEl = document.getElementById('crosswordGrid');
+            const lvl = state.currentLevel;
+
+            // คำนวณขนาดกรอบตาราง (bounding box)
+            let maxR = 0, maxC = 0;
+            const cellMap = new Map(); // "r,c" -> { char, wordIndices: [] }
+
+            lvl.words.forEach((w, wIdx) => {
+                Array.from(w.word).forEach((ch, i) => {
+                    const r = w.dir === 'H' ? w.row : w.row + i;
+                    const c = w.dir === 'H' ? w.col + i : w.col;
+                    if (r > maxR) maxR = r;
+                    if (c > maxC) maxC = c;
+                    const key = `${r},${c}`;
+                    if (!cellMap.has(key)) cellMap.set(key, { char: ch, wordIndices: [] });
+                    cellMap.get(key).wordIndices.push(wIdx);
+                });
+            });
+
+            const rows = maxR + 1;
+            const cols = maxC + 1;
+            const isCompact = rows >= 6 || cols >= 6;
+
+            gridEl.style.gridTemplateColumns = `repeat(${cols}, auto)`;
+            gridEl.innerHTML = '';
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const key = `${r},${c}`;
+                    const cell = cellMap.get(key);
+                    if (!cell) {
+                        const empty = document.createElement('div');
+                        gridEl.appendChild(empty);
+                        continue;
+                    }
+
+                    const tile = document.createElement('div');
+                    const isSolved = cell.wordIndices.some(idx => state.solvedWords.has(lvl.words[idx].word));
+                    const isHinted = state.hintedCells.has(key);
+                    const isFocused = cell.wordIndices.includes(state.focusedWordIndex) && !isSolved;
+
+                    let cls = `cw-tile font-display ${isCompact ? 'compact-tile' : ''}`;
+                    if (isSolved) {
+                        cls += ' solved';
+                        if (justSolvedWord && cell.wordIndices.some(idx => lvl.words[idx].word === justSolvedWord)) {
+                            cls += ' anim-flip';
+                        }
+                    } else if (isHinted) {
+                        cls += ' hinted';
+                        if (key === justHintedKey) cls += ' anim-flip';
+                    }
+                    if (isFocused) cls += ' focused-word';
+
+                    tile.className = cls;
+                    tile.textContent = (isSolved || isHinted) ? cell.char : '';
+
+                    // คลิกช่องเพื่อเลือกดูคำใบ้ของคำนั้น (สลับแนวนอน/แนวตั้งถ้าเป็นจุดตัด)
+                    tile.addEventListener('click', () => {
+                        const unsolvedIndices = cell.wordIndices.filter(idx => !state.solvedWords.has(lvl.words[idx].word));
+                        if (unsolvedIndices.length === 0) return;
+                        if (unsolvedIndices.length > 1 && unsolvedIndices.includes(state.focusedWordIndex)) {
+                            const curPos = unsolvedIndices.indexOf(state.focusedWordIndex);
+                            state.focusedWordIndex = unsolvedIndices[(curPos + 1) % unsolvedIndices.length];
+                        } else {
+                            state.focusedWordIndex = unsolvedIndices[0];
+                        }
+                        sfx.selectNote(0);
+                        updateActiveHintBanner();
+                        renderCrossword();
+                    });
+
+                    gridEl.appendChild(tile);
+                }
+            }
+
+            document.getElementById('wordsProgressBadge').textContent = `ค้นพบแล้ว ${state.solvedWords.size}/${lvl.words.length} คำ`;
+        }
+
+        function renderDiscoveredBar() {
+            const bar = document.getElementById('discoveredWordsBar');
+            bar.innerHTML = '';
+            if (state.solvedWords.size === 0) {
+                bar.innerHTML = '<span class="text-xs opacity-50 italic">ลากเส้นเชื่อมตัวอักษรเพื่อค้นหาคำศัพท์แรก...</span>';
+                return;
+            }
+            state.currentLevel.words.forEach(w => {
+                if (!state.solvedWords.has(w.word)) return;
+                const pill = document.createElement('button');
+                pill.type = 'button';
+                pill.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold cursor-pointer transition';
+                pill.innerHTML = `<span class="font-display font-extrabold">${w.word}</span><span class="opacity-75">(${w.meaning})</span><span>🔊</span>`;
+                pill.addEventListener('click', () => speakWord(w.word, state.currentLevel.lang));
+                bar.appendChild(pill);
+            });
+        }
+
+        /**
+         * 6. วงล้อเชื่อมตัวอักษร (Drag-to-Connect + Click-to-Connect + SVG Line)
+         */
+        function renderWheel() {
+            const wheel = document.getElementById('letterWheel');
+            const layer = document.getElementById('wheelNodesLayer');
+            layer.innerHTML = '';
+
+            const rect = wheel.getBoundingClientRect();
+            const size = rect.width || 250;
+            const cx = size / 2;
+            const cy = size / 2;
+            const radius = size * 0.34;
+            const count = state.wheelLetters.length;
+
+            state.wheelLetters.forEach((item, posIndex) => {
+                const angle = (posIndex * (2 * Math.PI) / count) - Math.PI / 2;
+                const x = cx + radius * Math.cos(angle);
+                const y = cy + radius * Math.sin(angle);
+                item.x = x;
+                item.y = y;
+
+                const node = document.createElement('div');
+                node.className = 'wheel-node font-display';
+                if (state.selectedNodeIndices.includes(posIndex)) node.classList.add('selected');
+                node.style.left = `${x}px`;
+                node.style.top = `${y}px`;
+                node.textContent = item.char;
+                node.dataset.pos = posIndex;
+
+                node.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    onNodePointerDown(posIndex, e);
+                });
+
+                layer.appendChild(node);
+            });
+
+            updateWheelLines();
+        }
+
+        function onNodePointerDown(posIndex, e) {
+            sfx.init();
+            const wheelRect = document.getElementById('letterWheel').getBoundingClientRect();
+            state.pointerPos = { x: e.clientX - wheelRect.left, y: e.clientY - wheelRect.top };
+
+            // หากอยู่ในโหมดคลิกทีละตัวอยู่แล้ว
+            if (state.clickModeActive) {
+                const existingIdx = state.selectedNodeIndices.indexOf(posIndex);
+                if (existingIdx === -1) {
+                    state.selectedNodeIndices.push(posIndex);
+                    sfx.selectNote(state.selectedNodeIndices.length - 1);
+                } else if (existingIdx === state.selectedNodeIndices.length - 1) {
+                    state.selectedNodeIndices.pop();
+                    sfx.selectNote(Math.max(0, state.selectedNodeIndices.length - 1));
+                    if (state.selectedNodeIndices.length === 0) state.clickModeActive = false;
+                }
+                refreshWheelSelectionUI();
+                return;
+            }
+
+            // เริ่มต้นลากเส้น (หรืออาจกลายเป็นคลิกถ้าไม่ได้ลากไปปุ่มอื่น)
+            state.isDragging = true;
+            state.dragMoved = false;
+            state.selectedNodeIndices = [posIndex];
+            sfx.selectNote(0);
+            refreshWheelSelectionUI();
+        }
+
+        function onGlobalPointerMove(e) {
+            if (!state.isDragging) return;
+            const wheel = document.getElementById('letterWheel');
+            const rect = wheel.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+            state.pointerPos = { x: px, y: py };
+
+            // ตรวจสอบว่าลากผ่านปุ่มไหน
+            const hitRadius = 30 * SCALES[state.scaleIdx];
+            state.wheelLetters.forEach((item, posIndex) => {
+                const dist = Math.hypot(px - item.x, py - item.y);
+                if (dist <= hitRadius) {
+                    const lastIdx = state.selectedNodeIndices[state.selectedNodeIndices.length - 1];
+                    const prevIdx = state.selectedNodeIndices[state.selectedNodeIndices.length - 2];
+
+                    if (posIndex === prevIdx) {
+                        // ลากย้อนกลับเพื่อยกเลิกตัวล่าสุด
+                        state.selectedNodeIndices.pop();
+                        sfx.selectNote(Math.max(0, state.selectedNodeIndices.length - 1));
+                        refreshWheelSelectionUI();
+                    } else if (!state.selectedNodeIndices.includes(posIndex) && posIndex !== lastIdx) {
+                        state.dragMoved = true;
+                        state.selectedNodeIndices.push(posIndex);
+                        sfx.selectNote(state.selectedNodeIndices.length - 1);
+                        refreshWheelSelectionUI();
+                    }
+                }
+            });
+
+            updateWheelLines();
+        }
+
+        function onGlobalPointerUp() {
+            if (!state.isDragging) return;
+            state.isDragging = false;
+            document.getElementById('wheelLiveLine').classList.add('hidden');
+
+            if (state.dragMoved && state.selectedNodeIndices.length >= 2) {
+                // ลากเส้นเชื่อมเสร็จ -> ส่งคำทันที
+                submitSelectedWord();
+            } else if (!state.dragMoved && state.selectedNodeIndices.length === 1) {
+                // คลิกปุ่มเดียวโดยไม่ลาก -> เข้าสู่โหมดคลิกทีละตัว (Click-to-Connect)
+                state.clickModeActive = true;
+                refreshWheelSelectionUI();
+            } else {
+                clearSelection();
+            }
+        }
+
+        function refreshWheelSelectionUI() {
+            document.querySelectorAll('.wheel-node').forEach(node => {
+                const idx = Number(node.dataset.pos);
+                node.classList.toggle('selected', state.selectedNodeIndices.includes(idx));
+            });
+            updateWheelLines();
+            updatePreviewPill();
+        }
+
+        function updateWheelLines() {
+            const poly = document.getElementById('wheelLine');
+            const liveLine = document.getElementById('wheelLiveLine');
+            const pts = state.selectedNodeIndices.map(idx => {
+                const n = state.wheelLetters[idx];
+                return `${n.x},${n.y}`;
+            });
+            poly.setAttribute('points', pts.join(' '));
+
+            if (state.isDragging && state.selectedNodeIndices.length > 0) {
+                const last = state.wheelLetters[state.selectedNodeIndices[state.selectedNodeIndices.length - 1]];
+                liveLine.setAttribute('x1', last.x);
+                liveLine.setAttribute('y1', last.y);
+                liveLine.setAttribute('x2', state.pointerPos.x);
+                liveLine.setAttribute('y2', state.pointerPos.y);
+                liveLine.classList.remove('hidden');
+            } else {
+                liveLine.classList.add('hidden');
+            }
+        }
+
+        function updatePreviewPill() {
+            const pill = document.getElementById('wordPreviewPill');
+            const btnSubmit = document.getElementById('btnSubmitClick');
+            const btnClear = document.getElementById('btnClearClick');
+
+            const str = state.selectedNodeIndices.map(i => state.wheelLetters[i].char).join('');
+            if (str.length > 0) {
+                pill.textContent = str;
+                pill.classList.remove('opacity-0', 'scale-90');
+                pill.classList.add('opacity-100', 'scale-100');
+                const showClickBtns = state.clickModeActive;
+                btnSubmit.classList.toggle('hidden', !showClickBtns);
+                btnClear.classList.toggle('hidden', !showClickBtns);
+            } else {
+                pill.classList.add('opacity-0', 'scale-90');
+                pill.classList.remove('opacity-100', 'scale-100');
+                btnSubmit.classList.add('hidden');
+                btnClear.classList.add('hidden');
+            }
+        }
+
+        function clearSelection() {
+            state.selectedNodeIndices = [];
+            state.clickModeActive = false;
+            state.isDragging = false;
+            refreshWheelSelectionUI();
+        }
+
+        /**
+         * 7. ตรวจคำตอบ (Submit Word)
+         */
+        function setFeedback(msg, type = 'neutral') {
+            const el = document.getElementById('feedbackBanner');
+            el.textContent = msg;
+            el.className = 'text-xs sm:text-sm font-extrabold text-center min-h-[20px] transition ';
+            if (type === 'success') el.className += 'text-emerald-600';
+            else if (type === 'bonus') el.className += 'text-purple-600';
+            else if (type === 'error') el.className += 'text-rose-600';
+            else if (type === 'warn') el.className += 'text-amber-600';
+            else el.className += 'opacity-80';
+        }
+
+        function submitSelectedWord() {
+            const wordStr = state.selectedNodeIndices.map(i => state.wheelLetters[i].char).join('');
+            const pill = document.getElementById('wordPreviewPill');
+            const lvl = state.currentLevel;
+
+            if (wordStr.length < 2) {
+                clearSelection();
+                return;
+            }
+
+            // 1) ตรวจว่าตรงกับคำบนตารางหรือไม่
+            const matched = lvl.words.find(w => w.word === wordStr);
+            if (matched) {
+                if (state.solvedWords.has(wordStr)) {
+                    sfx.invalid();
+                    setFeedback(`คำว่า "${wordStr}" ค้นพบไปแล้วจ้า!`, 'warn');
+                    pill.classList.add('anim-shake');
+                    setTimeout(() => { pill.classList.remove('anim-shake'); clearSelection(); }, 350);
+                    return;
+                }
+
+                // ค้นพบคำใหม่สำเร็จ!
+                state.solvedWords.add(wordStr);
+                state.coins += 10;
+                state.totalWordsMastered += 1;
+                saveProgress();
+                sfx.solveWord();
+                setFeedback(`🎉 เยี่ยมมาก! "${wordStr}" = ${matched.meaning} (+10 🪙)`, 'success');
+
+                clearSelection();
+                renderCrossword(wordStr);
+                renderDiscoveredBar();
+                updateActiveHintBanner();
+
+                // ตรวจว่าครบทุกคำในด่านหรือยัง
+                if (state.solvedWords.size === lvl.words.length) {
+                    handleLevelClear();
+                }
+                return;
+            }
+
+            // 2) ตรวจว่าเป็นคำโบนัสหรือไม่
+            if (lvl.bonus && lvl.bonus.includes(wordStr)) {
+                if (state.foundBonusWords.has(wordStr)) {
+                    sfx.invalid();
+                    setFeedback(`คำโบนัส "${wordStr}" เก็บลงหีบไปแล้ว!`, 'warn');
+                } else {
+                    state.foundBonusWords.add(wordStr);
+                    state.bonusChestCount += 1;
+                    sfx.bonusWord();
+                    if (state.bonusChestCount >= 3) {
+                        state.bonusChestCount = 0;
+                        state.coins += 50;
+                        setFeedback(`🎁 หีบโบนัสเต็มแล้ว! คำว่า "${wordStr}" รับรางวัล +50 🪙!`, 'bonus');
+                        confetti.launch();
+                    } else {
+                        setFeedback(`✨ พบคำโบนัส "${wordStr}"! เก็บลงหีบ (${state.bonusChestCount}/3)`, 'bonus');
+                    }
+                    saveProgress();
+                }
+                clearSelection();
+                return;
+            }
+
+            // 3) คำไม่ถูกต้อง
+            sfx.invalid();
+            setFeedback(`ยังไม่ใช่คำที่ต้องการ ลองสลับตัวอักษรดูนะ!`, 'error');
+            pill.classList.add('anim-shake');
+            setTimeout(() => {
+                pill.classList.remove('anim-shake');
+                clearSelection();
+            }, 360);
+        }
+
+        /**
+         * 8. ผ่านด่าน (Level Clear)
+         */
+        function handleLevelClear() {
+            const lvl = state.currentLevel;
+            state.clearedLevelIds.add(lvl.id);
+            state.coins += 30;
+            saveProgress();
+            populateLevelDropdown();
+
+            sfx.levelClear();
+            confetti.launch();
+
+            const list = document.getElementById('clearWordsList');
+            list.innerHTML = '';
+            lvl.words.forEach(w => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-blue-100';
+                row.innerHTML = `
+                    <div>
+                        <span class="font-display font-extrabold text-blue-950 text-base">${w.word}</span>
+                        <span class="text-xs text-slate-600 font-semibold ml-2">${w.meaning}</span>
+                    </div>
+                    <button type="button" class="px-2 py-0.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold cursor-pointer">🔊 ฟัง</button>
+                `;
+                row.querySelector('button').addEventListener('click', () => speakWord(w.word, lvl.lang));
+                list.appendChild(row);
+            });
+
+            setTimeout(() => {
+                document.getElementById('levelClearModal').classList.remove('hidden');
+            }, 550);
+        }
+
+        function speakWord(text, lang) {
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const u = new SpeechSynthesisUtterance(text);
+                    u.lang = lang === 'th' ? 'th-TH' : 'en-US';
+                    u.rate = 0.9;
+                    window.speechSynthesis.speak(u);
+                }
+            } catch (e) {}
+        }
+
+        /**
+         * 9. ตัวช่วยแว่นขยาย (เปิด 1 ช่อง) และ สลับตัวอักษร
+         */
+        function useCellHint() {
+            if (state.coins < 25) {
+                // เหรียญไม่พอ -> แจกเหรียญฝึกคิดฟรี +50 เพื่อไม่ให้เด็กติดขัด
+                state.coins += 50;
+                saveProgress();
+                sfx.bonusWord();
+                setFeedback('🪙 เติมเหรียญฝึกคิดฟรี +50 เหรียญแล้ว! กดเปิด 1 ช่องได้เลย', 'bonus');
+                return;
+            }
+
+            const lvl = state.currentLevel;
+            // หาช่องที่ยังไม่เปิด โดยให้ความสำคัญกับคำที่กำลังเลือกอยู่ก่อน
+            const order = [state.focusedWordIndex, ...lvl.words.map((_, i) => i).filter(i => i !== state.focusedWordIndex)];
+            let targetKey = null;
+            let targetWordObj = null;
+
+            for (const wIdx of order) {
+                const w = lvl.words[wIdx];
+                if (state.solvedWords.has(w.word)) continue;
+                const chars = Array.from(w.word);
+                for (let i = 0; i < chars.length; i++) {
+                    const r = w.dir === 'H' ? w.row : w.row + i;
+                    const c = w.dir === 'H' ? w.col + i : w.col;
+                    const key = `${r},${c}`;
+                    if (!state.hintedCells.has(key)) {
+                        targetKey = key;
+                        targetWordObj = w;
+                        break;
+                    }
+                }
+                if (targetKey) break;
+            }
+
+            if (!targetKey) return;
+            state.coins -= 25;
+            state.hintedCells.add(targetKey);
+            saveProgress();
+            sfx.bonusWord();
+
+            // ตรวจสอบว่าคำนั้นถูกเปิดครบทุกช่องแล้วหรือยัง
+            let solvedByHint = null;
+            lvl.words.forEach(w => {
+                if (state.solvedWords.has(w.word)) return;
+                const allRevealed = Array.from(w.word).every((_, i) => {
+                    const r = w.dir === 'H' ? w.row : w.row + i;
+                    const c = w.dir === 'H' ? w.col + i : w.col;
+                    return state.hintedCells.has(`${r},${c}`);
+                });
+                if (allRevealed) {
+                    state.solvedWords.add(w.word);
+                    solvedByHint = w.word;
+                }
+            });
+
+            renderCrossword(solvedByHint, targetKey);
+            renderDiscoveredBar();
+            updateActiveHintBanner();
+            setFeedback('🔍 เปิดตัวอักษรให้ 1 ช่องแล้ว!', 'warn');
+
+            if (state.solvedWords.size === lvl.words.length) {
+                handleLevelClear();
+            }
+        }
+
+        function shuffleWheel() {
+            sfx.shuffle();
+            clearSelection();
+            for (let i = state.wheelLetters.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [state.wheelLetters[i], state.wheelLetters[j]] = [state.wheelLetters[j], state.wheelLetters[i]];
+            }
+            renderWheel();
+        }
+
+        function loadNextSequentialLevel() {
+            const list = getLangLevels();
+            const idx = list.findIndex(l => l.id === state.currentLevel.id);
+            const next = list[(idx + 1) % list.length];
+            loadLevel(next);
+        }
+
+        function loadRandomLevel() {
+            const list = getLangLevels();
+            const candidates = list.filter(l => !state.currentLevel || l.id !== state.currentLevel.id);
+            const pick = candidates[Math.floor(Math.random() * candidates.length)] || list[0];
+            sfx.shuffle();
+            loadLevel(pick);
+        }
+
+        /**
+         * 10. เชื่อมต่อปุ่มควบคุมทั้งหมดและแป้นพิมพ์จริง
+         */
+        function setupEvents() {
+            window.addEventListener('pointermove', onGlobalPointerMove);
+            window.addEventListener('pointerup', onGlobalPointerUp);
+            window.addEventListener('resize', () => { if (state.currentLevel) renderWheel(); });
+
+            // สลับภาษา
+            document.getElementById('btnLangEN').addEventListener('click', () => {
+                if (state.lang === 'en') return;
+                state.lang = 'en';
+                document.getElementById('btnLangEN').className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-blue-600 text-white transition cursor-pointer';
+                document.getElementById('btnLangTH').className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-blue-900 transition cursor-pointer';
+                sfx.selectNote(1);
+                loadLevel(getLangLevels()[0]);
+            });
+            document.getElementById('btnLangTH').addEventListener('click', () => {
+                if (state.lang === 'th') return;
+                state.lang = 'th';
+                document.getElementById('btnLangTH').className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-blue-600 text-white transition cursor-pointer';
+                document.getElementById('btnLangEN').className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-blue-900 transition cursor-pointer';
+                sfx.selectNote(2);
+                loadLevel(getLangLevels()[0]);
+            });
+
+            // เลือกด่านจาก Dropdown
+            document.getElementById('levelSelect').addEventListener('change', (e) => {
+                const found = LEVELS_DB.find(l => l.id === e.target.value);
+                if (found) { sfx.selectNote(0); loadLevel(found); }
+            });
+
+            document.getElementById('btnRandomLevel').addEventListener('click', loadRandomLevel);
+            document.getElementById('btnCycleHint').addEventListener('click', () => {
+                const words = state.currentLevel.words;
+                const unsolved = words.map((w, i) => ({ w, i })).filter(x => !state.solvedWords.has(x.w.word));
+                if (unsolved.length === 0) return;
+                const curPos = unsolved.findIndex(x => x.i === state.focusedWordIndex);
+                state.focusedWordIndex = unsolved[(curPos + 1) % unsolved.length].i;
+                sfx.selectNote(0);
+                updateActiveHintBanner();
+                renderCrossword();
+            });
+
+            document.getElementById('btnSubmitClick').addEventListener('click', submitSelectedWord);
+            document.getElementById('btnClearClick').addEventListener('click', clearSelection);
+            document.getElementById('btnHintCell').addEventListener('click', useCellHint);
+            document.getElementById('btnShuffle').addEventListener('click', shuffleWheel);
+
+            document.getElementById('btnModalNext').addEventListener('click', loadNextSequentialLevel);
+            document.getElementById('btnModalRandom').addEventListener('click', loadRandomLevel);
+
+            // ปรับขนาดตัวอักษร
+            document.querySelectorAll('.scale-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    sfx.selectNote(0);
+                    applyScale(Number(btn.dataset.scale));
+                    saveProgress();
+                });
+            });
+
+            // สลับธีม
+            document.getElementById('btnThemeToggle').addEventListener('click', () => {
+                sfx.selectNote(1);
+                applyTheme(state.theme === 'arcade' ? 'cafe' : 'arcade');
+                saveProgress();
+            });
+
+            // เสียง & เต็มจอ
+            document.getElementById('btnSound').addEventListener('click', () => {
+                sfx.enabled = !sfx.enabled;
+                document.getElementById('soundIcon').textContent = sfx.enabled ? '🔊' : '🔇';
+                if (sfx.enabled) sfx.selectNote(0);
+            });
+            document.getElementById('btnFullscreen').addEventListener('click', () => {
+                try {
+                    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                    else document.exitFullscreen().catch(() => {});
+                } catch (e) {}
+            });
+
+            // Modals: หีบคำโบนัส & คู่มือตัวชี้วัด
+            document.getElementById('btnBonusChest').addEventListener('click', () => {
+                const list = document.getElementById('bonusWordsList');
+                list.innerHTML = '';
+                if (state.foundBonusWords.size === 0) {
+                    list.innerHTML = '<span class="text-xs text-slate-400">ยังไม่มีคำโบนัสในด่านนี้ ลองผสมคำพิเศษอื่นๆ ดูนะ!</span>';
+                } else {
+                    state.foundBonusWords.forEach(w => {
+                        const tag = document.createElement('span');
+                        tag.className = 'px-2.5 py-1 rounded-xl bg-white border border-purple-200 font-display font-extrabold text-purple-900 text-sm';
+                        tag.textContent = w;
+                        list.appendChild(tag);
+                    });
+                }
+                document.getElementById('bonusModal').classList.remove('hidden');
+            });
+            document.getElementById('closeBonusModal').addEventListener('click', () => document.getElementById('bonusModal').classList.add('hidden'));
+
+            document.getElementById('btnCurriculum').addEventListener('click', () => {
+                document.getElementById('statsSummaryText').textContent =
+                    `ผ่านแล้ว ${state.clearedLevelIds.size}/${LEVELS_DB.length} ด่าน • พิชิตคำศัพท์สะสม ${state.totalWordsMastered} คำ`;
+                document.getElementById('curriculumModal').classList.remove('hidden');
+            });
+            document.getElementById('closeCurriculumModal').addEventListener('click', () => document.getElementById('curriculumModal').classList.add('hidden'));
+            document.getElementById('btnOkCurriculum').addEventListener('click', () => document.getElementById('curriculumModal').classList.add('hidden'));
+            document.getElementById('btnResetStats').addEventListener('click', () => {
+                state.clearedLevelIds.clear();
+                state.totalWordsMastered = 0;
+                state.coins = 150;
+                state.bonusChestCount = 0;
+                saveProgress();
+                populateLevelDropdown();
+                document.getElementById('curriculumModal').classList.add('hidden');
+            });
+
+            // รองรับแป้นพิมพ์จริง (พิมพ์ตัวอักษร, Backspace, Enter, Space)
+            window.addEventListener('keydown', (e) => {
+                if (!document.getElementById('levelClearModal').classList.contains('hidden')) {
+                    if (e.key === 'Enter') loadNextSequentialLevel();
+                    return;
+                }
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
+                if (e.key === 'Backspace') {
+                    if (state.selectedNodeIndices.length > 0) {
+                        state.selectedNodeIndices.pop();
+                        if (state.selectedNodeIndices.length === 0) state.clickModeActive = false;
+                        refreshWheelSelectionUI();
+                    }
+                    return;
+                }
+                if (e.key === 'Enter') {
+                    if (state.selectedNodeIndices.length >= 2) submitSelectedWord();
+                    return;
+                }
+                if (e.key === ' ') {
+                    e.preventDefault();
+                    shuffleWheel();
+                    return;
+                }
+                const key = state.lang === 'en' ? e.key.toUpperCase() : e.key;
+                const matchIdx = state.wheelLetters.findIndex((item, idx) => item.char === key && !state.selectedNodeIndices.includes(idx));
+                if (matchIdx !== -1) {
+                    state.clickModeActive = true;
+                    state.selectedNodeIndices.push(matchIdx);
+                    sfx.selectNote(state.selectedNodeIndices.length - 1);
+                    refreshWheelSelectionUI();
+                }
+            });
+        }
+
+        // เริ่มต้นเกมทันที
+        validateAllLevels();
+        loadSave();
+        setupEvents();
+        loadLevel(getLangLevels()[0]);
+    </script>
+</body>
+</html>
