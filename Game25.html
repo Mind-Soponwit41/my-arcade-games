@@ -1,0 +1,3203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI INSPECTOR HQ: สถาบันตรวจสอบพลัง 4 แกน AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & ZERO-SCROLL 100vh x 100vw LAYOUT
+       ========================================================================== */
+    :root {
+      --ui-scale: 1;
+      --bg-main: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 48%, #ede9fe 100%);
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+
+      /* 4 Core AI Theme Colors */
+      --c1: #0284c7; --c1-bg: #e0f2fe; --c1-bd: #7dd3fc; /* รับรู้ */
+      --c2: #7c3aed; --c2-bg: #ede9fe; --c2-bd: #c4b5fd; /* เรียนรู้ */
+      --c3: #d97706; --c3-bg: #fef3c7; --c3-bd: #fcd34d; /* วางแผน */
+      --c4: #059669; --c4-bg: #d1fae5; --c4-bd: #6ee7b7; /* โต้ตอบ */
+
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --success: #059669;
+      --success-bg: #d1fae5;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html {
+      font-size: calc(15px * var(--ui-scale));
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Prompt', 'Sarabun', system-ui, -apple-system, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    button { font-family: inherit; cursor: pointer; }
+    input { font-family: inherit; }
+
+    /* ==========================================================================
+       TOP GLOBAL HUD BAR (54px)
+       ========================================================================== */
+    .hud-bar {
+      flex: 0 0 54px;
+      height: 54px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid #bae6fd;
+      padding: 0 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hud-left, .hud-center, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .hud-btn {
+      height: 36px;
+      padding: 0 0.65rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .hud-btn:hover {
+      background: #f0f9ff;
+      border-color: var(--c1);
+      color: var(--c1);
+      transform: translateY(-1px);
+    }
+
+    .hud-btn.primary-pill {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .hud-btn.primary-pill:hover { opacity: 0.92; color: #fff; }
+    .hud-btn.muted { background: var(--danger-bg); border-color: #fca5a5; color: var(--danger); }
+
+    .profile-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 2px 0.7rem 2px 4px;
+      height: 38px;
+    }
+
+    .profile-avatar-sm {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1.5px solid #7dd3fc;
+      flex-shrink: 0;
+    }
+
+    .profile-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .profile-name { font-size: 0.78rem; font-weight: 800; color: var(--text-main); }
+    .profile-rank { font-size: 0.66rem; font-weight: 700; color: var(--c2); }
+
+    .xp-pill {
+      background: #fef3c7;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .hud-center {
+      flex: 1 1 auto;
+      justify-content: center;
+      max-width: 360px;
+    }
+
+    .mode-progress-wrap {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mode-progress-wrap.active { display: flex; }
+
+    .mode-progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--c1);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--c1), var(--c2));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* ==========================================================================
+       MAIN VIEWPORT STAGE
+       ========================================================================== */
+    .stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .screen.active { display: flex; }
+
+    /* ==========================================================================
+       SCREEN 0: COMMAND CENTER HUB
+       ========================================================================== */
+    #hubScreen {
+      gap: 0.9rem;
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    .hub-left {
+      flex: 0 0 36%;
+      min-width: 0;
+      min-height: 0;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 2px solid #bae6fd;
+      box-shadow: var(--shadow-md);
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .hub-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .hub-badge-icon {
+      width: 2.6rem;
+      height: 2.6rem;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(124, 58, 237, 0.28);
+    }
+
+    .hub-title { font-size: 1.15rem; font-weight: 800; color: var(--text-main); line-height: 1.15; }
+    .hub-subtitle { font-size: 0.74rem; font-weight: 600; color: var(--c1); }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .input-label { font-size: 0.76rem; font-weight: 700; color: var(--text-muted); }
+
+    .name-input {
+      width: 100%;
+      height: 2.4rem;
+      padding: 0 0.75rem;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .name-input:focus { border-color: var(--c1); background: #fff; }
+
+    .role-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      justify-content: center;
+    }
+
+    .role-card {
+      border: 2px solid var(--border-light);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 0.5rem 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .role-card:hover { border-color: var(--c1-bd); background: #f0f9ff; }
+    .role-card.selected {
+      border-color: var(--c2);
+      background: #f5f3ff;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.16);
+    }
+
+    .role-avatar {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 12px;
+      background: #fff;
+      border: 1.5px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .role-info { flex: 1 1 auto; min-width: 0; }
+    .role-name { font-size: 0.86rem; font-weight: 800; color: var(--text-main); }
+    .role-skill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+    .role-skill strong { color: var(--c2); }
+
+    .hub-left-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      padding-top: 0.2rem;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    .btn-reset-sm {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* Right Panel: 4 Mode Cards */
+    .hub-right {
+      flex: 1 1 64%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .hub-banner {
+      flex: 0 0 auto;
+      background: linear-gradient(120deg, #0284c7 0%, #4f46e5 60%, #7c3aed 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 0.75rem 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hub-banner h2 { font-size: 1.15rem; font-weight: 800; }
+    .hub-banner p { font-size: 0.78rem; opacity: 0.92; margin-top: 2px; }
+
+    .core-pills-mini {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .core-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      white-space: nowrap;
+    }
+
+    .mode-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    .mode-card {
+      background: var(--surface);
+      border: 2.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .mode-card.m-lab { border-color: var(--c1-bd); }
+    .mode-card.m-inspect { border-color: var(--c2-bd); }
+    .mode-card.m-puzzle { border-color: var(--c4-bd); }
+    .mode-card.m-rush { border-color: var(--c3-bd); }
+
+    .mode-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .mode-icon-box {
+      width: 2.8rem;
+      height: 2.8rem;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .m-lab .mode-icon-box { background: var(--c1-bg); }
+    .m-inspect .mode-icon-box { background: var(--c2-bg); }
+    .m-puzzle .mode-icon-box { background: var(--c4-bg); }
+    .m-rush .mode-icon-box { background: var(--c3-bg); }
+
+    .mode-stars {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+    }
+
+    .mode-card h3 { font-size: 1.02rem; font-weight: 800; color: var(--text-main); margin-top: 0.4rem; }
+    .mode-card p { font-size: 0.78rem; color: var(--text-muted); line-height: 1.35; margin-top: 0.2rem; }
+
+    .mode-cta {
+      margin-top: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .m-lab .mode-cta { color: var(--c1); }
+    .m-inspect .mode-cta { color: var(--c2); }
+    .m-puzzle .mode-cta { color: var(--c4); }
+    .m-rush .mode-cta { color: var(--c3); }
+
+    /* ==========================================================================
+       SCREEN 1: INTERACTIVE LESSON LAB (4 CORES LIVE DEMO)
+       ========================================================================== */
+    #labScreen {
+      flex-direction: column;
+      gap: 0.75rem;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .lab-tabs {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+    }
+
+    .lab-tab {
+      padding: 0.6rem 0.75rem;
+      border-radius: 14px;
+      border: 2px solid var(--border-light);
+      background: var(--surface);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: all 0.16s;
+    }
+
+    .lab-tab.active[data-core="1"] { background: var(--c1-bg); border-color: var(--c1); color: var(--c1); }
+    .lab-tab.active[data-core="2"] { background: var(--c2-bg); border-color: var(--c2); color: var(--c2); }
+    .lab-tab.active[data-core="3"] { background: var(--c3-bg); border-color: var(--c3); color: var(--c3); }
+    .lab-tab.active[data-core="4"] { background: var(--c4-bg); border-color: var(--c4); color: var(--c4); }
+
+    .lab-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 2px solid #bae6fd;
+      box-shadow: var(--shadow-md);
+      padding: 1rem 1.25rem;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.1rem;
+      align-items: center;
+    }
+
+    .lab-sim-box {
+      height: 100%;
+      min-height: 0;
+      background: radial-gradient(circle at center, #ffffff 30%, #f0f9ff 100%);
+      border: 2.5px solid #7dd3fc;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lab-svg-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lab-svg-stage svg { max-width: 100%; max-height: 230px; width: auto; height: auto; }
+
+    .lab-sim-status {
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      color: var(--text-main);
+      margin-bottom: 0.45rem;
+      text-align: center;
+    }
+
+    .lab-info-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .lab-core-badge {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .lab-info-col h2 { font-size: 1.45rem; font-weight: 800; line-height: 1.2; }
+    .lab-info-col p { font-size: 0.92rem; color: var(--text-muted); line-height: 1.45; }
+
+    .lab-example-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    .lab-footer {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ==========================================================================
+       SCREEN 2: MODE 1 - INSPECTION BUREAU (CONVEYOR + STAMPS)
+       ========================================================================== */
+    #inspectScreen {
+      gap: 0.9rem;
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    .inspect-left {
+      flex: 0 0 43%;
+      min-width: 0;
+      min-height: 0;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 2px solid #bae6fd;
+      box-shadow: var(--shadow-md);
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.55rem;
+    }
+
+    .desk-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .level-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: var(--c2-bg);
+      color: var(--c2);
+    }
+
+    .hearts-box {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--c1);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .conveyor-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      background: radial-gradient(circle at center, #ffffff 35%, #f0f9ff 100%);
+      border: 2.5px solid #7dd3fc;
+      border-radius: 16px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 0.6rem;
+    }
+
+    .conveyor-belt {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 14px;
+      background: repeating-linear-gradient(90deg, #334155 0 18px, #475569 18px 36px);
+      border-top: 2px solid #0f172a;
+    }
+
+    .device-svg-box {
+      width: 100%;
+      height: 100%;
+      max-height: 185px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s ease;
+    }
+
+    .device-svg-box.slide-in { animation: conveyorIn 0.4s ease-out; }
+    @keyframes conveyorIn {
+      from { transform: translateX(-70px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .device-svg-box svg { max-width: 100%; max-height: 100%; width: auto; height: auto; }
+
+    .laser-beam {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, transparent, #06b6d4, #38bdf8, transparent);
+      box-shadow: 0 0 16px #06b6d4;
+      z-index: 5;
+    }
+
+    .laser-beam.scanning {
+      display: block;
+      animation: laserSweep 1.1s ease-in-out 2;
+    }
+
+    @keyframes laserSweep {
+      0% { top: 5%; }
+      50% { top: 88%; }
+      100% { top: 5%; }
+    }
+
+    .stamp-overlay {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-12deg) scale(1.4);
+      padding: 0.4rem 1.2rem;
+      border-radius: 12px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      z-index: 8;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .stamp-overlay.show-ai {
+      display: block;
+      border: 5px solid var(--c4);
+      color: var(--c4);
+      background: rgba(236, 253, 245, 0.92);
+      animation: stampSlam 0.28s ease-out forwards;
+    }
+
+    .stamp-overlay.show-nonai {
+      display: block;
+      border: 5px solid var(--danger);
+      color: var(--danger);
+      background: rgba(254, 242, 242, 0.92);
+      animation: stampSlam 0.28s ease-out forwards;
+    }
+
+    @keyframes stampSlam {
+      0% { transform: translate(-50%, -50%) rotate(-12deg) scale(1.9); opacity: 0; }
+      100% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; }
+    }
+
+    .device-title-box { text-align: center; }
+    .device-title-box h3 { font-size: 1.25rem; font-weight: 800; color: var(--text-main); }
+    .device-title-box p {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #f1f5f9;
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      margin-top: 3px;
+    }
+
+    .xray-clues {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+      background: #ecfeff;
+      border: 1.5px solid #67e8f9;
+      border-radius: 10px;
+      padding: 0.45rem;
+      font-size: 0.72rem;
+    }
+
+    .xray-clues.visible { display: grid; }
+    .xray-clue-item strong { display: block; color: #0e7490; font-size: 0.7rem; }
+
+    .desk-tools {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .tool-btn {
+      flex: 1 1 0;
+      height: 2.35rem;
+      border-radius: 10px;
+      border: 2px solid var(--c1-bd);
+      background: var(--c1-bg);
+      color: #0369a1;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      transition: all 0.15s;
+    }
+
+    .tool-btn:hover:not(:disabled) { background: #bae6fd; }
+    .tool-btn.skill-btn { border-color: var(--c2-bd); background: var(--c2-bg); color: var(--c2); }
+    .tool-btn.skill-btn:hover:not(:disabled) { background: #ddd6fe; }
+    .tool-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Right Console */
+    .inspect-right {
+      flex: 1 1 57%;
+      min-width: 0;
+      min-height: 0;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 2px solid #c4b5fd;
+      box-shadow: var(--shadow-md);
+      padding: 0.9rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .console-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .core-switches {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 0.6rem;
+    }
+
+    .switch-card {
+      border: 2.5px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-align: left;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .switch-card:hover { transform: translateY(-1px); }
+    .switch-card.on[data-cap="1"] { background: var(--c1-bg); border-color: var(--c1); box-shadow: 0 4px 12px rgba(2,132,199,0.2); }
+    .switch-card.on[data-cap="2"] { background: var(--c2-bg); border-color: var(--c2); box-shadow: 0 4px 12px rgba(124,58,237,0.2); }
+    .switch-card.on[data-cap="3"] { background: var(--c3-bg); border-color: var(--c3); box-shadow: 0 4px 12px rgba(217,119,6,0.2); }
+    .switch-card.on[data-cap="4"] { background: var(--c4-bg); border-color: var(--c4); box-shadow: 0 4px 12px rgba(5,150,105,0.2); }
+
+    .switch-card.hint-glow {
+      animation: hintPulse 0.8s ease-in-out 3;
+    }
+    @keyframes hintPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+    }
+
+    .sw-led {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      border: 2px solid #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .switch-card.on[data-cap="1"] .sw-led { background: var(--c1); border-color: #0369a1; box-shadow: 0 0 8px var(--c1); }
+    .switch-card.on[data-cap="2"] .sw-led { background: var(--c2); border-color: #5b21b6; box-shadow: 0 0 8px var(--c2); }
+    .switch-card.on[data-cap="3"] .sw-led { background: var(--c3); border-color: #b45309; box-shadow: 0 0 8px var(--c3); }
+    .switch-card.on[data-cap="4"] .sw-led { background: var(--c4); border-color: #047857; box-shadow: 0 0 8px var(--c4); }
+
+    .sw-text { flex: 1 1 auto; min-width: 0; }
+    .sw-name { font-size: 0.88rem; font-weight: 800; color: var(--text-main); line-height: 1.2; }
+    .sw-desc { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; line-height: 1.25; }
+
+    .sw-state {
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #64748b;
+    }
+
+    .switch-card.on .sw-state { background: #0f172a; color: #fff; }
+
+    .stamp-dock {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    .stamp-btn {
+      height: 3.35rem;
+      border-radius: 14px;
+      border: none;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: all 0.15s ease;
+    }
+
+    .stamp-btn.btn-ai {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 5px 0 #047857, 0 8px 16px rgba(5, 150, 105, 0.28);
+    }
+
+    .stamp-btn.btn-nonai {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      box-shadow: 0 5px 0 #b91c1c, 0 8px 16px rgba(220, 38, 38, 0.28);
+    }
+
+    .stamp-btn:hover { transform: translateY(-2px); }
+    .stamp-btn:active { transform: translateY(3px); box-shadow: none; }
+
+    /* ==========================================================================
+       SCREEN 3: MODE 2 - CORE BUILDER PUZZLE
+       ========================================================================== */
+    #puzzleScreen {
+      flex-direction: column;
+      gap: 0.7rem;
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+
+    .puzzle-top {
+      flex: 1 1 auto;
+      min-height: 0;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--c4-bd);
+      box-shadow: var(--shadow-md);
+      padding: 0.85rem 1rem;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .puzzle-robot-panel {
+      height: 100%;
+      background: #f8fafc;
+      border: 2px solid var(--border-light);
+      border-radius: 14px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.4rem;
+    }
+
+    .puzzle-robot-svg {
+      width: 100%;
+      max-height: 145px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: grayscale(0.85) opacity(0.65);
+      transition: all 0.4s ease;
+    }
+
+    .puzzle-robot-svg.powered {
+      filter: grayscale(0) opacity(1) drop-shadow(0 0 14px rgba(16, 185, 129, 0.45));
+      transform: scale(1.05);
+    }
+
+    .puzzle-robot-svg svg { max-height: 135px; width: auto; }
+
+    .puzzle-slots {
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+
+    .core-slot {
+      border: 2.5px dashed var(--border);
+      border-radius: 14px;
+      padding: 0.6rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.16s;
+      cursor: pointer;
+    }
+
+    .core-slot[data-slot="1"] { background: #f0f9ff; border-color: var(--c1-bd); }
+    .core-slot[data-slot="2"] { background: #f5f3ff; border-color: var(--c2-bd); }
+    .core-slot[data-slot="3"] { background: #fffbeb; border-color: var(--c3-bd); }
+    .core-slot[data-slot="4"] { background: #ecfdf5; border-color: var(--c4-bd); }
+
+    .core-slot.drag-over { transform: scale(1.02); border-style: solid; }
+    .core-slot.filled { border-style: solid; }
+    .core-slot.shake { animation: shakeAnim 0.35s ease; }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .slot-title { font-size: 0.8rem; font-weight: 800; }
+    .core-slot[data-slot="1"] .slot-title { color: var(--c1); }
+    .core-slot[data-slot="2"] .slot-title { color: var(--c2); }
+    .core-slot[data-slot="3"] .slot-title { color: var(--c3); }
+    .core-slot[data-slot="4"] .slot-title { color: var(--c4); }
+
+    .slot-content {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 8px;
+      padding: 0.45rem 0.6rem;
+      min-height: 2.6rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .core-slot.filled .slot-content { color: var(--text-main); background: #fff; box-shadow: var(--shadow-sm); }
+
+    .puzzle-tray {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border-light);
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .tray-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .chip-list {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+    }
+
+    .chip-card {
+      background: #f8fafc;
+      border: 2px solid #94a3b8;
+      border-radius: 12px;
+      padding: 0.6rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: left;
+      cursor: grab;
+      transition: all 0.15s;
+      line-height: 1.3;
+    }
+
+    .chip-card:hover { border-color: var(--c1); background: #f0f9ff; transform: translateY(-2px); }
+    .chip-card.selected { border-color: var(--c2); background: var(--c2-bg); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25); }
+    .chip-card.placed { opacity: 0.35; pointer-events: none; border-style: dashed; }
+
+    /* ==========================================================================
+       SCREEN 4: MODE 3 - AI TURBO RUSH (60s ARCADE)
+       ========================================================================== */
+    #rushScreen {
+      flex-direction: column;
+      gap: 0.75rem;
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .rush-hud {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--c3-bd);
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rush-timer-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .rush-time-num { font-size: 1.3rem; font-weight: 900; color: var(--c3); min-width: 3.2rem; }
+    .rush-timer-track {
+      flex: 1 1 auto;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .rush-timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      transition: width 0.2s linear;
+    }
+
+    .combo-badge {
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      background: #f1f5f9;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .combo-badge.fever {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      animation: pulseBadge 0.7s infinite alternate;
+    }
+
+    @keyframes pulseBadge {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .rush-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      background: var(--surface);
+      border-radius: 22px;
+      border: 3px solid #bae6fd;
+      box-shadow: var(--shadow-md);
+      padding: 1.2rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.7rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rush-icon { font-size: 3.2rem; line-height: 1; }
+    .rush-device-tag {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.2rem 0.75rem;
+      border-radius: 999px;
+      background: var(--c1-bg);
+      color: var(--c1);
+    }
+    .rush-scenario {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--text-main);
+      max-width: 760px;
+      line-height: 1.35;
+    }
+
+    .rush-flash {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      z-index: 6;
+    }
+    .rush-flash.ok { display: flex; background: rgba(16, 185, 129, 0.9); color: #fff; }
+    .rush-flash.no { display: flex; background: rgba(239, 68, 68, 0.92); color: #fff; }
+
+    .rush-answers {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.65rem;
+    }
+
+    .rush-btn {
+      height: 4.4rem;
+      border-radius: 16px;
+      border: 2.5px solid transparent;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      transition: transform 0.12s;
+    }
+
+    .rush-btn:hover { transform: translateY(-2px); }
+    .rush-btn:active { transform: translateY(1px); }
+    .rush-btn.b1 { background: var(--c1); box-shadow: 0 4px 0 #0369a1; }
+    .rush-btn.b2 { background: var(--c2); box-shadow: 0 4px 0 #5b21b6; }
+    .rush-btn.b3 { background: var(--c3); box-shadow: 0 4px 0 #b45309; }
+    .rush-btn.b4 { background: var(--c4); box-shadow: 0 4px 0 #047857; }
+    .rush-key { font-size: 0.68rem; opacity: 0.85; background: rgba(0,0,0,0.2); padding: 1px 6px; border-radius: 4px; }
+
+    /* ==========================================================================
+       SCREEN 5: END-OF-MISSION CERTIFICATE & SUMMARY
+       ========================================================================== */
+    #summaryScreen {
+      align-items: center;
+      justify-content: center;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .cert-card {
+      width: 100%;
+      background: var(--surface);
+      border-radius: 24px;
+      border: 3px solid #7dd3fc;
+      box-shadow: var(--shadow-lg);
+      padding: 1.25rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .cert-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 2px dashed var(--border-light);
+      padding-bottom: 0.75rem;
+    }
+
+    .cert-user { display: flex; align-items: center; gap: 0.85rem; }
+    .cert-avatar {
+      width: 4.2rem;
+      height: 4.2rem;
+      border-radius: 16px;
+      background: #f0f9ff;
+      border: 2px solid var(--c1-bd);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .cert-stars { font-size: 1.8rem; letter-spacing: 4px; }
+
+    .cert-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .cert-stat {
+      background: var(--surface-soft);
+      border: 2px solid var(--border-light);
+      border-radius: 14px;
+      padding: 0.6rem 0.8rem;
+      text-align: center;
+    }
+
+    .cert-stat-label { font-size: 0.76rem; font-weight: 700; color: var(--text-muted); }
+    .cert-stat-val { font-size: 1.3rem; font-weight: 900; color: var(--c1); margin-top: 2px; }
+
+    .mastery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+
+    .mastery-item {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      padding: 0.55rem 0.75rem;
+    }
+
+    .mastery-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .mastery-bar-bg { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .mastery-bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+
+    .cert-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* ==========================================================================
+       SHARED BUTTONS & MODALS
+       ========================================================================== */
+    .btn-main {
+      height: 2.75rem;
+      padding: 0 1.35rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      transition: all 0.15s;
+    }
+
+    .btn-main:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-secondary {
+      height: 2.75rem;
+      padding: 0 1.15rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .btn-secondary:hover { background: #f1f5f9; }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      background: var(--surface);
+      border-radius: 22px;
+      border: 3px solid #bae6fd;
+      box-shadow: var(--shadow-lg);
+      padding: 1.15rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      overflow: hidden;
+      animation: popModal 0.2s ease-out;
+    }
+
+    @keyframes popModal {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .modal-head h3 { font-size: 1.15rem; font-weight: 800; }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+
+    .guide-card {
+      border-radius: 14px;
+      padding: 0.7rem 0.85rem;
+      border: 2px solid;
+    }
+
+    .guide-card.g1 { background: var(--c1-bg); border-color: var(--c1-bd); }
+    .guide-card.g2 { background: var(--c2-bg); border-color: var(--c2-bd); }
+    .guide-card.g3 { background: var(--c3-bg); border-color: var(--c3-bd); }
+    .guide-card.g4 { background: var(--c4-bg); border-color: var(--c4-bd); }
+    .guide-card h4 { font-size: 0.9rem; font-weight: 800; margin-bottom: 4px; }
+    .guide-card p { font-size: 0.78rem; line-height: 1.35; color: var(--text-main); }
+
+    .codex-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.5rem;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .codex-item {
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      padding: 0.45rem;
+      text-align: center;
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .codex-item.locked { opacity: 0.55; filter: grayscale(1); }
+    .codex-svg { height: 46px; display: flex; align-items: center; justify-content: center; }
+    .codex-svg svg { max-height: 44px; width: auto; }
+    .codex-name { font-size: 0.68rem; font-weight: 800; line-height: 1.15; }
+    .codex-dots { display: flex; gap: 3px; }
+    .cdot { width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; }
+    .cdot.on1 { background: var(--c1); }
+    .cdot.on2 { background: var(--c2); }
+    .cdot.on3 { background: var(--c3); }
+    .cdot.on4 { background: var(--c4); }
+
+    .level-select-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .level-card {
+      border: 2px solid var(--border-light);
+      border-radius: 16px;
+      padding: 0.9rem;
+      background: var(--surface-soft);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.45rem;
+      transition: all 0.16s;
+    }
+
+    .level-card:hover { border-color: var(--c2); background: #f5f3ff; transform: translateY(-2px); }
+    .level-card h4 { font-size: 0.95rem; font-weight: 800; color: var(--c2); }
+    .level-card p { font-size: 0.76rem; color: var(--text-muted); line-height: 1.35; }
+
+    .fb-banner {
+      border-radius: 14px;
+      padding: 0.65rem 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .fb-banner.perfect { background: var(--success-bg); border: 2px solid var(--c4-bd); color: #065f46; }
+    .fb-banner.partial { background: var(--c3-bg); border: 2px solid var(--c3-bd); color: #92400e; }
+    .fb-banner.review  { background: var(--danger-bg); border: 2px solid #fca5a5; color: #991b1b; }
+
+    .fb-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+
+    .fb-cell {
+      border-radius: 10px;
+      padding: 0.5rem 0.65rem;
+      border: 1.5px solid var(--border-light);
+      background: var(--surface-soft);
+      font-size: 0.76rem;
+      line-height: 1.3;
+    }
+
+    .fb-cell.yes { background: #f0fdf4; border-color: #86efac; }
+    .fb-cell.opt { background: #fffbeb; border-color: #fde68a; }
+    .fb-cell strong { display: block; font-size: 0.8rem; margin-bottom: 2px; }
+
+    .fb-note {
+      background: var(--c2-bg);
+      border: 1.5px solid var(--c2-bd);
+      color: #4c1d95;
+      border-radius: 10px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 960px) {
+      #hubScreen, #inspectScreen { flex-direction: column; }
+      .hub-left { flex: 0 0 auto; }
+      .role-list { flex-direction: row; }
+      .role-skill { display: none; }
+      .codex-grid { grid-template-columns: repeat(3, 1fr); }
+      .rush-answers { grid-template-columns: repeat(2, 1fr); }
+      .puzzle-top { grid-template-columns: 1fr; }
+      .puzzle-robot-panel { flex-direction: row; height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       GLOBAL TOP HUD BAR
+       ======================================================================== -->
+  <header class="hud-bar">
+    <div class="hud-left">
+      <button class="hud-btn primary-pill" id="btnHome" title="กลับหน้าศูนย์บัญชาการ">🏠 หน้าหลัก</button>
+      <div class="profile-chip">
+        <div class="profile-avatar-sm" id="hudAvatar"></div>
+        <div class="profile-meta">
+          <span class="profile-name" id="hudName">นักสืบ AI</span>
+          <span class="profile-rank" id="hudRank">ยศ: นักฝึกหัด</span>
+        </div>
+      </div>
+      <div class="xp-pill" id="hudXp">⭐ 0 ดาว • 0 XP</div>
+    </div>
+
+    <div class="hud-center">
+      <div class="mode-progress-wrap" id="hudProgressWrap">
+        <div class="mode-progress-top">
+          <span id="hudModeLabel">โหมดตรวจสายพาน</span>
+          <span id="hudStepLabel">1/6</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="hudProgressBar"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <button class="hud-btn" id="btnOpenGuide" title="เปิดคู่มือ 4 แกน AI">📘 คู่มือ 4 แกน</button>
+      <button class="hud-btn" id="btnOpenCodex" title="คลังอุปกรณ์ที่ปลดล็อกแล้ว">📂 คลัง AI</button>
+      <button class="hud-btn" id="btnFontDec" title="ลดขนาดตัวอักษร">A-</button>
+      <button class="hud-btn" id="btnFontInc" title="เพิ่มขนาดตัวอักษร">A+</button>
+      <button class="hud-btn" id="btnSound" title="เปิด/ปิดเสียงเอฟเฟกต์">🔊</button>
+      <button class="hud-btn" id="btnFullscreen" title="เต็มหน้าจอ">⛶</button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN STAGE
+       ======================================================================== -->
+  <main class="stage">
+    <!-- SCREEN 0: COMMAND CENTER HUB -->
+    <section id="hubScreen" class="screen active">
+      <div class="hub-left">
+        <div class="hub-logo-row">
+          <div class="hub-badge-icon">🤖</div>
+          <div>
+            <div class="hub-title">AI INSPECTOR HQ</div>
+            <div class="hub-subtitle">สถาบันตรวจสอบพลัง 4 แกน AI (สสวท. ป.4–6)</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="playerNameInput">ชื่อเจ้าหน้าที่ / ชื่อกลุ่ม</label>
+          <input type="text" id="playerNameInput" class="name-input" placeholder="พิมพ์ชื่อ (เว้นว่างได้ = นักสืบ AI)" maxlength="32" />
+        </div>
+
+        <div class="input-label">เลือกบทบาทเจ้าหน้าที่ (มีสกิลพิเศษใช้งานจริง!)</div>
+        <div class="role-list" id="roleList"></div>
+
+        <div class="hub-left-footer">
+          <span id="hubCodexCount">ปลดล็อกคลัง AI: 0/18 ชิ้น</span>
+          <button type="button" class="btn-reset-sm" id="btnAskReset">ล้างข้อมูลความคืบหน้า</button>
+        </div>
+      </div>
+
+      <div class="hub-right">
+        <div class="hub-banner">
+          <div>
+            <h2>ภารกิจตรวจสอบพลัง 4 แกนหลักของ AI</h2>
+            <p>เลือกโหมดฝึกฝนหรือทดสอบความเชี่ยวชาญ เพื่อเลื่อนยศเป็น "ศาสตราจารย์ AI"</p>
+          </div>
+          <div class="core-pills-mini">
+            <span class="core-pill">1. รับรู้ฯ</span>
+            <span class="core-pill">2. เรียนรู้ฯ</span>
+            <span class="core-pill">3. วางแผน-ตัดสินใจ</span>
+            <span class="core-pill">4. โต้ตอบธรรมชาติ</span>
+          </div>
+        </div>
+
+        <div class="mode-grid">
+          <button type="button" class="mode-card m-lab" id="cardModeLab">
+            <div class="mode-card-top">
+              <div class="mode-icon-box">📘</div>
+              <span class="mode-stars" id="badgeLab">พร้อมฝึกอบรม</span>
+            </div>
+            <div>
+              <h3>ห้องฝึกอบรม 4 แกน AI</h3>
+              <p>ทดลองกดปุ่มจำลองการทำงานจริงของหุ่นยนต์ทีละแกน ทั้งรับรู้ เรียนรู้ วางแผน และโต้ตอบ</p>
+            </div>
+            <div class="mode-cta"><span>เข้าห้องทดลองโต้ตอบ</span><span>➔</span></div>
+          </button>
+
+          <button type="button" class="mode-card m-inspect" id="cardModeInspect">
+            <div class="mode-card-top">
+              <div class="mode-icon-box">🔬</div>
+              <span class="mode-stars" id="badgeInspect">0/9 ดาว</span>
+            </div>
+            <div>
+              <h3>โหมด 1: ด่านตรวจสายพาน AI</h3>
+              <p>สแกนวงจร X-Ray เปิดสวิตช์ 4 แกน และประทับตราตัดสินอุปกรณ์ 3 ระดับ (18 ชนิด)</p>
+            </div>
+            <div class="mode-cta"><span>เลือกด่านตรวจ (3 ระดับ)</span><span>➔</span></div>
+          </button>
+
+          <button type="button" class="mode-card m-puzzle" id="cardModePuzzle">
+            <div class="mode-card-top">
+              <div class="mode-icon-box">🧩</div>
+              <span class="mode-stars" id="badgePuzzle">0/3 ดาว</span>
+            </div>
+            <div>
+              <h3>โหมด 2: ซ่อมสมองหุ่นยนต์</h3>
+              <p>ลากหรือคลิกติดตั้งชิปพฤติกรรมของ AI 6 ชนิดให้ตรงกับช่องพลังทั้ง 4 แกน</p>
+            </div>
+            <div class="mode-cta"><span>เริ่มซ่อมสมอง AI</span><span>➔</span></div>
+          </button>
+
+          <button type="button" class="mode-card m-rush" id="cardModeRush">
+            <div class="mode-card-top">
+              <div class="mode-icon-box">⚡</div>
+              <span class="mode-stars" id="badgeRush">สถิติ: 0 คะแนน</span>
+            </div>
+            <div>
+              <h3>โหมด 3: ศึกสายฟ้าแลบ 4 แกน</h3>
+              <p>ตอบโจทย์สถานการณ์ AI ภายใน 60 วินาที ทำคอมโบ x2 x3 และเปิดโหมด FEVER!</p>
+            </div>
+            <div class="mode-cta"><span>ลุยศึกจับเวลา</span><span>➔</span></div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 1: INTERACTIVE LESSON LAB -->
+    <section id="labScreen" class="screen">
+      <div class="lab-tabs" id="labTabs">
+        <button type="button" class="lab-tab active" data-core="1">👁️ 1. รับรู้สภาพแวดล้อม</button>
+        <button type="button" class="lab-tab" data-core="2">🧠 2. เรียนรู้จากข้อมูล</button>
+        <button type="button" class="lab-tab" data-core="3">🧭 3. วางแผน/ตัดสินใจ</button>
+        <button type="button" class="lab-tab" data-core="4">💬 4. โต้ตอบธรรมชาติ</button>
+      </div>
+
+      <div class="lab-body">
+        <div class="lab-sim-box">
+          <div class="lab-svg-stage" id="labSvgStage"></div>
+          <div class="lab-sim-status" id="labSimStatus">กดปุ่มด้านล่างเพื่อทดสอบการทำงานของแกนนี้!</div>
+          <button type="button" class="btn-main" id="btnLabTest">⚡ ทดลองจำลองการทำงาน</button>
+        </div>
+
+        <div class="lab-info-col">
+          <span class="lab-core-badge" id="labCoreBadge">แกนพลังที่ 1</span>
+          <h2 id="labCoreTitle">รับรู้และเข้าใจสภาพแวดล้อม</h2>
+          <p id="labCoreDesc"></p>
+          <div class="lab-example-box" id="labCoreExample"></div>
+        </div>
+      </div>
+
+      <div class="lab-footer">
+        <button type="button" class="btn-secondary" id="btnLabBack">⬅ กลับหน้าหลัก</button>
+        <button type="button" class="btn-main" id="btnLabNext">แกนถัดไป ➔</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: MODE 1 - INSPECTION BUREAU -->
+    <section id="inspectScreen" class="screen">
+      <div class="inspect-left">
+        <div class="desk-top-row">
+          <span class="level-tag" id="inspectLevelTag">ระดับ 1: พื้นฐาน สสวท.</span>
+          <div class="hearts-box" id="inspectRoleStatus">🛡️ เกราะ: 0</div>
+        </div>
+
+        <div class="conveyor-stage">
+          <div class="laser-beam" id="laserBeam"></div>
+          <div class="stamp-overlay" id="stampOverlay">AI CERTIFIED</div>
+          <div class="device-svg-box" id="inspectSvgBox"></div>
+          <div class="conveyor-belt"></div>
+        </div>
+
+        <div class="device-title-box">
+          <h3 id="inspectName">หุ่นยนต์ดูดฝุ่น</h3>
+          <p id="inspectBehavior">“เปลี่ยนทิศทางเมื่อพบสิ่งกีดขวาง”</p>
+        </div>
+
+        <div class="xray-clues" id="xrayClues">
+          <div class="xray-clue-item"><strong>📥 รับเข้า (Input)</strong><span id="clueIn">-</span></div>
+          <div class="xray-clue-item"><strong>⚙️ ประมวลผล</strong><span id="clueProc">-</span></div>
+          <div class="xray-clue-item"><strong>📤 แสดงผล (Output)</strong><span id="clueOut">-</span></div>
+        </div>
+
+        <div class="desk-tools">
+          <button type="button" class="tool-btn" id="btnXrayScan">🔍 สแกนวงจรภายใน (X-Ray)</button>
+          <button type="button" class="tool-btn skill-btn" id="btnUseSkill">✨ ใช้สกิลเจ้าหน้าที่</button>
+        </div>
+      </div>
+
+      <div class="inspect-right">
+        <div class="console-header">
+          <span>🎛️ ขั้นตอนที่ 1: เปิดสวิตช์ความสามารถที่อุปกรณ์นี้ทำได้</span>
+          <span id="switchCountLabel" style="color:var(--c2); font-size:0.82rem;">เปิดอยู่ 0/4 แกน</span>
+        </div>
+
+        <div class="core-switches" id="coreSwitches">
+          <button type="button" class="switch-card" data-cap="1">
+            <span class="sw-led"></span>
+            <div class="sw-text">
+              <div class="sw-name">1. รับรู้และเข้าใจสภาพแวดล้อม</div>
+              <div class="sw-desc">ตรวจจับสิ่งรอบตัวผ่านกล้องหรือเซนเซอร์</div>
+            </div>
+            <span class="sw-state">OFF</span>
+          </button>
+          <button type="button" class="switch-card" data-cap="2">
+            <span class="sw-led"></span>
+            <div class="sw-text">
+              <div class="sw-name">2. เรียนรู้จากข้อมูล</div>
+              <div class="sw-desc">จดจำและปรับปรุงการทำงานจากข้อมูลได้</div>
+            </div>
+            <span class="sw-state">OFF</span>
+          </button>
+          <button type="button" class="switch-card" data-cap="3">
+            <span class="sw-led"></span>
+            <div class="sw-text">
+              <div class="sw-name">3. วางแผนหรือตัดสินใจ</div>
+              <div class="sw-desc">คิดวิเคราะห์และเลือกวิธีทำงานได้เอง</div>
+            </div>
+            <span class="sw-state">OFF</span>
+          </button>
+          <button type="button" class="switch-card" data-cap="4">
+            <span class="sw-led"></span>
+            <div class="sw-text">
+              <div class="sw-name">4. โต้ตอบอย่างเป็นธรรมชาติ</div>
+              <div class="sw-desc">ตอบสนองหรือสื่อสารได้คล้ายมนุษย์</div>
+            </div>
+            <span class="sw-state">OFF</span>
+          </button>
+        </div>
+
+        <div style="font-size:0.86rem; font-weight:800;">📌 ขั้นตอนที่ 2: ประทับตราสรุปผลการตรวจสอบ</div>
+        <div class="stamp-dock">
+          <button type="button" class="stamp-btn btn-ai" id="btnStampAI">✅ ประทับตรา: เป็น AI</button>
+          <button type="button" class="stamp-btn btn-nonai" id="btnStampNonAI">❌ ประทับตรา: ไม่ใช่ AI</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: MODE 2 - CORE BUILDER PUZZLE -->
+    <section id="puzzleScreen" class="screen">
+      <div class="puzzle-top">
+        <div class="puzzle-robot-panel">
+          <div class="puzzle-robot-svg" id="puzzleSvg"></div>
+          <h3 id="puzzleDeviceName" style="font-size:1.1rem; font-weight:800;">หุ่นยนต์ดูดฝุ่น</h3>
+          <p id="puzzleStatusText" style="font-size:0.78rem; color:var(--text-muted);">ติดตั้งชิปให้ครบ 4 แกนเพื่อเปิดระบบ!</p>
+        </div>
+
+        <div class="puzzle-slots" id="puzzleSlots">
+          <div class="core-slot" data-slot="1">
+            <div class="slot-title">👁️ แกนที่ 1: รับรู้และเข้าใจสภาพแวดล้อม</div>
+            <div class="slot-content" id="slotContent1">วางหรือคลิกใส่ชิปที่นี่...</div>
+          </div>
+          <div class="core-slot" data-slot="2">
+            <div class="slot-title">🧠 แกนที่ 2: เรียนรู้จากข้อมูล</div>
+            <div class="slot-content" id="slotContent2">วางหรือคลิกใส่ชิปที่นี่...</div>
+          </div>
+          <div class="core-slot" data-slot="3">
+            <div class="slot-title">🧭 แกนที่ 3: วางแผนหรือตัดสินใจ</div>
+            <div class="slot-content" id="slotContent3">วางหรือคลิกใส่ชิปที่นี่...</div>
+          </div>
+          <div class="core-slot" data-slot="4">
+            <div class="slot-title">💬 แกนที่ 4: โต้ตอบอย่างเป็นธรรมชาติ</div>
+            <div class="slot-content" id="slotContent4">วางหรือคลิกใส่ชิปที่นี่...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="puzzle-tray">
+        <div class="tray-header">
+          <span>🧩 ชิปพฤติกรรม (ลากไปวาง หรือ คลิกเลือกชิปแล้วคลิกช่องด้านบน)</span>
+          <span id="puzzleFeedback" style="color:var(--c2);"></span>
+        </div>
+        <div class="chip-list" id="puzzleChipList"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: MODE 3 - AI TURBO RUSH -->
+    <section id="rushScreen" class="screen">
+      <div class="rush-hud">
+        <div class="rush-timer-wrap">
+          <span class="rush-time-num" id="rushTimeText">60s</span>
+          <div class="rush-timer-track"><div class="rush-timer-bar" id="rushTimerBar"></div></div>
+        </div>
+        <div class="combo-badge" id="rushComboBadge">COMBO x1</div>
+        <div class="xp-pill" id="rushScoreBadge">คะแนน: 0</div>
+      </div>
+
+      <div class="rush-card">
+        <div class="rush-flash" id="rushFlash"></div>
+        <div class="rush-icon" id="rushIcon">🤖</div>
+        <div class="rush-device-tag" id="rushDeviceTag">หุ่นยนต์ดูดฝุ่น</div>
+        <div class="rush-scenario" id="rushScenario">กำลังโหลดสถานการณ์...</div>
+        <div style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">พฤติกรรมนี้ตรงกับความสามารถแกนไหนของ AI? (กดปุ่ม 1–4 บนคีย์บอร์ดได้)</div>
+      </div>
+
+      <div class="rush-answers">
+        <button type="button" class="rush-btn b1" data-ans="1">
+          <span>👁️ รับรู้สภาพแวดล้อม</span><span class="rush-key">กด 1</span>
+        </button>
+        <button type="button" class="rush-btn b2" data-ans="2">
+          <span>🧠 เรียนรู้จากข้อมูล</span><span class="rush-key">กด 2</span>
+        </button>
+        <button type="button" class="rush-btn b3" data-ans="3">
+          <span>🧭 วางแผน/ตัดสินใจ</span><span class="rush-key">กด 3</span>
+        </button>
+        <button type="button" class="rush-btn b4" data-ans="4">
+          <span>💬 โต้ตอบธรรมชาติ</span><span class="rush-key">กด 4</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: END-OF-MISSION CERTIFICATE -->
+    <section id="summaryScreen" class="screen">
+      <div class="cert-card">
+        <div class="cert-top">
+          <div class="cert-user">
+            <div class="cert-avatar" id="certAvatar"></div>
+            <div>
+              <div style="font-size:0.76rem; font-weight:800; color:var(--c2);">🎓 ใบรับรองผลการปฏิบัติภารกิจ • AI INSPECTOR HQ</div>
+              <h2 id="certTitle" style="font-size:1.35rem; font-weight:800;">นักสืบ AI</h2>
+              <p id="certModeDesc" style="font-size:0.82rem; color:var(--text-muted);">สรุปผลการประเมินตามเกณฑ์ สสวท.</p>
+            </div>
+          </div>
+          <div class="cert-stars" id="certStars">⭐⭐⭐</div>
+        </div>
+
+        <div class="cert-stats-row">
+          <div class="cert-stat">
+            <div class="cert-stat-label">คะแนนที่ทำได้</div>
+            <div class="cert-stat-val" id="certScore">0</div>
+          </div>
+          <div class="cert-stat">
+            <div class="cert-stat-label">ความแม่นยำ</div>
+            <div class="cert-stat-val" id="certAccuracy">0%</div>
+          </div>
+          <div class="cert-stat">
+            <div class="cert-stat-label">ระดับคุณภาพ (สสวท.)</div>
+            <div class="cert-stat-val" id="certRubric">ดีมาก</div>
+          </div>
+        </div>
+
+        <div class="mastery-grid" id="certMasteryGrid"></div>
+
+        <div class="cert-actions">
+          <button type="button" class="btn-secondary" id="btnCertHome">🏠 กลับศูนย์บัญชาการ</button>
+          <button type="button" class="btn-main" id="btnCertReplay">🔄 เล่นอีกครั้ง / ด่านถัดไป</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       MODALS (GUIDE, CODEX, LEVEL SELECTOR, INSPECTION FEEDBACK, RESET CONFIRM)
+       ======================================================================== -->
+  <!-- Quick Guide Modal -->
+  <div class="modal-overlay" id="guideModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>📘 คู่มือความสามารถ 4 แกนหลักของ AI (สสวท.)</h3>
+        <button type="button" class="hud-btn" data-close="guideModal">✕ ปิด</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-card g1">
+          <h4 style="color:var(--c1);">1. รับรู้และเข้าใจสภาพแวดล้อม</h4>
+          <p>ใช้กล้อง ไมโครโฟน หรือเซนเซอร์ตรวจจับสิ่งรอบตัว เช่น หุ่นยนต์ดูดฝุ่นเห็นเก้าอี้ รถไร้คนขับเห็นไฟแดง</p>
+        </div>
+        <div class="guide-card g2">
+          <h4 style="color:var(--c2);">2. เรียนรู้จากข้อมูล</h4>
+          <p>จดจำและพัฒนาตัวเองจากข้อมูลจำนวนมากได้ เช่น สร้างแผนที่ห้อง เรียนรู้พฤติกรรมการออกกำลังกาย</p>
+        </div>
+        <div class="guide-card g3">
+          <h4 style="color:var(--c3);">3. วางแผนหรือตัดสินใจ</h4>
+          <p>คิดวิเคราะห์และเลือกทางออกเองได้โดยไม่ใช้แค่สวิตช์ตายตัว เช่น วางเส้นทางทำความสะอาด แนะนำเมนูอาหาร</p>
+        </div>
+        <div class="guide-card g4">
+          <h4 style="color:var(--c4);">4. โต้ตอบอย่างเป็นธรรมชาติ</h4>
+          <p>ตอบสนองหรือสื่อสารกับมนุษย์และสภาพแวดล้อมได้อย่างคล่องแคล่ว เช่น พูดคุย แปลภาษา แจ้งเตือนสุขภาพ</p>
+        </div>
+      </div>
+      <div style="font-size:0.78rem; color:var(--text-muted); text-align:center;">
+        💡 เทคโนโลยีทั่วไป (เช่น พัดลม, เครื่องคิดเลข, หม้อหุงข้าวทั่วไป) ทำงานตามปุ่มกดหรือสวิตช์ที่ตั้งไว้ตายตัว จึง <strong>ไม่ใช่ AI</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Codex Modal -->
+  <div class="modal-overlay" id="codexModal">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="modal-head">
+        <h3>📂 คลังอุปกรณ์ AI (AI Codex • 18 ชนิด)</h3>
+        <div style="display:flex; gap:0.45rem;">
+          <button type="button" class="hud-btn" id="btnTeacherUnlock" title="สำหรับครูเปิดแสดงผลหน้าชั้นเรียน">🔓 ปลดล็อกทั้งหมด (สำหรับครู)</button>
+          <button type="button" class="hud-btn" data-close="codexModal">✕ ปิด</button>
+        </div>
+      </div>
+      <div class="codex-grid" id="codexGrid"></div>
+    </div>
+  </div>
+
+  <!-- Mode 1 Level Selector Modal -->
+  <div class="modal-overlay" id="levelModal">
+    <div class="modal-box" style="max-width:760px;">
+      <div class="modal-head">
+        <h3>🔬 เลือกระดับด่านตรวจสายพาน AI</h3>
+        <button type="button" class="hud-btn" data-close="levelModal">✕ ปิด</button>
+      </div>
+      <div class="level-select-grid">
+        <button type="button" class="level-card" data-level="1">
+          <h4>ระดับ 1: พื้นฐาน สสวท.</h4>
+          <p>6 อุปกรณ์จากใบกิจกรรม 1.1 (หุ่นยนต์ดูดฝุ่น, พัดลม, รถไร้คนขับ, หม้อหุงข้าว, แขนกล, นาฬิกา)</p>
+          <strong id="lvlStar1" style="font-size:0.82rem;">☆☆☆ เริ่มตรวจ</strong>
+        </button>
+        <button type="button" class="level-card" data-level="2">
+          <h4>ระดับ 2: บ้านอัจฉริยะ</h4>
+          <p>6 อุปกรณ์ใกล้ตัว (ตู้เย็นอัจฉริยะ, เครื่องคิดเลข, แอปแปลภาษา, กาน้ำร้อน, ลำโพง AI, ไฟจราจร)</p>
+          <strong id="lvlStar2" style="font-size:0.82rem;">☆☆☆ เริ่มตรวจ</strong>
+        </button>
+        <button type="button" class="level-card" data-level="3">
+          <h4>ระดับ 3: ผู้เชี่ยวชาญ</h4>
+          <p>6 เคสชวนคิด (หุ่นยนต์กู้ภัย, ประตูอัตโนมัติ, แอปแต่งหน้า AI, หุ่นยนต์เก็บพริก, เครื่องซักผ้า, กล้อง AI)</p>
+          <strong id="lvlStar3" style="font-size:0.82rem;">☆☆☆ เริ่มตรวจ</strong>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inspection Feedback Modal -->
+  <div class="modal-overlay" id="fbModal">
+    <div class="modal-box">
+      <div class="fb-banner perfect" id="fbBanner">
+        <div>
+          <div style="font-size:1.15rem; font-weight:900;" id="fbTitle">แม่นยำ 100%!</div>
+          <div style="font-size:0.82rem; font-weight:700;" id="fbSub">วิเคราะห์ได้ยอดเยี่ยม</div>
+        </div>
+        <div style="background:#fff; padding:0.3rem 0.75rem; border-radius:999px; font-weight:900;" id="fbPoints">+100 XP</div>
+      </div>
+      <div class="fb-grid" id="fbGrid"></div>
+      <div class="fb-note" id="fbNote" style="display:none;"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-size:0.88rem; font-weight:800;" id="fbVerdictText"></div>
+        <button type="button" class="btn-main" id="btnFbNext">อุปกรณ์ถัดไป ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal (No browser confirm()) -->
+  <div class="modal-overlay" id="resetModal">
+    <div class="modal-box" style="max-width:420px; text-align:center;">
+      <h3>⚠️ ยืนยันการล้างข้อมูล?</h3>
+      <p style="font-size:0.86rem; color:var(--text-muted);">คะแนน XP ดาว และคลังอุปกรณ์ที่ปลดล็อกไว้จะถูกรีเซ็ตกลับเป็นเริ่มต้น</p>
+      <div style="display:flex; justify-content:center; gap:0.65rem; margin-top:0.4rem;">
+        <button type="button" class="btn-secondary" data-close="resetModal">ยกเลิก</button>
+        <button type="button" class="btn-main" id="btnConfirmReset" style="background:var(--danger);">ยืนยันล้างข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       GAME ENGINE & DATA
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. WEB AUDIO API SYNTHESIZER (Zero External Files)
+         ---------------------------------------------------------------------- */
+      let audioCtx = null;
+      let isMuted = false;
+
+      function tone(freq, dur, type = 'sine', vol = 0.1, delay = 0) {
+        if (isMuted) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const t = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(vol, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + dur);
+        } catch (e) {}
+      }
+
+      const sfx = {
+        click: () => tone(600, 0.05, 'triangle', 0.08),
+        switchOn: () => tone(760, 0.07, 'sine', 0.09),
+        switchOff: () => tone(420, 0.06, 'sine', 0.07),
+        scan: () => { tone(880, 0.12, 'sine', 0.06, 0); tone(1180, 0.18, 'sine', 0.06, 0.12); },
+        stamp: () => tone(130, 0.14, 'square', 0.12),
+        ok: () => { tone(523, 0.1, 'sine', 0.1, 0); tone(659, 0.1, 'sine', 0.1, 0.08); tone(784, 0.18, 'sine', 0.12, 0.16); },
+        no: () => { tone(300, 0.12, 'sawtooth', 0.07, 0); tone(220, 0.18, 'sawtooth', 0.07, 0.11); },
+        combo: () => { tone(880, 0.08, 'triangle', 0.1, 0); tone(1174, 0.14, 'triangle', 0.1, 0.07); },
+        win: () => {
+          [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.2, 'sine', 0.12, i * 0.1));
+        }
+      };
+
+      /* ----------------------------------------------------------------------
+         2. INLINE SVG AVATARS & DEVICE ILLUSTRATIONS
+         ---------------------------------------------------------------------- */
+      const ROLES = [
+        {
+          id: 'scan',
+          name: 'น้องสแกน (นักสืบข้อมูล)',
+          skillName: 'แว่นเอกซเรย์',
+          skillDesc: 'สแกนคำใบ้เจาะลึกรายแกนฟรี 3 ครั้งต่อภารกิจ',
+          avatar: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#e0f2fe"/><circle cx="32" cy="28" r="16" fill="#fde68a"/><path d="M16 26 Q32 8 48 26 Z" fill="#0284c7"/><circle cx="26" cy="29" r="3" fill="#0f172a"/><circle cx="38" cy="29" r="3" fill="#0f172a"/><circle cx="38" cy="29" r="7" fill="none" stroke="#06b6d4" stroke-width="2.5"/><path d="M27 37 Q32 41 37 37" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/></svg>`
+        },
+        {
+          id: 'bot',
+          name: 'พี่ช่างบอท (วิศวกรฮาร์ดแวร์)',
+          skillName: 'เกราะกันพลาด',
+          skillDesc: 'ป้องกันเสียคอมโบ/ลดความผิดพลาด 2 ครั้งต่อภารกิจ',
+          avatar: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#ede9fe"/><rect x="16" y="18" width="32" height="28" rx="8" fill="#7c3aed"/><rect x="21" y="24" width="22" height="12" rx="4" fill="#0f172a"/><circle cx="27" cy="30" r="2.8" fill="#38bdf8"/><circle cx="37" cy="30" r="2.8" fill="#38bdf8"/><path d="M32 18 V10" stroke="#7c3aed" stroke-width="3"/><circle cx="32" cy="9" r="3.5" fill="#f59e0b"/></svg>`
+        },
+        {
+          id: 'mint',
+          name: 'ดร.มิ้นท์ (นักวิเคราะห์ความเร็ว)',
+          skillName: 'โบนัสข้อมูล x2',
+          skillDesc: 'ได้คะแนนโบนัสคอมโบเพิ่ม + เพิ่มเวลา 10 วิในศึกสายฟ้าแลบ',
+          avatar: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#d1fae5"/><circle cx="32" cy="29" r="15" fill="#fed7aa"/><path d="M16 27 Q32 10 48 27 Q44 18 32 18 Q20 18 16 27 Z" fill="#059669"/><rect x="20" y="25" width="10" height="7" rx="3" fill="none" stroke="#0f172a" stroke-width="2"/><rect x="34" y="25" width="10" height="7" rx="3" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="30" y1="28" x2="34" y2="28" stroke="#0f172a" stroke-width="2"/><path d="M27 37 Q32 41 37 37" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/></svg>`
+        }
+      ];
+
+      function makeSvg(bg, emoji, accent, badge = '') {
+        return `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+          <rect x="22" y="16" width="156" height="114" rx="22" fill="${bg}" stroke="${accent}" stroke-width="4"/>
+          <circle cx="100" cy="70" r="40" fill="#ffffff" opacity="0.88"/>
+          <text x="100" y="86" text-anchor="middle" font-size="48">${emoji}</text>
+          ${badge ? `<rect x="128" y="22" width="44" height="20" rx="10" fill="${accent}"/><text x="150" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${badge}</text>` : ''}
+        </svg>`;
+      }
+
+      /* ----------------------------------------------------------------------
+         3. 18 DEVICES DATASET (3 LEVELS x 6 DEVICES — IPST ALIGNED)
+         ---------------------------------------------------------------------- */
+      const DEVICES = [
+        // LEVEL 1: IPST Worksheet 1.1
+        {
+          id: 'vacuum', level: 1, name: 'หุ่นยนต์ดูดฝุ่น', isAI: true,
+          behavior: 'เปลี่ยนทิศทางเมื่อพบสิ่งกีดขวาง และสร้างแผนที่ห้อง',
+          svg: makeSvg('#e0f2fe', '🤖', '#0284c7', 'AI'),
+          clues: ['เซนเซอร์/เลเซอร์สแกนห้อง', 'สร้างแผนที่+วางเส้นทาง', 'ดูดฝุ่น/หลบเก้าอี้'],
+          accepted: [[1,2,3,4]], display: [1,2,3,4],
+          exp: { 1: 'ตรวจจับสิ่งกีดขวางด้วยเซนเซอร์', 2: 'เรียนรู้และสร้างแผนที่ของห้อง', 3: 'วางแผนเส้นทางไม่ให้เดินซ้ำ', 4: 'หลบหลีกและส่งเสียงขอทางได้' }
+        },
+        {
+          id: 'fan', level: 1, name: 'พัดลมตั้งโต๊ะ', isAI: false,
+          behavior: 'เมื่อกดสวิตช์ ใบพัดจะหมุนตามเบอร์ที่กด',
+          svg: makeSvg('#f1f5f9', '🌀', '#64748b'),
+          clues: ['กดปุ่มสวิตช์ด้วยมือ', 'จ่ายไฟเข้ามอเตอร์ตรงๆ', 'ใบพัดหมุนตามแรงไฟ'],
+          accepted: [[]], display: [],
+          exp: { 1: 'ไม่มีเซนเซอร์เข้าใจสภาพแวดล้อม', 2: 'ไม่มีการเรียนรู้จากข้อมูล', 3: 'ไม่ได้วางแผนหรือตัดสินใจเอง', 4: 'แค่กดสวิตช์แล้วหมุน ไม่ใช่การโต้ตอบธรรมชาติ' },
+          note: '💡 คู่มือครู สสวท.: พัดลมมีการกดสวิตช์ (Input) แล้วใบพัดหมุน (Output) เท่านั้น ไม่ถือเป็น AI'
+        },
+        {
+          id: 'car', level: 1, name: 'รถยนต์ไร้คนขับ', isAI: true,
+          behavior: 'หยุดรถอัตโนมัติเมื่อพบสัญญาณไฟแดง',
+          svg: makeSvg('#e0f2fe', '🚗', '#0284c7', 'AI'),
+          clues: ['กล้อง+เรดาร์มองถนน', 'เรียนรู้กฎจราจร+ตัดสินใจ', 'ควบคุมเบรก/พวงมาลัย'],
+          accepted: [[1,2,3,4]], display: [1,2,3,4],
+          exp: { 1: 'มองเห็นไฟแดงและสิ่งกีดขวาง', 2: 'เรียนรู้เส้นทางและกฎจราจร', 3: 'ตัดสินใจชะลอและหยุดรถเอง', 4: 'ควบคุมรถตอบสนองต่อถนนได้' }
+        },
+        {
+          id: 'rice', level: 1, name: 'หม้อหุงข้าวไฟฟ้า', isAI: false,
+          behavior: 'เปลี่ยนจากหุงเป็นอุ่นเมื่อข้าวสุก',
+          svg: makeSvg('#f1f5f9', '🍚', '#64748b'),
+          clues: ['เทอร์โมสตัทวัดความร้อน', 'ตัดสวิตช์เมื่ออุณหภูมิถึงจุด', 'ไฟเปลี่ยนเป็นโหมดอุ่น'],
+          accepted: [[], [1]], display: [1], optional: [1],
+          exp: { 1: 'มีเซนเซอร์วัดความร้อน (ตอบมีหรือไม่มีก็ได้)', 2: 'ไม่เรียนรู้ชนิดของข้าว', 3: 'สวิตช์ตัดไฟอัตโนมัติ ไม่ใช่การวางแผน', 4: 'ไม่มีการโต้ตอบอย่างเป็นธรรมชาติ' },
+          note: '⭐ คู่มือครู สสวท.: หม้อหุงข้าวตอบ [ไม่เลือกเลย] หรือ [ข้อ 1] ถือว่าถูกทั้งคู่ แต่ไม่ใช่ AI เพราะสวิตช์ไม่ได้เกิดจากการวางแผน'
+        },
+        {
+          id: 'arm', level: 1, name: 'แขนกลอัจฉริยะ', isAI: true,
+          behavior: 'ทำการคัดแยกและบรรจุสินค้าลงกล่อง',
+          svg: makeSvg('#ede9fe', '🦾', '#7c3aed', 'AI'),
+          clues: ['กล้องตรวจจับรูปทรงสินค้า', 'คำนวณตำแหน่ง+แรงจับ', 'หยิบบรรจุลงกล่องแม่นยำ'],
+          accepted: [[1,3,4], [1,2,3,4]], display: [1,2,3,4], optional: [2],
+          exp: { 1: 'ตรวจจับตำแหน่งและขนาดสินค้า', 2: 'บางรุ่นเรียนรู้จากน้ำหนักและวัสดุเพื่อปรับแรงมอเตอร์', 3: 'วางแผนลำดับการหยิบบรรจุ', 4: 'ขยับแขนกลตอบสนองต่อวัตถุได้' },
+          note: '⭐ คู่มือครู สสวท.: แขนกลอัจฉริยะตอบ [1, 3, 4] หรือ [1, 2, 3, 4] ถือว่าถูกต้อง 100% ทั้งคู่!'
+        },
+        {
+          id: 'watch', level: 1, name: 'นาฬิกาอัจฉริยะ', isAI: true,
+          behavior: 'แจ้งเตือนอัตราการเต้นของหัวใจผิดปกติ',
+          svg: makeSvg('#ede9fe', '⌚', '#7c3aed', 'AI'),
+          clues: ['เซนเซอร์วัดชีพจร/การเดิน', 'เรียนรู้พฤติกรรมสุขภาพ', 'แจ้งเตือนด้วยเสียง/สั่น'],
+          accepted: [[1,2,3,4]], display: [1,2,3,4],
+          exp: { 1: 'รับรู้ชีพจรและการเคลื่อนไหว', 2: 'เรียนรู้พฤติกรรมยืน-นั่งของผู้ใช้', 3: 'วิเคราะห์ความผิดปกติเพื่อเตือน', 4: 'ส่งเสียงและข้อความโต้ตอบได้' }
+        },
+
+        // LEVEL 2: Smart Home & Everyday Apps
+        {
+          id: 'fridge', level: 2, name: 'ตู้เย็นอัจฉริยะ', isAI: true,
+          behavior: 'แจ้งเตือนอาหารหมดอายุและแนะนำเมนูอาหาร',
+          svg: makeSvg('#e0f2fe', '🧊', '#0284c7', 'AI'),
+          clues: ['กล้องส่องอาหารด้านใน', 'จำวันหมดอายุ+คิดเมนู', 'แสดงคำแนะนำบนหน้าจอ'],
+          accepted: [[1,2,3,4]], display: [1,2,3,4],
+          exp: { 1: 'กล้องตรวจจับวัตถุดิบในตู้เย็น', 2: 'เรียนรู้พฤติกรรมการเก็บอาหาร', 3: 'คิดเมนูจากของที่มีและปรับอุณหภูมิ', 4: 'แจ้งเตือนและแนะนำเมนูได้' }
+        },
+        {
+          id: 'calc', level: 2, name: 'เครื่องคิดเลข', isAI: false,
+          behavior: 'กดปุ่มตัวเลขเพื่อคำนวณบวกลบคูณหาร',
+          svg: makeSvg('#f1f5f9', '🧮', '#64748b'),
+          clues: ['รับค่าจากปุ่มที่กด', 'คำนวณตามสูตรตายตัว', 'แสดงตัวเลขบนจอ LCD'],
+          accepted: [[]], display: [],
+          exp: { 1: 'ไม่รับรู้สภาพแวดล้อมรอบตัว', 2: 'ไม่มีการเรียนรู้จากข้อมูล', 3: 'ทำตามสูตรตายตัว ไม่ได้วางแผนเอง', 4: 'แสดงผลตามปุ่มกดเท่านั้น' }
+        },
+        {
+          id: 'translate', level: 2, name: 'แอปแปลภาษา AI', isAI: true,
+          behavior: 'ฟังเสียงพูดหรือส่องกล้องแล้วแปลภาษาทันที',
+          svg: makeSvg('#d1fae5', '🌐', '#059669', 'AI'),
+          clues: ['ไมโครโฟน/กล้องรับภาษา', 'เรียนรู้คลังภาษามหาศาล', 'แปลและออกเสียงโต้ตอบ'],
+          accepted: [[1,2,3,4]], display: [1,2,3,4],
+          exp: { 1: 'รับรู้เสียงพูดและข้อความจากกล้อง', 2: 'เรียนรู้คำศัพท์และไวยากรณ์หลายภาษา', 3: 'เลือกคำแปลที่เหมาะกับประโยค', 4: 'พูดและแสดงคำแปลอย่างเป็นธรรมชาติ' }
+        },
+        {
+          id: 'kettle', level: 2, name: 'กาน้ำร้อนไฟฟ้า', isAI: false,
+          behavior: 'ต้มน้ำเดือดแล้วสวิตช์จะเด้งตัดไฟเอง',
+          svg: makeSvg('#f1f5f9', '🫖', '#64748b'),
+          clues: ['แผ่นโลหะรับความร้อนไอน้ำ', 'ตัดไฟเมื่อถึง 100°C', 'สวิตช์เด้งปิด'],
+          accepted: [[], [1]], display: [1], optional: [1],
+          exp: { 1: 'รับรู้ความร้อนไอน้ำได้ (ตอบมีหรือไม่มีก็ได้)', 2: 'ไม่มีการเรียนรู้ข้อมูล', 3: 'ตัดไฟตามกลไก ไม่ได้วางแผน', 4: 'ไม่มีการโต้ตอบอย่างเป็นธรรมชาติ' }
+        },
+        {
+          id: 'speaker', level: 2, name: 'ลำโพงอัจฉริยะ', isAI: true,
+          behavior: 'รับคำสั่งเสียง เปิดเพลง และตอบคำถามได้',
+          svg: makeSvg('#ede9fe', '🔊', '#7c3aed', 'AI'),
+          clues: ['ไมโครโฟนฟังเสียงมนุษย์', 'เรียนรู้ความชอบ+ค้นคำตอบ', 'พูดโต้ตอบและเปิดเพลง'],
+          accepted: [[1,2,3,4]], display: [1,2,3,4],
+          exp: { 1: 'รับรู้เสียงพูดของผู้ใช้', 2: 'เรียนรู้แนวเพลงที่ผู้ใช้ชอบ', 3: 'ตัดสินใจเลือกคำตอบและเพลง', 4: 'สนทนาโต้ตอบด้วยเสียงเป็นธรรมชาติ' }
+        },
+        {
+          id: 'traffic', level: 2, name: 'ไฟจราจรตั้งเวลาทั่วไป', isAI: false,
+          behavior: 'สลับไฟแดง-เขียวทุก 60 วินาทีตามเวลาที่ตั้งไว้',
+          svg: makeSvg('#f1f5f9', '🚦', '#64748b'),
+          clues: ['ตัวนับเวลา (Timer)', 'นับถอยหลังคงที่ 60 วิ', 'สลับหลอดไฟตามรอบ'],
+          accepted: [[]], display: [],
+          exp: { 1: 'ไม่ตรวจจับปริมาณรถบนถนน', 2: 'ไม่เรียนรู้สภาพการจราจร', 3: 'เปลี่ยนไฟตามเวลาตายตัว ไม่ได้คิดเอง', 4: 'ไม่โต้ตอบกับสภาพแวดล้อม' }
+        },
+
+        // LEVEL 3: Expert Challenges
+        {
+          id: 'rescue', level: 3, name: 'หุ่นยนต์กู้ภัย 4 ขา', isAI: true,
+          behavior: 'เดินลุยพื้นที่ไฟไหม้เพื่อค้นหาผู้บาดเจ็บ',
+          svg: makeSvg('#fef3c7', '🐕', '#d97706', 'AI'),
+          clues: ['กล้องความร้อน+เซนเซอร์', 'เรียนรู้พื้นผิว+วางเส้นทาง', 'เดินทรงตัวและแจ้งพิกัด'],
+          accepted: [[1,2,3,4]], display: [1,2,3,4],
+          exp: { 1: 'ตรวจจับความร้อนและสิ่งกีดขวาง', 2: 'เรียนรู้การทรงตัวบนพื้นขรุขระ', 3: 'วางแผนเส้นทางเข้าพื้นที่อันตราย', 4: 'ส่งสัญญาณช่วยเหลือและเคลื่อนที่ตอบสนอง' }
+        },
+        {
+          id: 'autodoor', level: 3, name: 'ประตูอัตโนมัติหน้าห้าง', isAI: false,
+          behavior: 'เมื่อมีคนเดินผ่านหน้าเซนเซอร์ ประตูจะเลื่อนเปิด',
+          svg: makeSvg('#f1f5f9', '🚪', '#64748b'),
+          clues: ['เซนเซอร์ตรวจจับการเคลื่อนไหว', 'เงื่อนไขตายตัว: มีวัตถุ=เปิด', 'มอเตอร์เลื่อนบานประตู'],
+          accepted: [[1]], display: [1],
+          exp: { 1: 'มีเซนเซอร์ตรวจจับความเคลื่อนไหว', 2: 'ไม่เรียนรู้ว่าเป็นคนหรือสัตว์', 3: 'ทำตามเงื่อนไขตายตัว ไม่ได้วางแผน', 4: 'เลื่อนเปิดตามกลไก ไม่ใช่การโต้ตอบธรรมชาติ' },
+          note: '💡 เคสชวนคิด: ประตูอัตโนมัติมีแค่เซนเซอร์รับรู้ (ข้อ 1) แต่ไม่ได้เรียนรู้หรือวางแผนเอง จึงไม่ใช่ AI'
+        },
+        {
+          id: 'filter', level: 3, name: 'แอปแต่งหน้า AI', isAI: true,
+          behavior: 'ตรวจจับใบหน้าและใส่ฟิลเตอร์ขยับตามหน้าได้',
+          svg: makeSvg('#ede9fe', '🤳', '#7c3aed', 'AI'),
+          clues: ['กล้องจับตำแหน่งตา-ปาก', 'เรียนรู้โครงหน้าจากภาพนับล้าน', 'วางฟิลเตอร์ขยับตามใบหน้า'],
+          accepted: [[1,2,3,4]], display: [1,2,3,4],
+          exp: { 1: 'ตรวจจับจุดสำคัญบนใบหน้าผ่านกล้อง', 2: 'เรียนรู้โครงสร้างใบหน้าจากข้อมูลจำนวนมาก', 3: 'คำนวณตำแหน่งและมุมเอียงของฟิลเตอร์', 4: 'ปรับแต่งภาพตอบสนองการขยับหน้าทันที' }
+        },
+        {
+          id: 'pepper', level: 3, name: 'หุ่นยนต์เก็บพริกเกษตร', isAI: true,
+          behavior: 'แยกแยะพริกที่สุกแล้วและตัดเก็บโดยไม่ให้ช้ำ',
+          svg: makeSvg('#d1fae5', '🫑', '#059669', 'AI'),
+          clues: ['กล้องแยกสีและความสุก', 'เรียนรู้ลักษณะพริกสุก-ดิบ', 'วางแผนมุมตัดและเก็บลงตะกร้า'],
+          accepted: [[1,2,3,4]], display: [1,2,3,4],
+          exp: { 1: 'มองเห็นสีและตำแหน่งของผลพริก', 2: 'เรียนรู้แยกแยะพริกสุกกับใบไม้', 3: 'ตัดสินใจเลือกเก็บเฉพาะลูกที่สุก', 4: 'ควบคุมใบมีดและมือจับอย่างนุ่มนวล' }
+        },
+        {
+          id: 'washer', level: 3, name: 'เครื่องซักผ้าตั้งเวลาทั่วไป', isAI: false,
+          behavior: 'หมุนปั่นผ้า 30 นาทีตามปุ่มโปรแกรมที่คนเลือก',
+          svg: makeSvg('#f1f5f9', '🧺', '#64748b'),
+          clues: ['ปุ่มหมุนตั้งเวลาซัก', 'ทำงานตามลำดับเวลาคงที่', 'ปั่นน้ำและปล่อยน้ำออก'],
+          accepted: [[]], display: [],
+          exp: { 1: 'ไม่รับรู้ความสกปรกของผ้า', 2: 'ไม่เรียนรู้ชนิดเนื้อผ้า', 3: 'ทำตามเวลาที่ตั้งไว้ ไม่ได้คิดเอง', 4: 'ไม่โต้ตอบอย่างเป็นธรรมชาติ' }
+        },
+        {
+          id: 'cctv', level: 3, name: 'กล้อง AI ตรวจจับผู้บุกรุก', isAI: true,
+          behavior: 'แยกแยะคนแปลกหน้ากับสัตว์เลี้ยงและแจ้งเตือนเจ้าของ',
+          svg: makeSvg('#e0f2fe', '📹', '#0284c7', 'AI'),
+          clues: ['กล้องวิดีโอสแกนภาพ', 'เรียนรู้จดจำใบหน้าสมาชิกบ้าน', 'ตัดสินใจแจ้งเตือนเมื่อพบคนแปลกหน้า'],
+          accepted: [[1,2,3,4]], display: [1,2,3,4],
+          exp: { 1: 'รับภาพและตรวจจับการเคลื่อนไหว', 2: 'เรียนรู้จดจำใบหน้าคนในบ้าน', 3: 'แยกแยะคนแปลกหน้ากับสัตว์เลี้ยงเพื่อเตือน', 4: 'ส่งข้อความพร้อมภาพแจ้งเตือนทันที' }
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         4. MODE 2 PUZZLE DATA (6 AI ROBOTS)
+         ---------------------------------------------------------------------- */
+      const PUZZLE_ITEMS = [
+        {
+          id: 'vacuum', name: 'หุ่นยนต์ดูดฝุ่น', svg: DEVICES[0].svg,
+          chips: [
+            { core: 1, text: 'ตรวจจับเก้าอี้และผนังด้วยเซนเซอร์รอบตัว' },
+            { core: 2, text: 'จดจำโครงสร้างและสร้างแผนที่ของห้องได้' },
+            { core: 3, text: 'คำนวณเส้นทางไม่ให้เดินดูดฝุ่นซ้ำจุดเดิม' },
+            { core: 4, text: 'ดูดฝุ่นหลบสิ่งกีดขวางและส่งเสียงขอทาง' }
+          ]
+        },
+        {
+          id: 'car', name: 'รถยนต์ไร้คนขับ', svg: DEVICES[2].svg,
+          chips: [
+            { core: 1, text: 'ใช้กล้องและเรดาร์มองเห็นสัญญาณไฟแดง' },
+            { core: 2, text: 'เรียนรู้กฎจราจรจากข้อมูลการขับขี่นับล้าน' },
+            { core: 3, text: 'ตัดสินใจชะลอความเร็วและหยุดรถให้ปลอดภัย' },
+            { core: 4, text: 'ควบคุมเบรกและพวงมาลัยตอบสนองต่อถนน' }
+          ]
+        },
+        {
+          id: 'watch', name: 'นาฬิกาอัจฉริยะ', svg: DEVICES[5].svg,
+          chips: [
+            { core: 1, text: 'วัดอัตราการเต้นหัวใจผ่านเซนเซอร์ใต้เรือน' },
+            { core: 2, text: 'เรียนรู้พฤติกรรมการเดิน-นั่งปกติของผู้ใช้' },
+            { core: 3, text: 'วิเคราะห์ความผิดปกติเพื่อตัดสินใจแจ้งเตือน' },
+            { core: 4, text: 'สั่น ส่งเสียง และแสดงข้อความเตือนสุขภาพ' }
+          ]
+        },
+        {
+          id: 'fridge', name: 'ตู้เย็นอัจฉริยะ', svg: DEVICES[6].svg,
+          chips: [
+            { core: 1, text: 'ใช้กล้องด้านในตรวจจับชนิดและปริมาณอาหาร' },
+            { core: 2, text: 'เรียนรู้วันหมดอายุและของโปรดของคนในบ้าน' },
+            { core: 3, text: 'คิดคำนวณเมนูอาหารจากวัตถุดิบที่มีอยู่' },
+            { core: 4, text: 'แสดงคำแนะนำเมนูและเตือนของหมดอายุ' }
+          ]
+        },
+        {
+          id: 'rescue', name: 'หุ่นยนต์กู้ภัย 4 ขา', svg: DEVICES[12].svg,
+          chips: [
+            { core: 1, text: 'ใช้กล้องความร้อนค้นหาผู้บาดเจ็บในควันไฟ' },
+            { core: 2, text: 'เรียนรู้การทรงตัวบนพื้นซากปรักหักพัง' },
+            { core: 3, text: 'วางแผนเส้นทางเข้าพื้นที่เสี่ยงอันตราย' },
+            { core: 4, text: 'เคลื่อนที่เข้าช่วยเหลือและส่งพิกัดให้เจ้าหน้าที่' }
+          ]
+        },
+        {
+          id: 'translate', name: 'แอปแปลภาษา AI', svg: DEVICES[8].svg,
+          chips: [
+            { core: 1, text: 'รับเสียงพูดหรือส่องกล้องอ่านป้ายภาษาต่างประเทศ' },
+            { core: 2, text: 'เรียนรู้คำศัพท์และสำนวนจากคลังภาษามหาศาล' },
+            { core: 3, text: 'เลือกคำแปลที่เหมาะสมที่สุดกับบริบทประโยค' },
+            { core: 4, text: 'ออกเสียงพูดและแสดงคำแปลให้สื่อสารได้ทันที' }
+          ]
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         5. MODE 3 TURBO RUSH SCENARIOS (20 QUESTIONS)
+         ---------------------------------------------------------------------- */
+      const RUSH_POOL = [
+        { icon: '🤖', dev: 'หุ่นยนต์ดูดฝุ่น', text: 'ใช้เซนเซอร์ตรวจจับว่ามีรองเท้าวางขวางอยู่ข้างหน้า', ans: 1 },
+        { icon: '🤖', dev: 'หุ่นยนต์ดูดฝุ่น', text: 'จดจำตำแหน่งโซฟาและสร้างแผนที่ห้องเก็บไว้ในความจำ', ans: 2 },
+        { icon: '🤖', dev: 'หุ่นยนต์ดูดฝุ่น', text: 'คำนวณเส้นทางเดินเพื่อให้ทำความสะอาดครบทุกมุมไม่เดินซ้ำ', ans: 3 },
+        { icon: '🤖', dev: 'หุ่นยนต์ดูดฝุ่น', text: 'ส่งเสียงพูดขอทางเมื่อมีคนยืนขวางอยู่', ans: 4 },
+        { icon: '🚗', dev: 'รถยนต์ไร้คนขับ', text: 'ใช้กล้องมองเห็นคนกำลังเดินข้ามทางม้าลาย', ans: 1 },
+        { icon: '🚗', dev: 'รถยนต์ไร้คนขับ', text: 'ฝึกฝนจากข้อมูลภาพป้ายจราจรหลายล้านภาพจนจำได้แม่น', ans: 2 },
+        { icon: '🚗', dev: 'รถยนต์ไร้คนขับ', text: 'ตัดสินใจเปลี่ยนเลนเพื่อหลบรถที่จอดเสียข้างทาง', ans: 3 },
+        { icon: '⌚', dev: 'นาฬิกาอัจฉริยะ', text: 'ตรวจวัดอัตราการเต้นของหัวใจขณะวิ่งออกกำลังกาย', ans: 1 },
+        { icon: '⌚', dev: 'นาฬิกาอัจฉริยะ', text: 'เรียนรู้เวลานอนหลับปกติของเจ้าของทุกคืน', ans: 2 },
+        { icon: '⌚', dev: 'นาฬิกาอัจฉริยะ', text: 'ส่งเสียงเตือนพร้อมข้อความว่า "คุณนั่งนานเกินไปแล้ว ลุกขึ้นยืดเส้นกันเถอะ"', ans: 4 },
+        { icon: '🧊', dev: 'ตู้เย็นอัจฉริยะ', text: 'ใช้กล้องส่องดูว่ามีไข่ไก่และผักเหลืออยู่กี่อย่าง', ans: 1 },
+        { icon: '🧊', dev: 'ตู้เย็นอัจฉริยะ', text: 'เลือกคิดเมนู "ไข่เจียวผักรวม" จากของที่เหลืออยู่ในตู้', ans: 3 },
+        { icon: '🌐', dev: 'แอปแปลภาษา AI', text: 'รับฟังเสียงพูดภาษาญี่ปุ่นผ่านไมโครโฟน', ans: 1 },
+        { icon: '🌐', dev: 'แอปแปลภาษา AI', text: 'พูดออกเสียงคำแปลภาษาไทยโต้ตอบกลับมาอย่างชัดเจน', ans: 4 },
+        { icon: '🔊', dev: 'ลำโพงอัจฉริยะ', text: 'จดจำว่าเจ้าของชอบฟังเพลงแนวไหนตอนเช้า', ans: 2 },
+        { icon: '🔊', dev: 'ลำโพงอัจฉริยะ', text: 'ตอบคำถามสภาพอากาศวันนี้ด้วยเสียงพูดคล้ายคนจริง', ans: 4 },
+        { icon: '🦾', dev: 'แขนกลอัจฉริยะ', text: 'เรียนรู้จากน้ำหนักและวัสดุของกล่องเพื่อปรับแรงบีบไม่ให้พัง', ans: 2 },
+        { icon: '🦾', dev: 'แขนกลอัจฉริยะ', text: 'วางแผนลำดับการหยิบกล่องใหญ่ใส่ก่อนกล่องเล็ก', ans: 3 },
+        { icon: '📹', dev: 'กล้อง AI รักษาความปลอดภัย', text: 'ตัดสินใจส่งสัญญาณเตือนภัยเมื่อเห็นคนแปลกหน้าปีนรั้ว', ans: 3 },
+        { icon: '🫑', dev: 'หุ่นยนต์เก็บพริก', text: 'ใช้กล้องแยกแยะสีแดงของพริกสุกออกจากใบสีเขียว', ans: 1 }
+      ];
+
+      /* ----------------------------------------------------------------------
+         6. INTERACTIVE LESSON LAB DATA
+         ---------------------------------------------------------------------- */
+      const LAB_DATA = {
+        1: {
+          badge: 'แกนพลังที่ 1 • สีฟ้า', color: '#0284c7', bg: '#e0f2fe',
+          title: 'รับรู้และเข้าใจสภาพแวดล้อม',
+          desc: 'AI ใช้กล้อง ไมโครโฟน หรือเซนเซอร์ในการมองเห็น ฟังเสียง และตรวจจับสิ่งต่างๆ รอบตัว คล้ายกับตาและหูของมนุษย์',
+          example: '<strong>ตัวอย่าง:</strong> หุ่นยนต์ดูดฝุ่นใช้เซนเซอร์ตรวจจับเก้าอี้ที่วางขวางทาง หรือรถยนต์ไร้คนขับใช้กล้องมองเห็นสัญญาณไฟแดง',
+          btnText: '🪑 วางเก้าอี้ขวางหน้าหุ่นยนต์',
+          idleStatus: 'หุ่นยนต์กำลังเดินหน้า... ลองกดวางเก้าอี้ขวางดูสิ!',
+          activeStatus: '👁️ ติ๊ด! เซนเซอร์ตรวจพบ "เก้าอี้" ขวางทางอยู่ข้างหน้า!'
+        },
+        2: {
+          badge: 'แกนพลังที่ 2 • สีม่วง', color: '#7c3aed', bg: '#ede9fe',
+          title: 'เรียนรู้จากข้อมูล',
+          desc: 'AI สามารถเก็บข้อมูลตัวอย่างจำนวนมากมาเรียนรู้ จดจำรูปแบบ และปรับปรุงการทำงานให้เก่งขึ้นได้เรื่อยๆ',
+          example: '<strong>ตัวอย่าง:</strong> หุ่นยนต์ดูดฝุ่นจดจำขนาดห้องและสร้างแผนที่ หรือนาฬิกาอัจฉริยะเรียนรู้พฤติกรรมการออกกำลังกายของเรา',
+          btnText: '🗺️ ป้อนข้อมูลแผนที่ให้ AI เรียนรู้',
+          idleStatus: 'สมอง AI ยังว่างเปล่า... ลองป้อนข้อมูลแผนที่ห้องให้ AI!',
+          activeStatus: '🧠 บันทึกสำเร็จ! AI จดจำแผนที่ห้องและตำแหน่งเฟอร์นิเจอร์ได้แล้ว!'
+        },
+        3: {
+          badge: 'แกนพลังที่ 3 • สีส้ม', color: '#d97706', bg: '#fef3c7',
+          title: 'วางแผนหรือตัดสินใจ',
+          desc: 'AI นำข้อมูลที่รับรู้และเรียนรู้มาคิดวิเคราะห์ เพื่อวางแผนหรือตัดสินใจเลือกทางออกที่ดีที่สุดได้ด้วยตนเอง',
+          example: '<strong>ตัวอย่าง:</strong> หุ่นยนต์วางแผนเส้นทางดูดฝุ่นไม่ให้เดินซ้ำจุดเดิม หรือตู้เย็นอัจฉริยะตัดสินใจแนะนำเมนูอาหารจากของที่มี',
+          btnText: '🧭 คำนวณเส้นทางอัจฉริยะ',
+          idleStatus: 'พร้อมทำความสะอาด... กดปุ่มให้ AI วางแผนเส้นทาง!',
+          activeStatus: '🧭 คำนวณเสร็จสิ้น! AI เลือกเส้นทางซิกแซกที่ประหยัดเวลาที่สุด!'
+        },
+        4: {
+          badge: 'แกนพลังที่ 4 • สีเขียว', color: '#059669', bg: '#d1fae5',
+          title: 'โต้ตอบอย่างเป็นธรรมชาติ',
+          desc: 'AI สามารถตอบสนองต่อสภาพแวดล้อมหรือสื่อสารกับมนุษย์ได้อย่างคล่องแคล่ว ไม่ใช่แค่การกดปุ่มเปิด-ปิดแบบตายตัว',
+          example: '<strong>ตัวอย่าง:</strong> ลำโพงอัจฉริยะพูดคุยตอบคำถาม หรือหุ่นยนต์ดูดฝุ่นหลบหลีกและส่งเสียงพูดขอทางอย่างสุภาพ',
+          btnText: '💬 ทักทายและสั่งงานหุ่นยนต์',
+          idleStatus: 'ลองกดทักทายหุ่นยนต์ดูสิว่า AI จะโต้ตอบอย่างไร!',
+          activeStatus: '💬 หุ่นยนต์ตอบว่า: "สวัสดีครับ! กำลังหลบและดูดฝุ่นบริเวณนี้ให้สะอาดเลยครับ"'
+        }
+      };
+
+      /* ----------------------------------------------------------------------
+         7. PERSISTENT STATE & PROGRESS
+         ---------------------------------------------------------------------- */
+      const STORAGE_KEY = 'ai_inspector_hq_v1';
+      let save = {
+        name: '',
+        role: 'scan',
+        xp: 0,
+        unlocked: [],
+        levelStars: { 1: 0, 2: 0, 3: 0 },
+        puzzleStars: 0,
+        rushBest: 0,
+        labDone: false,
+        teacherUnlock: false
+      };
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) save = Object.assign(save, JSON.parse(raw));
+        } catch (e) {}
+      }
+
+      function writeSave() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (e) {}
+        refreshHud();
+      }
+
+      function getRank(xp) {
+        if (xp >= 1500) return 'ศาสตราจารย์ AI 🏆';
+        if (xp >= 800) return 'วิศวกร AI ⚙️';
+        if (xp >= 300) return 'นักสืบ AI 🔍';
+        return 'นักฝึกหัด AI 🌱';
+      }
+
+      function getTotalStars() {
+        return (save.levelStars[1] || 0) + (save.levelStars[2] || 0) + (save.levelStars[3] || 0) + (save.puzzleStars || 0);
+      }
+
+      /* ----------------------------------------------------------------------
+         8. RUNTIME SESSION STATE
+         ---------------------------------------------------------------------- */
+      const rt = {
+        scale: 1,
+        labCore: 1,
+        labTested: false,
+        // Mode 1
+        inspectLevel: 1,
+        inspectList: [],
+        inspectIdx: 0,
+        inspectCaps: new Set(),
+        inspectScore: 0,
+        inspectMax: 0,
+        inspectSkillLeft: 0,
+        inspectShieldLeft: 0,
+        inspectXrayUsed: false,
+        // Mode 2
+        puzzleIdx: 0,
+        puzzleSelectedChip: null,
+        puzzlePlaced: 0,
+        puzzleMistakes: 0,
+        puzzleShieldLeft: 0,
+        // Mode 3
+        rushTimer: null,
+        rushTime: 60,
+        rushMaxTime: 60,
+        rushScore: 0,
+        rushCombo: 1,
+        rushCorrect: 0,
+        rushTotal: 0,
+        rushCurrent: null,
+        rushShieldLeft: 0,
+        rushLocked: false,
+        // Mastery tracking per mission
+        mastery: { 1: [0,0], 2: [0,0], 3: [0,0], 4: [0,0] }, // [correct, total]
+        lastReplayFn: null
+      };
+
+      const $ = id => document.getElementById(id);
+
+      function resetMastery() {
+        rt.mastery = { 1: [0,0], 2: [0,0], 3: [0,0], 4: [0,0] };
+      }
+
+      function recordMastery(core, isOk) {
+        if (!rt.mastery[core]) return;
+        rt.mastery[core][1]++;
+        if (isOk) rt.mastery[core][0]++;
+      }
+
+      function showScreen(id) {
+        clearInterval(rt.rushTimer);
+        ['hubScreen', 'labScreen', 'inspectScreen', 'puzzleScreen', 'rushScreen', 'summaryScreen']
+          .forEach(s => $(s).classList.toggle('active', s === id));
+        if (id === 'hubScreen' || id === 'summaryScreen') {
+          $('hudProgressWrap').classList.remove('active');
+        }
+      }
+
+      function setHudProgress(label, stepText, pct) {
+        $('hudProgressWrap').classList.add('active');
+        $('hudModeLabel').textContent = label;
+        $('hudStepLabel').textContent = stepText;
+        $('hudProgressBar').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      }
+
+      function refreshHud() {
+        const roleObj = ROLES.find(r => r.id === save.role) || ROLES[0];
+        $('hudAvatar').innerHTML = roleObj.avatar;
+        $('hudName').textContent = save.name.trim() || 'นักสืบ AI';
+        $('hudRank').textContent = `ยศ: ${getRank(save.xp)}`;
+        $('hudXp').textContent = `⭐ ${getTotalStars()} ดาว • ${save.xp} XP`;
+
+        const unlockedCount = save.teacherUnlock ? DEVICES.length : save.unlocked.length;
+        $('hubCodexCount').textContent = `ปลดล็อกคลัง AI: ${unlockedCount}/${DEVICES.length} ชิ้น`;
+
+        const inspectStars = (save.levelStars[1]||0) + (save.levelStars[2]||0) + (save.levelStars[3]||0);
+        $('badgeLab').textContent = save.labDone ? '✅ อบรมแล้ว' : 'พร้อมฝึกอบรม';
+        $('badgeInspect').textContent = `⭐ ${inspectStars}/9 ดาว`;
+        $('badgePuzzle').textContent = `⭐ ${save.puzzleStars || 0}/3 ดาว`;
+        $('badgeRush').textContent = `สถิติ: ${save.rushBest || 0} คะแนน`;
+
+        [1, 2, 3].forEach(lvl => {
+          const st = save.levelStars[lvl] || 0;
+          $(`lvlStar${lvl}`).textContent = '⭐'.repeat(st) + '☆'.repeat(3 - st) + ' เริ่มตรวจ';
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         9. RENDER ROLES IN HUB
+         ---------------------------------------------------------------------- */
+      function renderRoles() {
+        $('roleList').innerHTML = ROLES.map(r => `
+          <button type="button" class="role-card ${save.role === r.id ? 'selected' : ''}" data-role="${r.id}">
+            <div class="role-avatar">${r.avatar}</div>
+            <div class="role-info">
+              <div class="role-name">${r.name}</div>
+              <div class="role-skill"><strong>สกิล ${r.skillName}:</strong> ${r.skillDesc}</div>
+            </div>
+          </button>
+        `).join('');
+
+        $('roleList').querySelectorAll('.role-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sfx.click();
+            save.role = btn.dataset.role;
+            writeSave();
+            renderRoles();
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         10. INTERACTIVE LESSON LAB
+         ---------------------------------------------------------------------- */
+      function renderLabSvg(core, active) {
+        if (core === 1) {
+          return `<svg viewBox="0 0 280 150">
+            <rect x="10" y="118" width="260" height="12" rx="6" fill="#cbd5e1"/>
+            <circle cx="85" cy="95" r="28" fill="#0284c7"/>
+            <circle cx="85" cy="95" r="18" fill="#e0f2fe"/>
+            <text x="85" y="102" text-anchor="middle" font-size="22">🤖</text>
+            ${active ? `
+              <path d="M115 95 L180 75 L180 115 Z" fill="#38bdf8" opacity="0.35"/>
+              <text x="148" y="65" text-anchor="middle" font-size="13" font-weight="800" fill="#0284c7">ตรวจพบ!</text>
+              <text x="205" y="108" text-anchor="middle" font-size="44">🪑</text>
+            ` : `<text x="205" y="108" text-anchor="middle" font-size="14" fill="#94a3b8" font-weight="700">ทางโล่ง</text>`}
+          </svg>`;
+        }
+        if (core === 2) {
+          return `<svg viewBox="0 0 280 150">
+            <rect x="30" y="20" width="220" height="110" rx="16" fill="#f5f3ff" stroke="#7c3aed" stroke-width="3"/>
+            <text x="80" y="88" text-anchor="middle" font-size="46">🧠</text>
+            ${active ? `
+              <rect x="130" y="36" width="100" height="78" rx="10" fill="#ffffff" stroke="#c4b5fd" stroke-width="2"/>
+              <rect x="142" y="48" width="30" height="20" rx="4" fill="#ddd6fe"/>
+              <rect x="182" y="48" width="36" height="40" rx="4" fill="#c4b5fd"/>
+              <rect x="142" y="78" width="30" height="24" rx="4" fill="#a78bfa"/>
+              <text x="180" y="108" text-anchor="middle" font-size="10" font-weight="800" fill="#5b21b6">แผนที่ห้อง 100%</text>
+            ` : `<text x="180" y="80" text-anchor="middle" font-size="13" fill="#7c3aed" font-weight="700">รอรับข้อมูลแผนที่...</text>`}
+          </svg>`;
+        }
+        if (core === 3) {
+          return `<svg viewBox="0 0 280 150">
+            <rect x="20" y="18" width="240" height="114" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-width="3"/>
+            ${active ? `
+              <path d="M48 106 L48 44 L110 44 L110 106 L172 106 L172 44 L232 44" fill="none" stroke="#d97706" stroke-width="5" stroke-dasharray="8 5" stroke-linecap="round"/>
+              <text x="232" y="54" text-anchor="middle" font-size="26">🏁</text>
+            ` : ''}
+            <text x="48" y="114" text-anchor="middle" font-size="30">🤖</text>
+            <text x="140" y="82" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">${active ? 'เส้นทางซิกแซกครบทุกจุด!' : 'ยังไม่วางแผนเส้นทาง'}</text>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 280 150">
+          <text x="72" y="100" text-anchor="middle" font-size="52">🤖</text>
+          ${active ? `
+            <rect x="115" y="24" width="150" height="68" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="3"/>
+            <text x="190" y="52" text-anchor="middle" font-size="13" font-weight="800" fill="#065f46">“สวัสดีครับ!”</text>
+            <text x="190" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">ขอทางดูดฝุ่นหน่อยนะครับ ✨</text>
+          ` : `<text x="185" y="85" text-anchor="middle" font-size="14" fill="#64748b" font-weight="700">รอการสื่อสาร...</text>`}
+        </svg>`;
+      }
+
+      function loadLabCore(core) {
+        rt.labCore = core;
+        rt.labTested = false;
+        const d = LAB_DATA[core];
+        $('labTabs').querySelectorAll('.lab-tab').forEach(t => t.classList.toggle('active', Number(t.dataset.core) === core));
+        $('labCoreBadge').textContent = d.badge;
+        $('labCoreBadge').style.background = d.bg;
+        $('labCoreBadge').style.color = d.color;
+        $('labCoreTitle').textContent = d.title;
+        $('labCoreDesc').textContent = d.desc;
+        $('labCoreExample').innerHTML = d.example;
+        $('btnLabTest').textContent = d.btnText;
+        $('labSimStatus').textContent = d.idleStatus;
+        $('labSvgStage').innerHTML = renderLabSvg(core, false);
+        $('btnLabNext').textContent = core === 4 ? '✅ จบการฝึกอบรม (+50 XP)' : 'แกนถัดไป ➔';
+        setHudProgress('📘 ห้องฝึกอบรม 4 แกน AI', `แกนที่ ${core}/4`, (core / 4) * 100);
+      }
+
+      /* ----------------------------------------------------------------------
+         11. MODE 1: INSPECTION BUREAU
+         ---------------------------------------------------------------------- */
+      function startInspectLevel(level) {
+        rt.inspectLevel = level;
+        rt.inspectList = DEVICES.filter(d => d.level === level);
+        rt.inspectIdx = 0;
+        rt.inspectScore = 0;
+        rt.inspectMax = rt.inspectList.length * 2;
+        rt.inspectSkillLeft = save.role === 'scan' ? 3 : 0;
+        rt.inspectShieldLeft = save.role === 'bot' ? 2 : 0;
+        resetMastery();
+        rt.lastReplayFn = () => startInspectLevel(level);
+        closeModal('levelModal');
+        showScreen('inspectScreen');
+        loadInspectDevice();
+      }
+
+      function loadInspectDevice() {
+        const dev = rt.inspectList[rt.inspectIdx];
+        rt.inspectCaps.clear();
+        rt.inspectXrayUsed = false;
+
+        const lvlNames = { 1: 'ระดับ 1: พื้นฐาน สสวท.', 2: 'ระดับ 2: บ้านอัจฉริยะ', 3: 'ระดับ 3: ผู้เชี่ยวชาญ' };
+        $('inspectLevelTag').textContent = lvlNames[rt.inspectLevel];
+
+        if (save.role === 'scan') {
+          $('inspectRoleStatus').textContent = `🔍 แว่นเอกซเรย์: เหลือ ${rt.inspectSkillLeft}`;
+          $('btnUseSkill').textContent = `🔍 ใช้แว่นเอกซเรย์ (${rt.inspectSkillLeft})`;
+          $('btnUseSkill').disabled = rt.inspectSkillLeft <= 0;
+        } else if (save.role === 'bot') {
+          $('inspectRoleStatus').textContent = `🛡️ เกราะกันพลาด: เหลือ ${rt.inspectShieldLeft}`;
+          $('btnUseSkill').textContent = `🛡️ เกราะทำงานอัตโนมัติ`;
+          $('btnUseSkill').disabled = true;
+        } else {
+          $('inspectRoleStatus').textContent = `⚡ โบนัส ดร.มิ้นท์ x2`;
+          $('btnUseSkill').textContent = `⚡ โบนัสคะแนนทำงานอยู่`;
+          $('btnUseSkill').disabled = true;
+        }
+
+        const svgBox = $('inspectSvgBox');
+        svgBox.classList.remove('slide-in');
+        void svgBox.offsetWidth;
+        svgBox.innerHTML = dev.svg;
+        svgBox.classList.add('slide-in');
+
+        $('stampOverlay').className = 'stamp-overlay';
+        $('inspectName').textContent = dev.name;
+        $('inspectBehavior').textContent = `“${dev.behavior}”`;
+        $('xrayClues').classList.remove('visible');
+        $('clueIn').textContent = dev.clues[0];
+        $('clueProc').textContent = dev.clues[1];
+        $('clueOut').textContent = dev.clues[2];
+
+        $('coreSwitches').querySelectorAll('.switch-card').forEach(sw => {
+          sw.classList.remove('on', 'hint-glow');
+          sw.querySelector('.sw-state').textContent = 'OFF';
+        });
+        $('switchCountLabel').textContent = 'เปิดอยู่ 0/4 แกน';
+
+        setHudProgress(`🔬 ด่านตรวจสายพาน (ระดับ ${rt.inspectLevel})`, `ชิ้นที่ ${rt.inspectIdx + 1}/${rt.inspectList.length}`, ((rt.inspectIdx + 1) / rt.inspectList.length) * 100);
+      }
+
+      function arraysMatch(a, b) {
+        if (a.length !== b.length) return false;
+        const sa = [...a].sort((x, y) => x - y);
+        const sb = [...b].sort((x, y) => x - y);
+        return sa.every((v, i) => v === sb[i]);
+      }
+
+      function handleStamp(verdictAI) {
+        sfx.stamp();
+        const dev = rt.inspectList[rt.inspectIdx];
+        const chosen = Array.from(rt.inspectCaps).sort((a, b) => a - b);
+
+        // Animate stamp
+        const stEl = $('stampOverlay');
+        stEl.textContent = verdictAI ? 'AI CERTIFIED' : 'NON-AI';
+        stEl.className = `stamp-overlay ${verdictAI ? 'show-ai' : 'show-nonai'}`;
+
+        // Evaluate
+        const capOk = dev.accepted.some(set => arraysMatch(chosen, set));
+        const verdictOk = verdictAI === dev.isAI;
+
+        // Track 4-core mastery
+        [1, 2, 3, 4].forEach(c => {
+          const userHas = rt.inspectCaps.has(c);
+          const isOpt = dev.optional && dev.optional.includes(c);
+          const refHas = dev.display.includes(c);
+          recordMastery(c, isOpt ? true : (userHas === refHas));
+        });
+
+        let earned = (capOk ? 1 : 0) + (verdictOk ? 1 : 0);
+        let shieldSaved = false;
+        if (earned < 2 && save.role === 'bot' && rt.inspectShieldLeft > 0) {
+          rt.inspectShieldLeft--;
+          earned = Math.min(2, earned + 1);
+          shieldSaved = true;
+        }
+        rt.inspectScore += earned;
+
+        // Unlock in Codex
+        if (!save.unlocked.includes(dev.id)) save.unlocked.push(dev.id);
+        const xpGain = earned * (save.role === 'mint' ? 35 : 25);
+        save.xp += xpGain;
+        writeSave();
+
+        setTimeout(() => showInspectFeedback(dev, earned, xpGain, shieldSaved), 360);
+      }
+
+      function showInspectFeedback(dev, earned, xpGain, shieldSaved) {
+        const banner = $('fbBanner');
+        banner.className = 'fb-banner ' + (earned === 2 ? 'perfect' : (earned === 1 ? 'partial' : 'review'));
+
+        if (earned === 2) {
+          $('fbTitle').textContent = shieldSaved ? '🛡️ เกราะช่วยไว้! ผ่านฉลุย' : '🎉 ตรวจสอบแม่นยำ 100%!';
+          $('fbSub').textContent = `ปลดล็อก "${dev.name}" เข้าสู่คลัง AI เรียบร้อยแล้ว`;
+          sfx.ok();
+        } else if (earned === 1) {
+          $('fbTitle').textContent = '👍 ใกล้เคียงมาก!';
+          $('fbSub').textContent = 'ลองดูรายละเอียดความสามารถทั้ง 4 แกนด้านล่าง';
+          sfx.click();
+        } else {
+          $('fbTitle').textContent = '🔎 มาเรียนรู้เหตุผลกัน!';
+          $('fbSub').textContent = `ดูเฉลยการทำงานของ ${dev.name} ทั้ง 4 แกน`;
+          sfx.no();
+        }
+
+        $('fbPoints').textContent = `+${xpGain} XP`;
+
+        const labels = { 1: '1. รับรู้สภาพแวดล้อม', 2: '2. เรียนรู้จากข้อมูล', 3: '3. วางแผน/ตัดสินใจ', 4: '4. โต้ตอบธรรมชาติ' };
+        $('fbGrid').innerHTML = [1, 2, 3, 4].map(c => {
+          const isOpt = dev.optional && dev.optional.includes(c);
+          const has = dev.display.includes(c);
+          const cls = isOpt ? 'opt' : (has ? 'yes' : '');
+          const mark = isOpt ? '★ ยืดหยุ่นได้' : (has ? '✅ มี' : '❌ ไม่มี');
+          return `<div class="fb-cell ${cls}"><strong>${labels[c]} (${mark})</strong>${dev.exp[c]}</div>`;
+        }).join('');
+
+        if (dev.note) {
+          $('fbNote').textContent = dev.note;
+          $('fbNote').style.display = 'block';
+        } else {
+          $('fbNote').style.display = 'none';
+        }
+
+        $('fbVerdictText').innerHTML = dev.isAI
+          ? `สรุป: <span style="color:var(--c4);">🤖 เป็นเทคโนโลยี AI</span>`
+          : `สรุป: <span style="color:var(--danger);">⚙️ ไม่ใช่ AI (เทคโนโลยีทั่วไป)</span>`;
+
+        $('btnFbNext').textContent = rt.inspectIdx === rt.inspectList.length - 1 ? '🎓 ดูใบรับรองสรุปผล ➔' : 'อุปกรณ์ถัดไป ➔';
+        openModal('fbModal');
+      }
+
+      /* ----------------------------------------------------------------------
+         12. MODE 2: CORE BUILDER PUZZLE (DRAG & DROP + CLICK)
+         ---------------------------------------------------------------------- */
+      function startPuzzleMode() {
+        rt.puzzleIdx = 0;
+        rt.puzzleMistakes = 0;
+        rt.puzzleShieldLeft = save.role === 'bot' ? 2 : 0;
+        resetMastery();
+        rt.lastReplayFn = () => startPuzzleMode();
+        showScreen('puzzleScreen');
+        loadPuzzleRobot();
+      }
+
+      function loadPuzzleRobot() {
+        const p = PUZZLE_ITEMS[rt.puzzleIdx];
+        rt.puzzleSelectedChip = null;
+        rt.puzzlePlaced = 0;
+
+        $('puzzleSvg').innerHTML = p.svg;
+        $('puzzleSvg').classList.remove('powered');
+        $('puzzleDeviceName').textContent = p.name;
+        $('puzzleStatusText').textContent = 'ติดตั้งชิปให้ครบ 4 แกนเพื่อเปิดระบบ!';
+        $('puzzleFeedback').textContent = rt.puzzleShieldLeft > 0 ? `🛡️ เกราะกันพลาดเหลือ ${rt.puzzleShieldLeft}` : '';
+
+        [1, 2, 3, 4].forEach(s => {
+          const slot = document.querySelector(`.core-slot[data-slot="${s}"]`);
+          slot.classList.remove('filled', 'shake');
+          $(`slotContent${s}`).textContent = 'วางหรือคลิกใส่ชิปที่นี่...';
+        });
+
+        const shuffled = [...p.chips].sort(() => Math.random() - 0.5);
+        $('puzzleChipList').innerHTML = shuffled.map((ch, idx) => `
+          <div class="chip-card" draggable="true" data-core="${ch.core}" data-idx="${idx}">
+            🔹 ${ch.text}
+          </div>
+        `).join('');
+
+        $('puzzleChipList').querySelectorAll('.chip-card').forEach(card => {
+          card.addEventListener('click', () => {
+            sfx.click();
+            $('puzzleChipList').querySelectorAll('.chip-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            rt.puzzleSelectedChip = card;
+          });
+          card.addEventListener('dragstart', e => {
+            rt.puzzleSelectedChip = card;
+            e.dataTransfer.setData('text/plain', card.dataset.core);
+          });
+        });
+
+        setHudProgress('🧩 โหมด 2: ซ่อมสมองหุ่นยนต์', `ตัวที่ ${rt.puzzleIdx + 1}/${PUZZLE_ITEMS.length}`, ((rt.puzzleIdx + 1) / PUZZLE_ITEMS.length) * 100);
+      }
+
+      function attemptPlaceChip(slotEl) {
+        if (!rt.puzzleSelectedChip || slotEl.classList.contains('filled')) return;
+        const targetCore = Number(slotEl.dataset.slot);
+        const chipCore = Number(rt.puzzleSelectedChip.dataset.core);
+
+        if (targetCore === chipCore) {
+          sfx.ok();
+          recordMastery(targetCore, true);
+          slotEl.classList.add('filled');
+          $(`slotContent${targetCore}`).textContent = rt.puzzleSelectedChip.textContent.replace('🔹 ', '✅ ');
+          rt.puzzleSelectedChip.classList.remove('selected');
+          rt.puzzleSelectedChip.classList.add('placed');
+          rt.puzzleSelectedChip = null;
+          rt.puzzlePlaced++;
+          $('puzzleFeedback').textContent = '✨ ติดตั้งชิปถูกต้อง!';
+
+          if (rt.puzzlePlaced === 4) {
+            $('puzzleSvg').classList.add('powered');
+            $('puzzleStatusText').textContent = '⚡ ระบบ AI ทำงานสมบูรณ์แล้ว!';
+            sfx.win();
+            save.xp += (save.role === 'mint' ? 60 : 45);
+            writeSave();
+            setTimeout(() => {
+              if (rt.puzzleIdx < PUZZLE_ITEMS.length - 1) {
+                rt.puzzleIdx++;
+                loadPuzzleRobot();
+              } else {
+                const acc = Math.max(0, Math.round(((24 - rt.puzzleMistakes) / 24) * 100));
+                const stars = acc >= 85 ? 3 : (acc >= 60 ? 2 : 1);
+                save.puzzleStars = Math.max(save.puzzleStars || 0, stars);
+                writeSave();
+                showSummary('🧩 โหมด 2: ซ่อมสมองหุ่นยนต์', `${24 - rt.puzzleMistakes}/24 ชิป`, acc, stars);
+              }
+            }, 950);
+          }
+        } else {
+          sfx.no();
+          if (rt.puzzleShieldLeft > 0) {
+            rt.puzzleShieldLeft--;
+            $('puzzleFeedback').textContent = `🛡️ เกราะป้องกันไว้! ลองอ่านคำใบ้ช่องใหม่อีกที (เหลือ ${rt.puzzleShieldLeft})`;
+          } else {
+            rt.puzzleMistakes++;
+            recordMastery(chipCore, false);
+            $('puzzleFeedback').textContent = '❌ ชิปนี้ยังไม่ตรงกับแกนนี้ ลองดูใหม่อีกครั้งนะ!';
+          }
+          slotEl.classList.remove('shake');
+          void slotEl.offsetWidth;
+          slotEl.classList.add('shake');
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         13. MODE 3: AI TURBO RUSH (60s ARCADE)
+         ---------------------------------------------------------------------- */
+      function startRushMode() {
+        rt.rushMaxTime = save.role === 'mint' ? 70 : 60;
+        rt.rushTime = rt.rushMaxTime;
+        rt.rushScore = 0;
+        rt.rushCombo = 1;
+        rt.rushCorrect = 0;
+        rt.rushTotal = 0;
+        rt.rushShieldLeft = save.role === 'bot' ? 2 : 0;
+        rt.rushLocked = false;
+        resetMastery();
+        rt.lastReplayFn = () => startRushMode();
+
+        showScreen('rushScreen');
+        nextRushQuestion();
+        updateRushHud();
+
+        clearInterval(rt.rushTimer);
+        rt.rushTimer = setInterval(() => {
+          rt.rushTime -= 0.2;
+          if (rt.rushTime <= 0) {
+            rt.rushTime = 0;
+            clearInterval(rt.rushTimer);
+            finishRushMode();
+          }
+          updateRushHud();
+        }, 200);
+      }
+
+      function updateRushHud() {
+        $('rushTimeText').textContent = `${Math.ceil(rt.rushTime)}s`;
+        $('rushTimerBar').style.width = `${Math.min(100, (rt.rushTime / rt.rushMaxTime) * 100)}%`;
+        const cb = $('rushComboBadge');
+        cb.textContent = rt.rushCombo >= 4 ? `🔥 FEVER x${rt.rushCombo}` : `COMBO x${rt.rushCombo}`;
+        cb.classList.toggle('fever', rt.rushCombo >= 4);
+        $('rushScoreBadge').textContent = `คะแนน: ${rt.rushScore}`;
+        setHudProgress('⚡ ศึกสายฟ้าแลบ 4 แกน', `ถูก ${rt.rushCorrect} ข้อ`, (rt.rushTime / rt.rushMaxTime) * 100);
+      }
+
+      function nextRushQuestion() {
+        const q = RUSH_POOL[Math.floor(Math.random() * RUSH_POOL.length)];
+        rt.rushCurrent = q;
+        $('rushIcon').textContent = q.icon;
+        $('rushDeviceTag').textContent = q.dev;
+        $('rushScenario').textContent = `“${q.text}”`;
+      }
+
+      function answerRush(ans) {
+        if (rt.rushLocked || !$('rushScreen').classList.contains('active')) return;
+        rt.rushLocked = true;
+        rt.rushTotal++;
+        const q = rt.rushCurrent;
+        const flash = $('rushFlash');
+
+        if (ans === q.ans) {
+          rt.rushCorrect++;
+          recordMastery(q.ans, true);
+          const mult = save.role === 'mint' ? rt.rushCombo * 2 : rt.rushCombo;
+          const pts = 50 * mult;
+          rt.rushScore += pts;
+          rt.rushCombo = Math.min(5, rt.rushCombo + 1);
+          rt.rushTime = Math.min(rt.rushMaxTime, rt.rushTime + 2);
+          sfx.combo();
+          flash.className = 'rush-flash ok';
+          flash.textContent = `✅ ถูกต้อง! +${pts} (+2s)`;
+        } else {
+          recordMastery(q.ans, false);
+          sfx.no();
+          if (rt.rushShieldLeft > 0) {
+            rt.rushShieldLeft--;
+            flash.className = 'rush-flash no';
+            flash.textContent = `🛡️ เกราะกันคอมโบไว้! (เฉลยแกนที่ ${q.ans})`;
+          } else {
+            rt.rushCombo = 1;
+            flash.className = 'rush-flash no';
+            flash.textContent = `❌ เฉลย: แกนที่ ${q.ans}`;
+          }
+        }
+
+        updateRushHud();
+        setTimeout(() => {
+          flash.className = 'rush-flash';
+          rt.rushLocked = false;
+          if (rt.rushTime > 0) nextRushQuestion();
+        }, 550);
+      }
+
+      function finishRushMode() {
+        const acc = rt.rushTotal > 0 ? Math.round((rt.rushCorrect / rt.rushTotal) * 100) : 0;
+        const stars = rt.rushScore >= 1200 ? 3 : (rt.rushScore >= 500 ? 2 : 1);
+        save.rushBest = Math.max(save.rushBest || 0, rt.rushScore);
+        save.xp += Math.round(rt.rushScore / 10);
+        writeSave();
+        showSummary('⚡ โหมด 3: ศึกสายฟ้าแลบ 4 แกน', `${rt.rushScore} คะแนน`, acc, stars);
+      }
+
+      /* ----------------------------------------------------------------------
+         14. END-OF-MISSION SUMMARY & IPST CERTIFICATE
+         ---------------------------------------------------------------------- */
+      function showSummary(modeTitle, scoreText, acc, stars) {
+        sfx.win();
+        const roleObj = ROLES.find(r => r.id === save.role) || ROLES[0];
+        $('certAvatar').innerHTML = roleObj.avatar;
+        $('certTitle').textContent = `${save.name.trim() || 'นักสืบ AI'} • ${getRank(save.xp)}`;
+        $('certModeDesc').textContent = `ภารกิจ: ${modeTitle}`;
+        $('certStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+        $('certScore').textContent = scoreText;
+        $('certAccuracy').textContent = `${acc}%`;
+
+        let rubric = 'ควรปรับปรุง 📚';
+        if (acc >= 80) rubric = 'ดีมาก 🌟';
+        else if (acc >= 50) rubric = 'พอใช้ 👍';
+        $('certRubric').textContent = rubric;
+
+        const meta = [
+          { k: 1, name: '1. รับรู้สภาพแวดล้อม', col: 'var(--c1)' },
+          { k: 2, name: '2. เรียนรู้จากข้อมูล', col: 'var(--c2)' },
+          { k: 3, name: '3. วางแผน/ตัดสินใจ', col: 'var(--c3)' },
+          { k: 4, name: '4. โต้ตอบธรรมชาติ', col: 'var(--c4)' }
+        ];
+
+        $('certMasteryGrid').innerHTML = meta.map(m => {
+          const [ok, tot] = rt.mastery[m.k];
+          const p = tot > 0 ? Math.round((ok / tot) * 100) : 100;
+          return `
+            <div class="mastery-item">
+              <div class="mastery-head"><span>${m.name}</span><span style="color:${m.col};">${p}%</span></div>
+              <div class="mastery-bar-bg"><div class="mastery-bar-fill" style="width:${p}%; background:${m.col};"></div></div>
+            </div>
+          `;
+        }).join('');
+
+        showScreen('summaryScreen');
+      }
+
+      /* ----------------------------------------------------------------------
+         15. CODEX & MODALS
+         ---------------------------------------------------------------------- */
+      function renderCodex() {
+        $('codexGrid').innerHTML = DEVICES.map(d => {
+          const isOpen = save.teacherUnlock || save.unlocked.includes(d.id);
+          const dots = [1, 2, 3, 4].map(n => `<span class="cdot ${isOpen && d.display.includes(n) ? 'on' + n : ''}"></span>`).join('');
+          return `
+            <div class="codex-item ${isOpen ? '' : 'locked'}" title="${isOpen ? d.behavior : 'ยังไม่ปลดล็อก'}">
+              <div class="codex-svg">${d.svg}</div>
+              <div class="codex-name">${isOpen ? d.name : '???'}</div>
+              <div class="codex-dots">${dots}</div>
+            </div>
+          `;
+        }).join('');
+        $('btnTeacherUnlock').textContent = save.teacherUnlock ? '🔒 ปิดโหมดครู' : '🔓 ปลดล็อกทั้งหมด (สำหรับครู)';
+      }
+
+      function openModal(id) { $(id).classList.add('open'); }
+      function closeModal(id) { $(id).classList.remove('open'); }
+
+      /* ----------------------------------------------------------------------
+         16. EVENT BINDINGS
+         ---------------------------------------------------------------------- */
+      $('btnHome').addEventListener('click', () => { sfx.click(); showScreen('hubScreen'); });
+      $('btnOpenGuide').addEventListener('click', () => { sfx.click(); openModal('guideModal'); });
+      $('btnOpenCodex').addEventListener('click', () => { sfx.click(); renderCodex(); openModal('codexModal'); });
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => { sfx.click(); closeModal(btn.dataset.close); });
+      });
+
+      $('btnTeacherUnlock').addEventListener('click', () => {
+        sfx.click();
+        save.teacherUnlock = !save.teacherUnlock;
+        writeSave();
+        renderCodex();
+      });
+
+      $('playerNameInput').addEventListener('input', e => {
+        save.name = e.target.value;
+        writeSave();
+      });
+
+      $('btnAskReset').addEventListener('click', () => { sfx.click(); openModal('resetModal'); });
+      $('btnConfirmReset').addEventListener('click', () => {
+        sfx.click();
+        localStorage.removeItem(STORAGE_KEY);
+        save = { name: '', role: 'scan', xp: 0, unlocked: [], levelStars: {1:0,2:0,3:0}, puzzleStars: 0, rushBest: 0, labDone: false, teacherUnlock: false };
+        $('playerNameInput').value = '';
+        writeSave();
+        renderRoles();
+        closeModal('resetModal');
+      });
+
+      // Hub Mode Cards
+      $('cardModeLab').addEventListener('click', () => { sfx.click(); showScreen('labScreen'); loadLabCore(1); });
+      $('cardModeInspect').addEventListener('click', () => { sfx.click(); openModal('levelModal'); });
+      $('cardModePuzzle').addEventListener('click', () => { sfx.click(); startPuzzleMode(); });
+      $('cardModeRush').addEventListener('click', () => { sfx.click(); startRushMode(); });
+
+      // Level Selector
+      document.querySelectorAll('.level-card').forEach(card => {
+        card.addEventListener('click', () => { sfx.click(); startInspectLevel(Number(card.dataset.level)); });
+      });
+
+      // Lab Events
+      $('labTabs').querySelectorAll('.lab-tab').forEach(tab => {
+        tab.addEventListener('click', () => { sfx.click(); loadLabCore(Number(tab.dataset.core)); });
+      });
+      $('btnLabTest').addEventListener('click', () => {
+        sfx.ok();
+        rt.labTested = true;
+        $('labSvgStage').innerHTML = renderLabSvg(rt.labCore, true);
+        $('labSimStatus').textContent = LAB_DATA[rt.labCore].activeStatus;
+      });
+      $('btnLabBack').addEventListener('click', () => { sfx.click(); showScreen('hubScreen'); });
+      $('btnLabNext').addEventListener('click', () => {
+        sfx.click();
+        if (rt.labCore < 4) {
+          loadLabCore(rt.labCore + 1);
+        } else {
+          if (!save.labDone) { save.labDone = true; save.xp += 50; writeSave(); }
+          showScreen('hubScreen');
+        }
+      });
+
+      // Mode 1 Inspection Events
+      $('btnXrayScan').addEventListener('click', () => {
+        sfx.scan();
+        const beam = $('laserBeam');
+        beam.classList.remove('scanning');
+        void beam.offsetWidth;
+        beam.classList.add('scanning');
+        $('xrayClues').classList.add('visible');
+      });
+
+      $('btnUseSkill').addEventListener('click', () => {
+        if (save.role !== 'scan' || rt.inspectSkillLeft <= 0) return;
+        sfx.scan();
+        rt.inspectSkillLeft--;
+        const dev = rt.inspectList[rt.inspectIdx];
+        const target = dev.display.length > 0 ? dev.display[0] : 1;
+        const sw = document.querySelector(`.switch-card[data-cap="${target}"]`);
+        if (sw) {
+          sw.classList.add('hint-glow');
+          if (dev.display.includes(target) && !rt.inspectCaps.has(target)) {
+            rt.inspectCaps.add(target);
+            sw.classList.add('on');
+            sw.querySelector('.sw-state').textContent = 'ON';
+            $('switchCountLabel').textContent = `เปิดอยู่ ${rt.inspectCaps.size}/4 แกน`;
+          }
+        }
+        $('inspectRoleStatus').textContent = `🔍 แว่นเอกซเรย์: เหลือ ${rt.inspectSkillLeft}`;
+        $('btnUseSkill').textContent = `🔍 ใช้แว่นเอกซเรย์ (${rt.inspectSkillLeft})`;
+        $('btnUseSkill').disabled = rt.inspectSkillLeft <= 0;
+      });
+
+      $('coreSwitches').querySelectorAll('.switch-card').forEach(sw => {
+        sw.addEventListener('click', () => {
+          const c = Number(sw.dataset.cap);
+          if (rt.inspectCaps.has(c)) {
+            rt.inspectCaps.delete(c);
+            sw.classList.remove('on');
+            sw.querySelector('.sw-state').textContent = 'OFF';
+            sfx.switchOff();
+          } else {
+            rt.inspectCaps.add(c);
+            sw.classList.add('on');
+            sw.querySelector('.sw-state').textContent = 'ON';
+            sfx.switchOn();
+          }
+          $('switchCountLabel').textContent = `เปิดอยู่ ${rt.inspectCaps.size}/4 แกน`;
+        });
+      });
+
+      $('btnStampAI').addEventListener('click', () => handleStamp(true));
+      $('btnStampNonAI').addEventListener('click', () => handleStamp(false));
+
+      $('btnFbNext').addEventListener('click', () => {
+        sfx.click();
+        closeModal('fbModal');
+        if (rt.inspectIdx < rt.inspectList.length - 1) {
+          rt.inspectIdx++;
+          loadInspectDevice();
+        } else {
+          const acc = Math.round((rt.inspectScore / rt.inspectMax) * 100);
+          const stars = acc >= 85 ? 3 : (acc >= 55 ? 2 : 1);
+          save.levelStars[rt.inspectLevel] = Math.max(save.levelStars[rt.inspectLevel] || 0, stars);
+          writeSave();
+          showSummary(`🔬 ด่านตรวจสายพาน (ระดับ ${rt.inspectLevel})`, `${rt.inspectScore}/${rt.inspectMax} คะแนน`, acc, stars);
+        }
+      });
+
+      // Mode 2 Puzzle Slots Events (Click + Drag/Drop)
+      document.querySelectorAll('.core-slot').forEach(slot => {
+        slot.addEventListener('click', () => attemptPlaceChip(slot));
+        slot.addEventListener('dragover', e => { e.preventDefault(); slot.classList.add('drag-over'); });
+        slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+        slot.addEventListener('drop', e => {
+          e.preventDefault();
+          slot.classList.remove('drag-over');
+          attemptPlaceChip(slot);
+        });
+      });
+
+      // Mode 3 Rush Events
+      document.querySelectorAll('.rush-btn').forEach(btn => {
+        btn.addEventListener('click', () => answerRush(Number(btn.dataset.ans)));
+      });
+      document.addEventListener('keydown', e => {
+        if ($('rushScreen').classList.contains('active') && ['1','2','3','4'].includes(e.key)) {
+          answerRush(Number(e.key));
+        }
+      });
+
+      // Summary Buttons
+      $('btnCertHome').addEventListener('click', () => { sfx.click(); showScreen('hubScreen'); });
+      $('btnCertReplay').addEventListener('click', () => { sfx.click(); if (rt.lastReplayFn) rt.lastReplayFn(); });
+
+      // Global Utilities (Font Scale, Sound, Fullscreen)
+      function setScale(val) {
+        rt.scale = Math.max(0.85, Math.min(1.25, val));
+        document.documentElement.style.setProperty('--ui-scale', rt.scale.toFixed(2));
+      }
+      $('btnFontDec').addEventListener('click', () => { sfx.click(); setScale(rt.scale - 0.08); });
+      $('btnFontInc').addEventListener('click', () => { sfx.click(); setScale(rt.scale + 0.08); });
+
+      $('btnSound').addEventListener('click', () => {
+        isMuted = !isMuted;
+        $('btnSound').classList.toggle('muted', isMuted);
+        $('btnSound').textContent = isMuted ? '🔇' : '🔊';
+        if (!isMuted) sfx.click();
+      });
+
+      $('btnFullscreen').addEventListener('click', () => {
+        sfx.click();
+        try {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+          else document.exitFullscreen();
+        } catch (e) {}
+      });
+
+      // Boot
+      loadSave();
+      $('playerNameInput').value = save.name || '';
+      renderRoles();
+      refreshHud();
+    })();
+  </script>
+</body>
+</html>

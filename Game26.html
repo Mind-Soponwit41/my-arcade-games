@@ -1,0 +1,2514 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกาะคำไทยมหัศจรรย์ (Thai Reading Quest)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Sarabun:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & ZERO-SCROLL 100vw x 100vh LAYOUT
+       ========================================================================== */
+    :root {
+      --ui-scale: 1;
+      --bg-sky: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 45%, #fef9c3 100%);
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+
+      /* Color-Coded Phonics */
+      --ph-c: #1d4ed8; /* พยัญชนะต้น: น้ำเงิน */
+      --ph-v: #db2777; /* สระ: ชมพูเข้ม */
+      --ph-f: #15803d; /* ตัวสะกด: เขียวเข้ม */
+      --ph-t: #ea580c; /* วรรณยุกต์: ส้ม */
+
+      --brand-blue: #0284c7;
+      --brand-amber: #f59e0b;
+      --brand-green: #16a34a;
+      --brand-pink: #ec4899;
+      --brand-purple: #7c3aed;
+
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html {
+      font-size: calc(15px * var(--ui-scale));
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Sarabun', 'Tahoma', 'Leelawadee UI', sans-serif;
+      background: var(--bg-sky);
+      color: var(--text-main);
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-title {
+      font-family: 'Mali', 'Sarabun', 'Tahoma', sans-serif;
+    }
+
+    button { font-family: inherit; cursor: pointer; }
+
+    /* Color-Coded Phonics Toggle */
+    body.color-phonics .ph-c { color: var(--ph-c); }
+    body.color-phonics .ph-v { color: var(--ph-v); }
+    body.color-phonics .ph-f { color: var(--ph-f); }
+    body.color-phonics .ph-t { color: var(--ph-t); }
+
+    body:not(.color-phonics) .ph-c,
+    body:not(.color-phonics) .ph-v,
+    body:not(.color-phonics) .ph-f,
+    body:not(.color-phonics) .ph-t { color: #0f172a; }
+
+    .ph-bounce {
+      display: inline-block;
+      transform: scale(1.22) translateY(-6px);
+      text-shadow: 0 6px 14px rgba(245, 158, 11, 0.45);
+      transition: transform 0.18s ease;
+    }
+
+    /* ==========================================================================
+       TOP GLOBAL HUD (56px)
+       ========================================================================== */
+    .hud-bar {
+      flex: 0 0 56px;
+      height: 56px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 3px solid #7dd3fc;
+      padding: 0 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      z-index: 40;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-width: 0;
+    }
+
+    .hud-btn {
+      height: 38px;
+      padding: 0 0.65rem;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      border-bottom-width: 4px;
+      background: #fff;
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .hud-btn:hover { background: #f0f9ff; border-color: #38bdf8; }
+    .hud-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+    .hud-btn.btn-home {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border-color: #0369a1;
+      color: #fff;
+    }
+
+    .hud-btn.active-toggle {
+      background: #fdf2f8;
+      border-color: #ec4899;
+      color: #be185d;
+    }
+
+    .hud-btn.muted {
+      background: #fee2e2;
+      border-color: #f87171;
+      color: #b91c1c;
+    }
+
+    .pet-hud-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #fef3c7;
+      border: 2px solid #fbbf24;
+      border-radius: 999px;
+      padding: 2px 0.7rem 2px 4px;
+      height: 38px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #92400e;
+    }
+
+    .pet-hud-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .karaoke-bar {
+      display: none;
+      align-items: center;
+      gap: 0.4rem;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 2px solid #f59e0b;
+      color: #78350f;
+      padding: 0.25rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.2);
+      white-space: nowrap;
+      max-width: 340px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .karaoke-bar.show { display: inline-flex; animation: popIn 0.2s ease; }
+
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* ==========================================================================
+       MAIN VIEWPORT STAGE
+       ========================================================================== */
+    .stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .screen.active { display: flex; }
+
+    /* Chunky 3D Button */
+    .btn-3d {
+      border: none;
+      border-radius: 16px;
+      padding: 0.65rem 1.25rem;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .btn-3d:active { transform: translateY(4px); box-shadow: none !important; }
+    .btn-3d.blue { background: linear-gradient(180deg, #38bdf8, #0284c7); box-shadow: 0 5px 0 #0369a1; }
+    .btn-3d.green { background: linear-gradient(180deg, #4ade80, #16a34a); box-shadow: 0 5px 0 #15803d; }
+    .btn-3d.pink { background: linear-gradient(180deg, #f472b6, #db2777); box-shadow: 0 5px 0 #be185d; }
+    .btn-3d.amber { background: linear-gradient(180deg, #fbbf24, #d97706); box-shadow: 0 5px 0 #b45309; }
+    .btn-3d.purple { background: linear-gradient(180deg, #a78bfa, #7c3aed); box-shadow: 0 5px 0 #5b21b6; }
+    .btn-3d.white {
+      background: #fff;
+      color: var(--text-main);
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 4px 0 #cbd5e1;
+    }
+
+    /* Floating Companion Helper */
+    .companion-dock {
+      position: fixed;
+      bottom: 12px;
+      left: 14px;
+      z-index: 35;
+      display: none;
+      align-items: flex-end;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+
+    .companion-dock.visible { display: flex; }
+
+    .companion-svg-wrap {
+      width: 68px;
+      height: 68px;
+      background: #fff;
+      border-radius: 50%;
+      border: 3px solid #fbbf24;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      animation: petBob 2.4s ease-in-out infinite;
+    }
+
+    .companion-svg-wrap.cheer { animation: petJump 0.45s ease 2; }
+
+    @keyframes petBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes petJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-16px) scale(1.1); }
+    }
+
+    .companion-bubble {
+      background: #fff;
+      border: 2.5px solid #38bdf8;
+      border-radius: 16px 16px 16px 4px;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.15);
+      max-width: 240px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.2s ease;
+    }
+
+    .companion-bubble.show { opacity: 1; transform: translateY(0); }
+
+    /* ==========================================================================
+       SCREEN 0: WELCOME & COMPANION SELECT
+       ========================================================================== */
+    #welcomeScreen {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .welcome-card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 28px;
+      border: 4px solid #7dd3fc;
+      box-shadow: var(--shadow-card);
+      padding: 1.4rem 1.8rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .welcome-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0369a1;
+      line-height: 1.2;
+    }
+
+    .welcome-sub {
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .pet-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .pet-card {
+      background: #f8fafc;
+      border: 3px solid #e2e8f0;
+      border-radius: 22px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.18s ease;
+    }
+
+    .pet-card:hover { transform: translateY(-4px); border-color: #7dd3fc; background: #f0f9ff; }
+    .pet-card.selected {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.22);
+    }
+
+    .pet-card-svg {
+      width: 100px;
+      height: 100px;
+      animation: petBob 2.6s ease-in-out infinite;
+    }
+
+    .pet-card-name { font-size: 1.15rem; font-weight: 800; color: var(--text-main); }
+    .pet-card-desc { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+
+    /* ==========================================================================
+       SCREEN 1: INTERACTIVE ISLAND MAP
+       ========================================================================== */
+    #mapScreen {
+      flex-direction: column;
+      gap: 0.65rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .map-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px solid #7dd3fc;
+      border-radius: 18px;
+      padding: 0.55rem 1rem;
+    }
+
+    .map-canvas-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%);
+      border-radius: 26px;
+      border: 4px solid #ffffff;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .island-svg-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .map-nodes {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      padding: 1.2rem 1.8rem;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.8rem;
+      align-items: center;
+    }
+
+    .island-node {
+      background: #ffffff;
+      border: 3px solid #fbbf24;
+      border-bottom-width: 7px;
+      border-radius: 22px;
+      padding: 0.85rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.35rem;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.14);
+      transition: all 0.18s ease;
+    }
+
+    .island-node:nth-child(even) { transform: translateY(22px); }
+    .island-node:nth-child(odd) { transform: translateY(-14px); }
+    .island-node:hover { transform: scale(1.06) translateY(-6px); border-color: #ec4899; }
+
+    .node-num {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .node-icon { font-size: 2.5rem; line-height: 1.1; }
+    .node-title { font-size: 0.98rem; font-weight: 800; color: var(--text-main); line-height: 1.2; }
+    .node-sub { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+    .node-stars { font-size: 1rem; letter-spacing: 2px; margin-top: 2px; }
+
+    /* ==========================================================================
+       SCREEN 2: PHONICS BLENDING LAB
+       ========================================================================== */
+    #labScreen {
+      flex-direction: column;
+      gap: 0.65rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .lab-top {
+      flex: 0 0 38%;
+      min-height: 0;
+      background: #fff;
+      border-radius: 22px;
+      border: 3px solid #7dd3fc;
+      box-shadow: var(--shadow-card);
+      padding: 0.8rem 1.2rem;
+      display: grid;
+      grid-template-columns: 180px 1fr 240px;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .lab-pic-box {
+      height: 100%;
+      background: #f0f9ff;
+      border: 2px dashed #7dd3fc;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.4rem;
+      text-align: center;
+    }
+
+    .lab-pic-box svg { max-height: 110px; width: auto; }
+
+    .lab-word-stage {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+    }
+
+    .lab-big-word {
+      font-size: 4.5rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: 2px;
+    }
+
+    .lab-spell-hint {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: #f1f5f9;
+      padding: 0.25rem 0.9rem;
+      border-radius: 999px;
+    }
+
+    .lab-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .lab-pickers {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 0.7rem;
+    }
+
+    .picker-panel {
+      background: #fff;
+      border-radius: 18px;
+      border: 2.5px solid #e2e8f0;
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      min-height: 0;
+    }
+
+    .picker-panel.p-c { border-color: #93c5fd; }
+    .picker-panel.p-v { border-color: #f9a8d4; }
+    .picker-panel.p-f { border-color: #86efac; }
+
+    .picker-title { font-size: 0.86rem; font-weight: 800; }
+    .p-c .picker-title { color: var(--ph-c); }
+    .p-v .picker-title { color: var(--ph-v); }
+    .p-f .picker-title { color: var(--ph-f); }
+
+    .tile-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      gap: 0.35rem;
+      align-content: start;
+    }
+
+    .tile-grid.cols-6 { grid-template-columns: repeat(6, 1fr); }
+    .tile-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .tile-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .ph-tile {
+      height: 2.6rem;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      border-bottom-width: 4px;
+      background: #f8fafc;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.1s;
+    }
+
+    .ph-tile:hover { background: #f0f9ff; }
+    .ph-tile.active-c { background: #dbeafe; border-color: var(--ph-c); color: var(--ph-c); }
+    .ph-tile.active-v { background: #fce7f3; border-color: var(--ph-v); color: var(--ph-v); }
+    .ph-tile.active-f { background: #dcfce7; border-color: var(--ph-f); color: var(--ph-f); }
+
+    /* ==========================================================================
+       SHARED GAMEPLAY TOP BAR
+       ========================================================================== */
+    .game-shell {
+      flex-direction: column;
+      gap: 0.65rem;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .game-topbar {
+      flex: 0 0 auto;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #7dd3fc;
+      border-radius: 16px;
+      padding: 0.45rem 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .game-stage-title { font-size: 1.05rem; font-weight: 800; color: #0369a1; }
+
+    .progress-dots {
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .pdot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      border: 2px solid #cbd5e1;
+      transition: all 0.2s;
+    }
+
+    .pdot.done { background: #22c55e; border-color: #15803d; }
+    .pdot.now { background: #fbbf24; border-color: #d97706; transform: scale(1.2); }
+
+    .game-board {
+      flex: 1 1 auto;
+      min-height: 0;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
+      border: 3px solid #7dd3fc;
+      box-shadow: var(--shadow-card);
+      padding: 1rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       STAGE 1: BALLOON POP
+       ========================================================================== */
+    .balloon-row {
+      width: 100%;
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: 1rem;
+    }
+
+    .balloon-btn {
+      width: 138px;
+      height: 162px;
+      border: none;
+      background: none;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s;
+      animation: floatUp 2.8s ease-in-out infinite;
+    }
+
+    .balloon-btn:nth-child(2) { animation-delay: 0.4s; }
+    .balloon-btn:nth-child(3) { animation-delay: 0.8s; }
+    .balloon-btn:nth-child(4) { animation-delay: 1.2s; }
+    .balloon-btn:hover { transform: scale(1.1); }
+
+    @keyframes floatUp {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .balloon-letter {
+      position: absolute;
+      top: 26%;
+      font-size: 3.4rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+    }
+
+    .hint-pic-pop {
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+    .hint-pic-pop svg { max-height: 88px; width: auto; }
+
+    /* ==========================================================================
+       STAGE 2: VOWEL PARK
+       ========================================================================== */
+    .vowel-cards-grid {
+      width: 100%;
+      max-width: 780px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+    }
+
+    .vowel-choice-btn {
+      height: 112px;
+      border-radius: 20px;
+      border: 3px solid #f9a8d4;
+      border-bottom-width: 7px;
+      background: #fdf2f8;
+      font-size: 3.2rem;
+      font-weight: 800;
+      color: var(--ph-v);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s;
+    }
+
+    .vowel-choice-btn:hover { background: #fce7f3; transform: translateY(-3px); }
+    .vowel-choice-btn:active { transform: translateY(3px); border-bottom-width: 3px; }
+
+    .pos-cross {
+      display: grid;
+      grid-template-columns: 110px 120px 110px;
+      grid-template-rows: 76px 100px 76px;
+      gap: 0.5rem;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .pos-center {
+      grid-column: 2;
+      grid-row: 2;
+      width: 110px;
+      height: 96px;
+      border-radius: 18px;
+      background: #dbeafe;
+      border: 3px solid var(--ph-c);
+      color: var(--ph-c);
+      font-size: 3.5rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pos-slot {
+      width: 106px;
+      height: 70px;
+      border-radius: 16px;
+      border: 3px dashed #f472b6;
+      background: #fdf2f8;
+      color: #be185d;
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s;
+    }
+
+    .pos-slot:hover { background: #fce7f3; transform: scale(1.06); border-style: solid; }
+    .pos-top { grid-column: 2; grid-row: 1; }
+    .pos-bottom { grid-column: 2; grid-row: 3; }
+    .pos-left { grid-column: 1; grid-row: 2; }
+    .pos-right { grid-column: 3; grid-row: 2; }
+
+    /* ==========================================================================
+       STAGE 3: MAGIC CAULDRON
+       ========================================================================== */
+    .cauldron-layout {
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 1.2rem;
+      align-items: center;
+    }
+
+    .target-pic-card {
+      background: #f0f9ff;
+      border: 3px solid #7dd3fc;
+      border-radius: 22px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .target-pic-card svg { max-height: 130px; width: auto; }
+
+    .cauldron-work {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .cauldron-slots {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .brew-slot {
+      width: 96px;
+      height: 88px;
+      border-radius: 18px;
+      border: 3px dashed #94a3b8;
+      background: #f8fafc;
+      font-size: 2.8rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brew-slot.s-c { border-color: var(--ph-c); color: var(--ph-c); background: #eff6ff; }
+    .brew-slot.s-v { border-color: var(--ph-v); color: var(--ph-v); background: #fdf2f8; }
+    .brew-result {
+      min-width: 130px;
+      height: 88px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 3px solid #f59e0b;
+      font-size: 3rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0.8rem;
+    }
+
+    .choice-strip {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .ing-btn {
+      min-width: 68px;
+      height: 60px;
+      padding: 0 0.75rem;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+      border-bottom-width: 5px;
+      background: #fff;
+      font-size: 1.9rem;
+      font-weight: 800;
+      transition: all 0.12s;
+    }
+
+    .ing-btn.c-btn { border-color: #93c5fd; color: var(--ph-c); background: #eff6ff; }
+    .ing-btn.v-btn { border-color: #f9a8d4; color: var(--ph-v); background: #fdf2f8; }
+    .ing-btn.f-btn { border-color: #86efac; color: var(--ph-f); background: #f0fdf4; }
+    .ing-btn.picked { transform: scale(1.08); box-shadow: 0 0 0 3px #fbbf24; }
+
+    /* ==========================================================================
+       STAGE 4: PHONICS TRAIN
+       ========================================================================== */
+    .train-track-wrap {
+      width: 100%;
+      background: linear-gradient(180deg, #e0f2fe 0%, #dcfce7 100%);
+      border: 2.5px solid #86efac;
+      border-radius: 20px;
+      padding: 0.75rem 1rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .train-assembly {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.55rem;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .train-assembly.zoom-out { transform: translateX(120vw); }
+
+    .train-car {
+      width: 122px;
+      height: 92px;
+      border-radius: 16px 16px 8px 8px;
+      border: 3px solid;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 2.5rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .train-car::after {
+      content: '⚫     ⚫';
+      position: absolute;
+      bottom: -14px;
+      font-size: 0.9rem;
+      letter-spacing: 8px;
+    }
+
+    .car-c { background: #dbeafe; border-color: var(--ph-c); color: var(--ph-c); }
+    .car-v { background: #fce7f3; border-color: var(--ph-v); color: var(--ph-v); }
+    .car-f { background: #dcfce7; border-color: var(--ph-f); color: var(--ph-f); }
+    .train-car.active-car { box-shadow: 0 0 0 4px #fbbf24; transform: translateY(-4px); }
+
+    .car-label {
+      position: absolute;
+      top: 4px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      opacity: 0.85;
+    }
+
+    .track-rail {
+      width: 100%;
+      height: 8px;
+      margin-top: 14px;
+      background: repeating-linear-gradient(90deg, #78350f 0 18px, #d97706 18px 26px);
+      border-radius: 4px;
+    }
+
+    /* ==========================================================================
+       STAGE 5: READING MARKET
+       ========================================================================== */
+    .market-sign-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+    }
+
+    .customer-pet { width: 92px; height: 92px; }
+
+    .word-sign-board {
+      background: #fffbeb;
+      border: 4px solid #f59e0b;
+      border-radius: 22px;
+      padding: 0.65rem 1.8rem;
+      text-align: center;
+      box-shadow: 0 6px 0 #d97706;
+    }
+
+    .sign-word {
+      font-size: 3.4rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .syl-span {
+      display: inline-block;
+      padding: 0 4px;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+
+    .syl-span.hl {
+      background: #fde047;
+      transform: scale(1.16);
+    }
+
+    .market-choices {
+      width: 100%;
+      max-width: 820px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .market-card {
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-bottom-width: 7px;
+      border-radius: 22px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: all 0.14s;
+    }
+
+    .market-card:hover { border-color: #38bdf8; background: #f0f9ff; transform: translateY(-4px); }
+    .market-card svg { max-height: 120px; width: auto; }
+
+    /* ==========================================================================
+       CELEBRATION SCREEN & STICKER ALBUM MODAL
+       ========================================================================== */
+    #celebrateScreen {
+      align-items: center;
+      justify-content: center;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .celebrate-card {
+      width: 100%;
+      background: #fff;
+      border-radius: 28px;
+      border: 4px solid #fbbf24;
+      box-shadow: var(--shadow-card);
+      padding: 1.4rem 1.8rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .learned-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      max-width: 680px;
+    }
+
+    .learned-pill {
+      background: #f0f9ff;
+      border: 2px solid #7dd3fc;
+      border-radius: 999px;
+      padding: 0.3rem 0.9rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0369a1;
+    }
+
+    .learned-pill:hover { background: #e0f2fe; transform: scale(1.05); }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 900px;
+      max-height: 88vh;
+      background: #fff;
+      border-radius: 24px;
+      border: 4px solid #7dd3fc;
+      padding: 1.1rem 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .album-grid {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 0.65rem;
+      padding-right: 4px;
+    }
+
+    .sticker-card {
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 0.55rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.14s;
+    }
+
+    .sticker-card.unlocked {
+      background: #fffbeb;
+      border-color: #fbbf24;
+      cursor: pointer;
+    }
+
+    .sticker-card.unlocked:hover { transform: scale(1.05); }
+    .sticker-card.locked { opacity: 0.45; filter: grayscale(1); }
+    .sticker-card svg { height: 58px; width: auto; }
+    .sticker-word { font-size: 1.1rem; font-weight: 800; }
+
+    .shake-soft { animation: shakeSoft 0.35s ease; }
+    @keyframes shakeSoft {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    @media (max-width: 900px) {
+      .map-nodes { grid-template-columns: repeat(3, 1fr); }
+      .island-node:nth-child(even), .island-node:nth-child(odd) { transform: none; }
+      .lab-top { grid-template-columns: 1fr; }
+      .lab-pic-box { display: none; }
+      .cauldron-layout { grid-template-columns: 1fr; }
+      .companion-dock { display: none !important; }
+    }
+  </style>
+</head>
+<body class="color-phonics">
+  <!-- ========================================================================
+       TOP GLOBAL HUD
+       ======================================================================== -->
+  <header class="hud-bar">
+    <div class="hud-group">
+      <button type="button" class="hud-btn btn-home" id="btnMap">🏠 แผนที่เกาะ</button>
+      <div class="pet-hud-pill" id="hudPetPill">
+        <div class="pet-hud-avatar" id="hudPetSvg"></div>
+        <span id="hudStars">⭐ 0</span>
+      </div>
+    </div>
+
+    <div class="karaoke-bar" id="karaokeBar">🗣️ <span id="karaokeText">...</span></div>
+
+    <div class="hud-group">
+      <button type="button" class="hud-btn active-toggle" id="btnColorPhonics" title="เปิด/ปิด แยกสีช่วยอ่าน">🎨 แยกสี</button>
+      <button type="button" class="hud-btn" id="btnSpeed" title="ความเร็วเสียงอ่าน">🐢 ช้า</button>
+      <button type="button" class="hud-btn" id="btnSound" title="เปิด/ปิดเสียงเอฟเฟกต์">🔊</button>
+      <button type="button" class="hud-btn" id="btnFontDec" title="ลดขนาดตัวอักษร">A-</button>
+      <button type="button" class="hud-btn" id="btnFontInc" title="เพิ่มขนาดตัวอักษร">A+</button>
+      <button type="button" class="hud-btn" id="btnAlbum" title="สมุดสติกเกอร์คำศัพท์">📖 สมุดคำ</button>
+      <button type="button" class="hud-btn" id="btnFull" title="เต็มหน้าจอ">⛶</button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN STAGE
+       ======================================================================== -->
+  <main class="stage">
+    <!-- SCREEN 0: WELCOME & COMPANION SELECT -->
+    <section id="welcomeScreen" class="screen active">
+      <div class="welcome-card">
+        <div>
+          <h1 class="welcome-title">🏝️ เกาะคำไทยมหัศจรรย์</h1>
+          <p class="welcome-sub">เลือกคู่หูสุดน่ารัก แล้วไปผจญภัยฝึกอ่านภาษาไทยกันเลย!</p>
+        </div>
+        <div class="pet-grid" id="petSelectGrid"></div>
+        <button type="button" class="btn-3d green" id="btnStartQuest" style="font-size:1.25rem; padding:0.8rem 2.2rem;">
+          🚀 ออกเดินทางสู่เกาะคำไทย!
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 1: INTERACTIVE ISLAND MAP -->
+    <section id="mapScreen" class="screen">
+      <div class="map-header">
+        <div>
+          <h2 class="font-title" style="color:#0369a1; font-size:1.25rem;">🗺️ แผนที่เกาะคำไทยมหัศจรรย์</h2>
+          <p style="font-size:0.84rem; color:var(--text-muted); font-weight:600;">เลือกด่านที่อยากฝึก หรือเข้าห้องทดลองผสมคำอิสระได้เลย</p>
+        </div>
+        <button type="button" class="btn-3d purple" id="btnOpenLab">🧪 ห้องทดลองผสมคำ (อิสระ)</button>
+      </div>
+
+      <div class="map-canvas-wrap">
+        <svg class="island-svg-bg" viewBox="0 0 1200 500" preserveAspectRatio="none">
+          <path d="M0 360 Q300 320 600 360 T1200 350 L1200 500 L0 500 Z" fill="#0284c7" opacity="0.35"/>
+          <ellipse cx="600" cy="270" rx="540" ry="185" fill="#fde68a"/>
+          <ellipse cx="600" cy="260" rx="510" ry="165" fill="#86efac"/>
+          <path d="M120 240 Q350 320 600 240 T1080 260" fill="none" stroke="#fef3c7" stroke-width="26" stroke-linecap="round" stroke-dasharray="16 14"/>
+        </svg>
+        <div class="map-nodes" id="mapNodes"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: PHONICS BLENDING LAB -->
+    <section id="labScreen" class="screen">
+      <div class="lab-top">
+        <div class="lab-pic-box" id="labPicBox">
+          <span style="font-size:2.4rem;">✨</span>
+          <span style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">ผสมคำที่มีความหมาย<br>ภาพจะปรากฏที่นี่!</span>
+        </div>
+        <div class="lab-word-stage">
+          <div class="lab-big-word" id="labBigWord">กา</div>
+          <div class="lab-spell-hint" id="labSpellHint">กอ + อา = กา</div>
+        </div>
+        <div class="lab-controls">
+          <button type="button" class="btn-3d amber" id="btnLabSpell">🗣️ แจกลูกทีละตัว</button>
+          <button type="button" class="btn-3d blue" id="btnLabRead">🔊 อ่านเป็นคำ</button>
+        </div>
+      </div>
+
+      <div class="lab-pickers">
+        <div class="picker-panel p-c">
+          <div class="picker-title">1. พยัญชนะต้น (สีน้ำเงิน)</div>
+          <div class="tile-grid cols-6" id="labConsGrid"></div>
+        </div>
+        <div class="picker-panel p-v">
+          <div class="picker-title">2. สระ (สีชมพู)</div>
+          <div class="tile-grid cols-4" id="labVowelGrid"></div>
+        </div>
+        <div class="picker-panel p-f">
+          <div class="picker-title">3. ตัวสะกด (สีเขียว)</div>
+          <div class="tile-grid cols-3" id="labFinalGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: STAGE 1 - BALLOON POP -->
+    <section id="stage1Screen" class="screen game-shell">
+      <div class="game-topbar">
+        <div class="game-stage-title">🎈 ด่านที่ 1: ล่าลูกโป่งพยัญชนะ</div>
+        <div class="progress-dots" id="s1Dots"></div>
+        <button type="button" class="hud-btn" id="btnS1Mode">โหมด: บอกชื่อเต็ม (กอ ไก่)</button>
+      </div>
+      <div class="game-board">
+        <div style="display:flex; gap:0.75rem; align-items:center;">
+          <button type="button" class="btn-3d blue" id="btnS1Speak" style="font-size:1.15rem;">🔊 ฟังเสียงพยัญชนะ</button>
+          <button type="button" class="btn-3d amber" id="btnS1Hint">💡 ดูภาพใบ้</button>
+        </div>
+        <div class="hint-pic-pop" id="s1HintBox"></div>
+        <div class="balloon-row" id="s1Balloons"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: STAGE 2 - VOWEL PARK -->
+    <section id="stage2Screen" class="screen game-shell">
+      <div class="game-topbar">
+        <div class="game-stage-title">🌈 ด่านที่ 2: สวนสนุกสระแสนกล</div>
+        <div class="progress-dots" id="s2Dots"></div>
+        <span id="s2SubTag" style="font-weight:800; color:var(--ph-v); font-size:0.9rem;">ฟังเสียงสระ</span>
+      </div>
+      <div class="game-board">
+        <div style="text-align:center;">
+          <h3 id="s2Prompt" class="font-title" style="font-size:1.35rem; margin-bottom:0.5rem;">กดฟังเสียง แล้วเลือกสระให้ถูกต้อง</h3>
+          <button type="button" class="btn-3d pink" id="btnS2Speak" style="font-size:1.15rem;">🔊 ฟังเสียง</button>
+        </div>
+        <div id="s2PlayArea" style="flex:1 1 auto; display:flex; align-items:center; justify-content:center; width:100%;"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: STAGE 3 - MAGIC CAULDRON -->
+    <section id="stage3Screen" class="screen game-shell">
+      <div class="game-topbar">
+        <div class="game-stage-title">🪄 ด่านที่ 3: หม้อปรุงคำ แม่ ก กา</div>
+        <div class="progress-dots" id="s3Dots"></div>
+        <button type="button" class="hud-btn" id="btnS3SpellHint">🪄 ใบ้เสียงสะกดทีละตัว</button>
+      </div>
+      <div class="game-board">
+        <div class="cauldron-layout">
+          <div class="target-pic-card">
+            <div id="s3Pic"></div>
+            <button type="button" class="btn-3d blue" id="btnS3Speak" style="width:100%;">🔊 ฟังคำนี้</button>
+          </div>
+          <div class="cauldron-work">
+            <div class="cauldron-slots">
+              <div class="brew-slot s-c" id="s3SlotC">?</div>
+              <span style="font-size:1.8rem; font-weight:800;">+</span>
+              <div class="brew-slot s-v" id="s3SlotV">?</div>
+              <span style="font-size:1.8rem; font-weight:800;">=</span>
+              <div class="brew-result" id="s3Result">🪄</div>
+            </div>
+            <div style="font-size:0.86rem; font-weight:800; color:var(--ph-c);">เลือกพยัญชนะต้น:</div>
+            <div class="choice-strip" id="s3ConsChoices"></div>
+            <div style="font-size:0.86rem; font-weight:800; color:var(--ph-v);">เลือกสระ:</div>
+            <div class="choice-strip" id="s3VowelChoices"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: STAGE 4 - PHONICS TRAIN -->
+    <section id="stage4Screen" class="screen game-shell">
+      <div class="game-topbar">
+        <div class="game-stage-title">🚂 ด่านที่ 4: รถไฟสะกดคำ</div>
+        <div class="progress-dots" id="s4Dots"></div>
+        <button type="button" class="hud-btn" id="btnS4SpellHint">🗣️ ใบ้เสียงสะกด</button>
+      </div>
+      <div class="game-board">
+        <div style="display:flex; align-items:center; gap:1rem;">
+          <div id="s4Pic" style="height:82px; display:flex; align-items:center;"></div>
+          <div>
+            <div id="s4Instruction" style="font-size:1rem; font-weight:800; color:#0369a1; margin-bottom:4px;">เติมตู้รถไฟที่หายไป</div>
+            <button type="button" class="btn-3d blue" id="btnS4Speak">🔊 ฟังคำเป้าหมาย</button>
+          </div>
+        </div>
+
+        <div class="train-track-wrap">
+          <div class="train-assembly" id="s4Train">
+            <div class="train-car car-c" data-part="c" id="s4CarC"><span class="car-label">พยัญชนะต้น</span><span id="s4ValC">?</span></div>
+            <div class="train-car car-v" data-part="v" id="s4CarV"><span class="car-label">สระ</span><span id="s4ValV">?</span></div>
+            <div class="train-car car-f" data-part="f" id="s4CarF"><span class="car-label">ตัวสะกด</span><span id="s4ValF">?</span></div>
+          </div>
+          <div class="track-rail"></div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; align-items:center; gap:0.45rem; width:100%;">
+          <div id="s4ChoicePrompt" style="font-size:0.88rem; font-weight:800; color:var(--text-muted);">เลือกชิ้นส่วนใส่ตู้รถไฟ:</div>
+          <div class="choice-strip" id="s4Choices"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 7: STAGE 5 - READING MARKET -->
+    <section id="stage5Screen" class="screen game-shell">
+      <div class="game-topbar">
+        <div class="game-stage-title">🛒 ด่านที่ 5: ตลาดนัดนักอ่าน</div>
+        <div class="progress-dots" id="s5Dots"></div>
+        <button type="button" class="btn-3d amber" id="btnS5Karaoke" style="padding:0.35rem 0.9rem; font-size:0.88rem;">🗣️ ช่วยสะกดทีละพยางค์</button>
+      </div>
+      <div class="game-board">
+        <div class="market-sign-row">
+          <div class="customer-pet" id="s5Customer"></div>
+          <div class="word-sign-board">
+            <div style="font-size:0.8rem; font-weight:700; color:#92400e;">ลูกค้าอยากได้สิ่งนี้ ลองอ่านดูสิ!</div>
+            <div class="sign-word" id="s5SignWord">ปูนา</div>
+          </div>
+        </div>
+        <div class="market-choices" id="s5Choices"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 8: CELEBRATION -->
+    <section id="celebrateScreen" class="screen">
+      <div class="celebrate-card">
+        <div style="font-size:3rem; letter-spacing:8px;" id="celStars">⭐⭐⭐</div>
+        <h2 class="font-title" style="font-size:1.8rem; color:#0369a1;" id="celTitle">เก่งมากเลย! ผ่านด่านแล้ว!</h2>
+        <p style="font-size:1rem; color:var(--text-muted); font-weight:600;">คำที่ได้เรียนรู้ในรอบนี้ (คลิกเพื่อฟังเสียงอีกครั้งได้นะ)</p>
+        <div class="learned-chips" id="celWords"></div>
+        <div style="display:flex; gap:0.9rem; margin-top:0.5rem;">
+          <button type="button" class="btn-3d white" id="btnCelMap">🗺️ กลับแผนที่เกาะ</button>
+          <button type="button" class="btn-3d green" id="btnCelNext">🚀 ด่านต่อไป!</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FLOATING COMPANION -->
+  <div class="companion-dock" id="companionDock">
+    <div class="companion-svg-wrap" id="companionSvgWrap"></div>
+    <div class="companion-bubble" id="companionBubble">สู้ๆ นะ!</div>
+  </div>
+
+  <!-- ========================================================================
+       WORD STICKER ALBUM MODAL
+       ======================================================================== -->
+  <div class="modal-overlay" id="albumModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="font-title" style="font-size:1.3rem; color:#0369a1;">📖 สมุดสติกเกอร์คำศัพท์ (คลิกคำที่ปลดล็อกเพื่อฟังเสียง)</h3>
+        <div style="display:flex; gap:0.45rem;">
+          <button type="button" class="hud-btn" id="btnTeacherUnlock">🔓 ปลดล็อกทั้งหมด (สำหรับครู)</button>
+          <button type="button" class="hud-btn" id="btnCloseAlbum">✕ ปิด</button>
+        </div>
+      </div>
+      <div class="album-grid" id="albumGrid"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       GAME ENGINE & THAI PHONICS DATA
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. WEB AUDIO API (GENTLE MARIMBA / POP / CHIME — NO HARSH BUZZER)
+         ---------------------------------------------------------------------- */
+      let audioCtx = null;
+      let sfxMuted = false;
+
+      function playTone(freq, dur, type = 'sine', vol = 0.1, delay = 0) {
+        if (sfxMuted) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const t = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(vol, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + dur);
+        } catch (e) {}
+      }
+
+      const sfx = {
+        click: () => playTone(560, 0.06, 'sine', 0.08),
+        pop: () => playTone(740, 0.08, 'triangle', 0.1),
+        ok: () => {
+          playTone(523.25, 0.12, 'sine', 0.11, 0);
+          playTone(659.25, 0.12, 'sine', 0.11, 0.09);
+          playTone(783.99, 0.22, 'sine', 0.12, 0.18);
+        },
+        softOops: () => {
+          playTone(330, 0.14, 'sine', 0.07, 0);
+          playTone(293.66, 0.18, 'sine', 0.07, 0.12);
+        },
+        train: () => {
+          playTone(440, 0.14, 'triangle', 0.09, 0);
+          playTone(554, 0.22, 'triangle', 0.09, 0.15);
+        },
+        win: () => {
+          [523, 587, 659, 784, 1046].forEach((f, i) => playTone(f, 0.22, 'sine', 0.11, i * 0.09));
+        }
+      };
+
+      /* ----------------------------------------------------------------------
+         2. WEB SPEECH API (th-TH) + KARAOKE BUBBLE FALLBACK
+         ---------------------------------------------------------------------- */
+      let speechRate = 0.65;
+      let thaiVoice = null;
+      let seqTimer = null;
+      let karaokeTimer = null;
+
+      function loadThaiVoice() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        thaiVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('th')) || null;
+      }
+
+      if ('speechSynthesis' in window) {
+        loadThaiVoice();
+        window.speechSynthesis.onvoiceschanged = loadThaiVoice;
+      }
+
+      function showKaraoke(text, ms = 2400) {
+        const bar = document.getElementById('karaokeBar');
+        const txt = document.getElementById('karaokeText');
+        txt.textContent = text;
+        bar.classList.add('show');
+        clearTimeout(karaokeTimer);
+        karaokeTimer = setTimeout(() => bar.classList.remove('show'), ms);
+      }
+
+      function speakThai(text, displayText) {
+        showKaraoke(displayText || text, 2600);
+        if (!('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'th-TH';
+          u.rate = speechRate;
+          if (thaiVoice) u.voice = thaiVoice;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function speakSequence(steps, onStep, onDone) {
+        clearTimeout(seqTimer);
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        let i = 0;
+        const delayMs = speechRate < 0.75 ? 950 : 720;
+
+        function next() {
+          if (i >= steps.length) {
+            if (onDone) onDone();
+            return;
+          }
+          const st = steps[i];
+          if (onStep) onStep(i, st);
+          speakThai(st.say, st.show || st.say);
+          i++;
+          seqTimer = setTimeout(next, delayMs);
+        }
+        next();
+      }
+
+      /* ----------------------------------------------------------------------
+         3. INLINE SVG ARTWORK (PETS & VOCABULARY)
+         ---------------------------------------------------------------------- */
+      const PETS = [
+        {
+          id: 'cat', name: 'น้องเหมียว', desc: 'แมวส้มจอมซน ชอบอ่านนิทาน',
+          svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="34" fill="#fb923c"/><polygon points="22,38 30,12 46,30" fill="#fb923c"/><polygon points="78,38 70,12 54,30" fill="#fb923c"/><polygon points="26,34 31,19 41,30" fill="#fed7aa"/><polygon points="74,34 69,19 59,30" fill="#fed7aa"/><circle cx="38" cy="52" r="5" fill="#0f172a"/><circle cx="62" cy="52" r="5" fill="#0f172a"/><circle cx="36" cy="50" r="1.8" fill="#fff"/><circle cx="60" cy="50" r="1.8" fill="#fff"/><polygon points="46,60 54,60 50,65" fill="#f43f5e"/><path d="M43 68 Q50 74 57 68" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/></svg>`
+        },
+        {
+          id: 'panda', name: 'น้องแพนด้า', desc: 'ใจเย็น สะกดคำเก่งมาก',
+          svg: `<svg viewBox="0 0 100 100"><circle cx="24" cy="28" r="12" fill="#1e293b"/><circle cx="76" cy="28" r="12" fill="#1e293b"/><circle cx="50" cy="54" r="34" fill="#ffffff" stroke="#1e293b" stroke-width="3"/><ellipse cx="37" cy="51" rx="9" ry="11" fill="#1e293b"/><ellipse cx="63" cy="51" rx="9" ry="11" fill="#1e293b"/><circle cx="38" cy="49" r="3" fill="#fff"/><circle cx="62" cy="49" r="3" fill="#fff"/><ellipse cx="50" cy="61" rx="5" ry="3.5" fill="#1e293b"/><path d="M43 68 Q50 74 57 68" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/></svg>`
+        },
+        {
+          id: 'dragon', name: 'น้องมังกรน้อย', desc: 'ร่าเริง พ่นไฟช่วยจำสระ!',
+          svg: `<svg viewBox="0 0 100 100"><polygon points="24,30 16,12 36,24" fill="#f59e0b"/><polygon points="76,30 84,12 64,24" fill="#f59e0b"/><circle cx="50" cy="54" r="34" fill="#4ade80" stroke="#15803d" stroke-width="3"/><ellipse cx="50" cy="66" rx="22" ry="14" fill="#bbf7d0"/><circle cx="37" cy="48" r="5" fill="#0f172a"/><circle cx="63" cy="48" r="5" fill="#0f172a"/><circle cx="35" cy="46" r="1.8" fill="#fff"/><circle cx="61" cy="46" r="1.8" fill="#fff"/><path d="M42 66 Q50 73 58 66" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"/></svg>`
+        }
+      ];
+
+      function picSvg(bg, border, emoji, sub = '') {
+        return `<svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="144" height="104" rx="22" fill="${bg}" stroke="${border}" stroke-width="4"/>
+          <circle cx="80" cy="58" r="38" fill="#ffffff" opacity="0.88"/>
+          <text x="80" y="75" text-anchor="middle" font-size="48">${emoji}</text>
+          ${sub ? `<text x="80" y="104" text-anchor="middle" font-size="13" font-weight="800" fill="${border}">${sub}</text>` : ''}
+        </svg>`;
+      }
+
+      /* ----------------------------------------------------------------------
+         4. THAI PHONICS TABLES & ORTHOGRAPHY ENGINE
+         ---------------------------------------------------------------------- */
+      const CONS_DATA = [
+        { c: 'ก', sound: 'กอ', full: 'กอ ไก่', emoji: '🐔' },
+        { c: 'ข', sound: 'ขอ', full: 'ขอ ไข่', emoji: '🥚' },
+        { c: 'ค', sound: 'คอ', full: 'คอ ควาย', emoji: '🐃' },
+        { c: 'ง', sound: 'งอ', full: 'งอ งู', emoji: '🐍' },
+        { c: 'จ', sound: 'จอ', full: 'จอ จาน', emoji: '🍽️' },
+        { c: 'ช', sound: 'ชอ', full: 'ชอ ช้าง', emoji: '🐘' },
+        { c: 'ด', sound: 'ดอ', full: 'ดอ เด็ก', emoji: '🧒' },
+        { c: 'ต', sound: 'ตอ', full: 'ตอ เต่า', emoji: '🐢' },
+        { c: 'ถ', sound: 'ถอ', full: 'ถอ ถุง', emoji: '🛍️' },
+        { c: 'ท', sound: 'ทอ', full: 'ทอ ทหาร', emoji: '🪖' },
+        { c: 'น', sound: 'นอ', full: 'นอ หนู', emoji: '🐭' },
+        { c: 'บ', sound: 'บอ', full: 'บอ ใบไม้', emoji: '🍃' },
+        { c: 'ป', sound: 'ปอ', full: 'ปอ ปลา', emoji: '🐟' },
+        { c: 'ผ', sound: 'ผอ', full: 'ผอ ผึ้ง', emoji: '🐝' },
+        { c: 'พ', sound: 'พอ', full: 'พอ พาน', emoji: '🏆' },
+        { c: 'ฟ', sound: 'ฟอ', full: 'ฟอ ฟัน', emoji: '🦷' },
+        { c: 'ม', sound: 'มอ', full: 'มอ ม้า', emoji: '🐴' },
+        { c: 'ย', sound: 'ยอ', full: 'ยอ ยักษ์', emoji: '👹' },
+        { c: 'ร', sound: 'รอ', full: 'รอ เรือ', emoji: '⛵' },
+        { c: 'ล', sound: 'ลอ', full: 'ลอ ลิง', emoji: '🐒' },
+        { c: 'ว', sound: 'วอ', full: 'วอ แหวน', emoji: '💍' },
+        { c: 'ส', sound: 'สอ', full: 'สอ เสือ', emoji: '🐯' },
+        { c: 'ห', sound: 'หอ', full: 'หอ หีบ', emoji: '🧰' },
+        { c: 'อ', sound: 'ออ', full: 'ออ อ่าง', emoji: '🛁' }
+      ];
+
+      const CONS_MAP = Object.fromEntries(CONS_DATA.map(x => [x.c, x]));
+
+      const VOWELS = [
+        { v: 'า', disp: '◌า', sound: 'อา', pos: 'right' },
+        { v: 'ี', disp: '◌ี', sound: 'อี', pos: 'top' },
+        { v: 'ู', disp: '◌ู', sound: 'อู', pos: 'bottom' },
+        { v: 'เ', disp: 'เ◌', sound: 'เอ', pos: 'left' },
+        { v: 'แ', disp: 'แ◌', sound: 'แอ', pos: 'left' },
+        { v: 'โ', disp: 'โ◌', sound: 'โอ', pos: 'left' },
+        { v: 'ไ', disp: 'ไ◌', sound: 'ไอ', pos: 'left' },
+        { v: 'ใ', disp: 'ใ◌', sound: 'ไอ', pos: 'left' },
+        { v: 'ะ', disp: '◌ะ', sound: 'อะ', pos: 'right' },
+        { v: 'ิ', disp: '◌ิ', sound: 'อิ', pos: 'top' },
+        { v: 'ั', disp: '◌ั', sound: 'อะ', pos: 'top' }
+      ];
+
+      const VOWEL_MAP = Object.fromEntries(VOWELS.map(x => [x.v, x]));
+      const LEADING_VOWELS = new Set(['เ', 'แ', 'โ', 'ไ', 'ใ']);
+
+      function composeThaiText(c, v, f = '') {
+        if (LEADING_VOWELS.has(v)) return `${v}${c}${f}`;
+        return `${c}${v}${f}`;
+      }
+
+      function composeThaiHTML(c, v, f = '', hlPart = '') {
+        const b = p => hlPart === p ? ' ph-bounce' : '';
+        const cHtml = `<span class="ph-c${b('c')}">${c}</span>`;
+        const vHtml = `<span class="ph-v${b('v')}">${v}</span>`;
+        const fHtml = f ? `<span class="ph-f${b('f')}">${f}</span>` : '';
+        if (LEADING_VOWELS.has(v)) return `${vHtml}${cHtml}${fHtml}`;
+        return `${cHtml}${vHtml}${fHtml}`;
+      }
+
+      /* ----------------------------------------------------------------------
+         5. VOCABULARY BANKS (STAGE 3, STAGE 4, STAGE 5 + STICKER ALBUM)
+         ---------------------------------------------------------------------- */
+      const WORDS_S3 = [
+        { w: 'กา', c: 'ก', v: 'า', svg: picSvg('#e0f2fe', '#0284c7', '🐦‍⬛') },
+        { w: 'ตา', c: 'ต', v: 'า', svg: picSvg('#fef3c7', '#d97706', '👁️') },
+        { w: 'ขา', c: 'ข', v: 'า', svg: picSvg('#ffedd5', '#ea580c', '🦵') },
+        { w: 'นา', c: 'น', v: 'า', svg: picSvg('#dcfce7', '#16a34a', '🌾') },
+        { w: 'ยา', c: 'ย', v: 'า', svg: picSvg('#fee2e2', '#dc2626', '💊') },
+        { w: 'ปู', c: 'ป', v: 'ู', svg: picSvg('#fee2e2', '#ef4444', '🦀') },
+        { w: 'หู', c: 'ห', v: 'ู', svg: picSvg('#ffedd5', '#f97316', '👂') },
+        { w: 'งู', c: 'ง', v: 'ู', svg: picSvg('#dcfce7', '#15803d', '🐍') },
+        { w: 'ผี', c: 'ผ', v: 'ี', svg: picSvg('#f3e8ff', '#7c3aed', '👻') },
+        { w: 'สี', c: 'ส', v: 'ี', svg: picSvg('#fce7f3', '#db2777', '🎨') },
+        { w: 'แพ', c: 'พ', v: 'แ', svg: picSvg('#e0f2fe', '#0284c7', '🛶') },
+        { w: 'โบ', c: 'บ', v: 'โ', svg: picSvg('#fce7f3', '#ec4899', '🎀') },
+        { w: 'ไฟ', c: 'ฟ', v: 'ไ', svg: picSvg('#fef3c7', '#ea580c', '🔥') },
+        { w: 'ใบ', c: 'บ', v: 'ใ', svg: picSvg('#dcfce7', '#16a34a', '🍃') }
+      ];
+
+      const WORDS_S4 = [
+        { w: 'ดาว', c: 'ด', v: 'า', f: 'ว', svg: picSvg('#fef9c3', '#eab308', '⭐') },
+        { w: 'จาน', c: 'จ', v: 'า', f: 'น', svg: picSvg('#e0f2fe', '#0284c7', '🍽️') },
+        { w: 'ปาก', c: 'ป', v: 'า', f: 'ก', svg: picSvg('#fce7f3', '#db2777', '👄') },
+        { w: 'ชาม', c: 'ช', v: 'า', f: 'ม', svg: picSvg('#ffedd5', '#ea580c', '🥣') },
+        { w: 'แมว', c: 'ม', v: 'แ', f: 'ว', svg: picSvg('#fef3c7', '#d97706', '🐱') },
+        { w: 'แขน', c: 'ข', v: 'แ', f: 'น', svg: picSvg('#ffedd5', '#f97316', '💪') },
+        { w: 'ลิง', c: 'ล', v: 'ิ', f: 'ง', svg: picSvg('#fef3c7', '#b45309', '🐒') },
+        { w: 'หิน', c: 'ห', v: 'ิ', f: 'น', svg: picSvg('#f1f5f9', '#64748b', '🪨') },
+        { w: 'มีด', c: 'ม', v: 'ี', f: 'ด', svg: picSvg('#e2e8f0', '#475569', '🔪') },
+        { w: 'ปีก', c: 'ป', v: 'ี', f: 'ก', svg: picSvg('#e0f2fe', '#0284c7', '🪽') },
+        { w: 'พัด', c: 'พ', v: 'ั', f: 'ด', svg: picSvg('#fce7f3', '#ec4899', '🪭') },
+        { w: 'ผัก', c: 'ผ', v: 'ั', f: 'ก', svg: picSvg('#dcfce7', '#16a34a', '🥬') },
+        { w: 'วัด', c: 'ว', v: 'ั', f: 'ด', svg: picSvg('#fef3c7', '#d97706', '🛕') },
+        { w: 'กิน', c: 'ก', v: 'ิ', f: 'น', svg: picSvg('#ffedd5', '#ea580c', '😋') },
+        { w: 'บิน', c: 'บ', v: 'ิ', f: 'น', svg: picSvg('#e0f2fe', '#0284c7', '🕊️') }
+      ];
+
+      const WORDS_S5 = [
+        { w: 'อีกา', syls: [{ t: 'อี', say: 'ออ อี อี' }, { t: 'กา', say: 'กอ อา กา' }], svg: picSvg('#e0f2fe', '#0284c7', '🐦‍⬛') },
+        { w: 'ปูนา', syls: [{ t: 'ปู', say: 'ปอ อู ปู' }, { t: 'นา', say: 'นอ อา นา' }], svg: picSvg('#fee2e2', '#ef4444', '🦀') },
+        { w: 'ตาดี', syls: [{ t: 'ตา', say: 'ตอ อา ตา' }, { t: 'ดี', say: 'ดอ อี ดี' }], svg: picSvg('#fef3c7', '#d97706', '👀') },
+        { w: 'ทายา', syls: [{ t: 'ทา', say: 'ทอ อา ทา' }, { t: 'ยา', say: 'ยอ อา ยา' }], svg: picSvg('#fee2e2', '#dc2626', '🩹') },
+        { w: 'ฝาชี', syls: [{ t: 'ฝา', say: 'ฝอ อา ฝา' }, { t: 'ชี', say: 'ชอ อี ชี' }], svg: picSvg('#f3e8ff', '#7c3aed', '🧺') },
+        { w: 'สีดำ', syls: [{ t: 'สี', say: 'สอ อี สี' }, { t: 'ดำ', say: 'ดอ อำ ดำ' }], svg: picSvg('#e2e8f0', '#334155', '🖤') },
+        { w: 'ดูงู', syls: [{ t: 'ดู', say: 'ดอ อู ดู' }, { t: 'งู', say: 'งอ อู งู' }], svg: picSvg('#dcfce7', '#15803d', '🐍') },
+        { w: 'มานา', syls: [{ t: 'มา', say: 'มอ อา มา' }, { t: 'นา', say: 'นอ อา นา' }], svg: picSvg('#dcfce7', '#16a34a', '🌾') },
+        { w: 'กินผัก', syls: [{ t: 'กิน', say: 'กอ อิ นอ กิน' }, { t: 'ผัก', say: 'ผอ อะ กอ ผัก' }], svg: picSvg('#dcfce7', '#16a34a', '🥗') },
+        { w: 'นกบิน', syls: [{ t: 'นก', say: 'นอ โอะ กอ นก' }, { t: 'บิน', say: 'บอ อิ นอ บิน' }], svg: picSvg('#e0f2fe', '#0284c7', '🐦') },
+        { w: 'แมวดี', syls: [{ t: 'แมว', say: 'มอ แอ วอ แมว' }, { t: 'ดี', say: 'ดอ อี ดี' }], svg: picSvg('#fef3c7', '#d97706', '😺') },
+        { w: 'ดาวโต', syls: [{ t: 'ดาว', say: 'ดอ อา วอ ดาว' }, { t: 'โต', say: 'ตอ โอ โต' }], svg: picSvg('#fef9c3', '#eab308', '🌟') }
+      ];
+
+      const ALL_STICKERS = [...WORDS_S3, ...WORDS_S4, ...WORDS_S5];
+      const STICKER_BY_WORD = Object.fromEntries(ALL_STICKERS.map(x => [x.w, x]));
+
+      /* ----------------------------------------------------------------------
+         6. PERSISTENT SAVE STATE
+         ---------------------------------------------------------------------- */
+      const SAVE_KEY = 'thai_reading_quest_v1';
+      let save = {
+        pet: 'cat',
+        stars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+        unlocked: [],
+        teacherUnlock: false
+      };
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (raw) save = Object.assign(save, JSON.parse(raw));
+        } catch (e) {}
+      }
+
+      function writeSave() {
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+        updateHud();
+      }
+
+      function unlockWord(w) {
+        if (!save.unlocked.includes(w)) {
+          save.unlocked.push(w);
+          writeSave();
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         7. UI & COMPANION HELPERS
+         ---------------------------------------------------------------------- */
+      const $ = id => document.getElementById(id);
+      let uiScale = 1;
+      let petBubbleTimer = null;
+
+      function getPetObj() {
+        return PETS.find(p => p.id === save.pet) || PETS[0];
+      }
+
+      function updateHud() {
+        const pet = getPetObj();
+        $('hudPetSvg').innerHTML = pet.svg;
+        $('companionSvgWrap').innerHTML = pet.svg;
+        const tot = Object.values(save.stars).reduce((a, b) => a + b, 0);
+        $('hudStars').textContent = `⭐ ${tot}/15`;
+      }
+
+      function petSay(msg, cheer = false) {
+        const b = $('companionBubble');
+        const w = $('companionSvgWrap');
+        b.textContent = msg;
+        b.classList.add('show');
+        if (cheer) {
+          w.classList.remove('cheer');
+          void w.offsetWidth;
+          w.classList.add('cheer');
+        }
+        clearTimeout(petBubbleTimer);
+        petBubbleTimer = setTimeout(() => b.classList.remove('show'), 2600);
+      }
+
+      function showScreen(id) {
+        clearTimeout(seqTimer);
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        ['welcomeScreen', 'mapScreen', 'labScreen', 'stage1Screen', 'stage2Screen', 'stage3Screen', 'stage4Screen', 'stage5Screen', 'celebrateScreen']
+          .forEach(s => $(s).classList.toggle('active', s === id));
+        const showPet = !['welcomeScreen', 'mapScreen', 'celebrateScreen'].includes(id);
+        $('companionDock').classList.toggle('visible', showPet);
+      }
+
+      function renderDots(containerId, total, current) {
+        $(containerId).innerHTML = Array.from({ length: total }, (_, i) => {
+          const cls = i < current ? 'done' : (i === current ? 'now' : '');
+          return `<span class="pdot ${cls}"></span>`;
+        }).join('');
+      }
+
+      function shuffle(arr) {
+        return [...arr].sort(() => Math.random() - 0.5);
+      }
+
+      /* ----------------------------------------------------------------------
+         8. WELCOME & MAP RENDERING
+         ---------------------------------------------------------------------- */
+      function renderPetSelect() {
+        $('petSelectGrid').innerHTML = PETS.map(p => `
+          <button type="button" class="pet-card ${save.pet === p.id ? 'selected' : ''}" data-pet="${p.id}">
+            <div class="pet-card-svg">${p.svg}</div>
+            <div class="pet-card-name">${p.name}</div>
+            <div class="pet-card-desc">${p.desc}</div>
+          </button>
+        `).join('');
+
+        $('petSelectGrid').querySelectorAll('.pet-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sfx.click();
+            save.pet = btn.dataset.pet;
+            writeSave();
+            renderPetSelect();
+            speakThai(`สวัสดีจ้า เราชื่อ${getPetObj().name}`);
+          });
+        });
+      }
+
+      const MAP_STAGES = [
+        { id: 1, icon: '🎈', title: 'ล่าลูกโป่งพยัญชนะ', sub: 'จำเสียงพยัญชนะ 20 ตัว' },
+        { id: 2, icon: '🌈', title: 'สวนสนุกสระแสนกล', sub: 'เสียงและตำแหน่งสระ' },
+        { id: 3, icon: '🪄', title: 'หม้อปรุงคำ แม่ ก กา', sub: 'ผสมคำ 2 ส่วน' },
+        { id: 4, icon: '🚂', title: 'รถไฟสะกดคำ', sub: 'คำมีตัวสะกด 3 ส่วน' },
+        { id: 5, icon: '🛒', title: 'ตลาดนัดนักอ่าน', sub: 'อ่านคำและ 2 พยางค์' }
+      ];
+
+      function renderMap() {
+        $('mapNodes').innerHTML = MAP_STAGES.map(st => {
+          const n = save.stars[st.id] || 0;
+          const stars = '⭐'.repeat(n) + '☆'.repeat(3 - n);
+          return `
+            <button type="button" class="island-node" data-stage="${st.id}">
+              <span class="node-num">ด่านที่ ${st.id}</span>
+              <div class="node-icon">${st.icon}</div>
+              <div class="node-title">${st.title}</div>
+              <div class="node-sub">${st.sub}</div>
+              <div class="node-stars">${stars}</div>
+            </button>
+          `;
+        }).join('');
+
+        $('mapNodes').querySelectorAll('.island-node').forEach(btn => {
+          btn.addEventListener('click', () => {
+            sfx.click();
+            startStage(Number(btn.dataset.stage));
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         9. PHONICS BLENDING LAB (FREE EXPLORATION)
+         ---------------------------------------------------------------------- */
+      const LAB_CONS = ['ก','ข','ค','ง','จ','ช','ด','ต','ท','น','บ','ป','ผ','พ','ฟ','ม','ย','ร','ล','ว','ส','ห','อ'];
+      const LAB_VOWELS = ['า','ี','ู','เ','แ','โ','ไ','ใ'];
+      const LAB_FINALS = ['', 'ก', 'ด', 'บ', 'ง', 'น', 'ม', 'ย', 'ว'];
+      let lab = { c: 'ก', v: 'า', f: '' };
+
+      function renderLab() {
+        $('labConsGrid').innerHTML = LAB_CONS.map(c =>
+          `<button type="button" class="ph-tile ${lab.c === c ? 'active-c' : ''}" data-c="${c}">${c}</button>`
+        ).join('');
+        $('labVowelGrid').innerHTML = LAB_VOWELS.map(v =>
+          `<button type="button" class="ph-tile ${lab.v === v ? 'active-v' : ''}" data-v="${v}">${VOWEL_MAP[v].disp}</button>`
+        ).join('');
+        $('labFinalGrid').innerHTML = LAB_FINALS.map(f =>
+          `<button type="button" class="ph-tile ${lab.f === f ? 'active-f' : ''}" data-f="${f}">${f || 'ไม่มี'}</button>`
+        ).join('');
+
+        $('labConsGrid').querySelectorAll('.ph-tile').forEach(b => b.addEventListener('click', () => {
+          sfx.click(); lab.c = b.dataset.c; renderLab(); updateLabDisplay();
+        }));
+        $('labVowelGrid').querySelectorAll('.ph-tile').forEach(b => b.addEventListener('click', () => {
+          sfx.click(); lab.v = b.dataset.v; renderLab(); updateLabDisplay();
+        }));
+        $('labFinalGrid').querySelectorAll('.ph-tile').forEach(b => b.addEventListener('click', () => {
+          sfx.click(); lab.f = b.dataset.f; renderLab(); updateLabDisplay();
+        }));
+
+        updateLabDisplay();
+      }
+
+      function updateLabDisplay(hl = '') {
+        const word = composeThaiText(lab.c, lab.v, lab.f);
+        $('labBigWord').innerHTML = composeThaiHTML(lab.c, lab.v, lab.f, hl);
+        const cS = CONS_MAP[lab.c].sound;
+        const vS = VOWEL_MAP[lab.v].sound;
+        const fS = lab.f ? ` + ${CONS_MAP[lab.f].sound}` : '';
+        $('labSpellHint').textContent = `${cS} + ${vS}${fS} = ${word}`;
+
+        const match = STICKER_BY_WORD[word];
+        if (match) {
+          $('labPicBox').innerHTML = `${match.svg}<span style="font-size:0.85rem; font-weight:800; color:#0369a1;">พบคำว่า "${word}"!</span>`;
+        } else {
+          $('labPicBox').innerHTML = `<span style="font-size:2.4rem;">🧪</span><span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">ลองผสมคำอื่นดูนะ!</span>`;
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         10. STAGE 1: BALLOON POP (8 QUESTIONS)
+         ---------------------------------------------------------------------- */
+      const S1_POOL = CONS_DATA.filter(x => !['ฟ','ย'].includes(x.c)).slice(0, 20);
+      let s1 = { list: [], idx: 0, fullMode: true, mistakes: 0, learned: [], locked: false };
+
+      function startStage1() {
+        s1 = { list: shuffle(S1_POOL).slice(0, 8), idx: 0, fullMode: s1.fullMode, mistakes: 0, learned: [], locked: false };
+        showScreen('stage1Screen');
+        petSay('กดฟังเสียงแล้วจิ้มลูกโป่งเลย!');
+        loadS1Question();
+      }
+
+      function speakS1Target() {
+        const item = s1.list[s1.idx];
+        speakThai(s1.fullMode ? item.full : item.sound, s1.fullMode ? item.full : item.sound);
+      }
+
+      function loadS1Question() {
+        s1.locked = false;
+        const target = s1.list[s1.idx];
+        renderDots('s1Dots', 8, s1.idx);
+        $('s1HintBox').innerHTML = '';
+
+        const distractors = shuffle(S1_POOL.filter(x => x.c !== target.c)).slice(0, 3);
+        const choices = shuffle([target, ...distractors]);
+        const colors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b'];
+
+        $('s1Balloons').innerHTML = choices.map((ch, i) => `
+          <button type="button" class="balloon-btn" data-c="${ch.c}">
+            <svg viewBox="0 0 120 150" width="126" height="156">
+              <ellipse cx="60" cy="58" rx="48" ry="54" fill="${colors[i]}" stroke="#ffffff" stroke-width="4"/>
+              <ellipse cx="42" cy="36" rx="10" ry="16" fill="#ffffff" opacity="0.3" transform="rotate(-20 42 36)"/>
+              <polygon points="54,112 66,112 60,122" fill="${colors[i]}"/>
+              <path d="M60 122 Q54 136 62 148" fill="none" stroke="#64748b" stroke-width="3"/>
+            </svg>
+            <span class="balloon-letter">${ch.c}</span>
+          </button>
+        `).join('');
+
+        $('s1Balloons').querySelectorAll('.balloon-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (s1.locked) return;
+            if (btn.dataset.c === target.c) {
+              s1.locked = true;
+              sfx.ok();
+              btn.style.transform = 'scale(1.25)';
+              btn.style.opacity = '0';
+              s1.learned.push({ w: target.full, say: target.full });
+              petSay(`เก่งมาก! นี่คือ ${target.full}`, true);
+              speakThai(`เก่งมาก ${target.full}`, `✅ ${target.full}`);
+              setTimeout(() => {
+                s1.idx++;
+                if (s1.idx < 8) loadS1Question();
+                else finishStage(1, s1.mistakes, s1.learned);
+              }, 1100);
+            } else {
+              s1.mistakes++;
+              sfx.softOops();
+              btn.classList.add('shake-soft');
+              petSay('ลองฟังเสียงอีกทีนะ สู้ๆ!');
+              setTimeout(() => btn.classList.remove('shake-soft'), 380);
+            }
+          });
+        });
+
+        setTimeout(speakS1Target, 300);
+      }
+
+      /* ----------------------------------------------------------------------
+         11. STAGE 2: VOWEL PARK (SOUND & POSITION — 8 QUESTIONS)
+         ---------------------------------------------------------------------- */
+      const S2_SOUNDS = VOWELS.filter(x => ['า','ี','ู','เ','แ','โ','ไ','ะ'].includes(x.v));
+      const S2_POS_WORDS = [
+        { c: 'ป', v: 'ู', w: 'ปู' }, { c: 'ต', v: 'า', w: 'ตา' },
+        { c: 'ด', v: 'ี', w: 'ดี' }, { c: 'ท', v: 'เ', w: 'เท' },
+        { c: 'พ', v: 'แ', w: 'แพ' }, { c: 'ต', v: 'โ', w: 'โต' },
+        { c: 'บ', v: 'ใ', w: 'ใบ' }, { c: 'ก', v: 'ะ', w: 'กะ' }
+      ];
+      let s2 = { list: [], idx: 0, mistakes: 0, learned: [], locked: false };
+
+      function startStage2() {
+        const qSounds = shuffle(S2_SOUNDS).slice(0, 4).map(x => ({ type: 'sound', data: x }));
+        const qPos = shuffle(S2_POS_WORDS).slice(0, 4).map(x => ({ type: 'pos', data: x }));
+        const mixed = [];
+        for (let i = 0; i < 4; i++) { mixed.push(qSounds[i]); mixed.push(qPos[i]); }
+        s2 = { list: mixed, idx: 0, mistakes: 0, learned: [], locked: false };
+        showScreen('stage2Screen');
+        petSay('มาสนุกกับสระกันเถอะ!');
+        loadS2Question();
+      }
+
+      function speakS2Target() {
+        const q = s2.list[s2.idx];
+        if (q.type === 'sound') speakThai(`สระ ${q.data.sound}`, `สระ ${q.data.sound}`);
+        else speakThai(`${q.data.w} สระ ${VOWEL_MAP[q.data.v].sound}`, `${q.data.w} (สระ ${VOWEL_MAP[q.data.v].sound})`);
+      }
+
+      function loadS2Question() {
+        s2.locked = false;
+        const q = s2.list[s2.idx];
+        renderDots('s2Dots', 8, s2.idx);
+
+        if (q.type === 'sound') {
+          $('s2SubTag').textContent = 'รูปแบบ: ฟังเสียงเลือกสระ';
+          $('s2Prompt').textContent = 'ฟังเสียงแล้วเลือกการ์ดสระให้ถูกต้อง';
+          const choices = shuffle([q.data, ...shuffle(S2_SOUNDS.filter(x => x.v !== q.data.v)).slice(0, 3)]);
+          $('s2PlayArea').innerHTML = `<div class="vowel-cards-grid">${
+            choices.map(ch => `<button type="button" class="vowel-choice-btn" data-v="${ch.v}">${ch.disp}</button>`).join('')
+          }</div>`;
+
+          $('s2PlayArea').querySelectorAll('.vowel-choice-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (s2.locked) return;
+              if (btn.dataset.v === q.data.v) {
+                s2.locked = true;
+                sfx.ok();
+                s2.learned.push({ w: `สระ ${q.data.disp}`, say: `สระ ${q.data.sound}` });
+                petSay(`เยี่ยมมาก! สระ ${q.data.sound}`, true);
+                setTimeout(nextS2, 950);
+              } else {
+                s2.mistakes++;
+                sfx.softOops();
+                btn.classList.add('shake-soft');
+                petSay('ลองฟังเสียงสระใหม่อีกครั้งนะ');
+                setTimeout(() => btn.classList.remove('shake-soft'), 380);
+              }
+            });
+          });
+        } else {
+          const vObj = VOWEL_MAP[q.data.v];
+          $('s2SubTag').textContent = 'รูปแบบ: วางสระให้ถูกตำแหน่ง';
+          $('s2Prompt').innerHTML = `สระ <span class="ph-v">${vObj.disp}</span> ในคำว่า “${q.data.w}” วางอยู่ตรงไหนของพยัญชนะ?`;
+          $('s2PlayArea').innerHTML = `
+            <div class="pos-cross">
+              <button type="button" class="pos-slot pos-top" data-pos="top">ด้านบน</button>
+              <button type="button" class="pos-slot pos-left" data-pos="left">ด้านหน้า</button>
+              <div class="pos-center">${q.data.c}</div>
+              <button type="button" class="pos-slot pos-right" data-pos="right">ด้านหลัง</button>
+              <button type="button" class="pos-slot pos-bottom" data-pos="bottom">ด้านล่าง</button>
+            </div>
+          `;
+
+          $('s2PlayArea').querySelectorAll('.pos-slot').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (s2.locked) return;
+              if (btn.dataset.pos === vObj.pos) {
+                s2.locked = true;
+                sfx.ok();
+                btn.textContent = q.data.v;
+                btn.style.fontSize = '2.4rem';
+                btn.style.background = '#dcfce7';
+                btn.style.borderColor = '#16a34a';
+                s2.learned.push({ w: q.data.w, say: q.data.w });
+                petSay(`ถูกต้อง! คำว่า "${q.data.w}"`, true);
+                speakThai(q.data.w, `✅ ${q.data.w}`);
+                setTimeout(nextS2, 1100);
+              } else {
+                s2.mistakes++;
+                sfx.softOops();
+                btn.classList.add('shake-soft');
+                petSay('ยังไม่ใช่ตำแหน่งนี้นะ ลองดูใหม่!');
+                setTimeout(() => btn.classList.remove('shake-soft'), 380);
+              }
+            });
+          });
+        }
+
+        setTimeout(speakS2Target, 300);
+      }
+
+      function nextS2() {
+        s2.idx++;
+        if (s2.idx < 8) loadS2Question();
+        else finishStage(2, s2.mistakes, s2.learned);
+      }
+
+      /* ----------------------------------------------------------------------
+         12. STAGE 3: MAGIC WORD CAULDRON (MAE KO KA — 8 QUESTIONS)
+         ---------------------------------------------------------------------- */
+      let s3 = { list: [], idx: 0, selC: '', selV: '', mistakes: 0, learned: [], locked: false };
+
+      function startStage3() {
+        s3 = { list: shuffle(WORDS_S3).slice(0, 8), idx: 0, selC: '', selV: '', mistakes: 0, learned: [], locked: false };
+        showScreen('stage3Screen');
+        petSay('เลือกพยัญชนะต้นและสระลงหม้อปรุงคำเลย!');
+        loadS3Question();
+      }
+
+      function loadS3Question() {
+        s3.locked = false;
+        s3.selC = '';
+        s3.selV = '';
+        const target = s3.list[s3.idx];
+        renderDots('s3Dots', 8, s3.idx);
+        $('s3Pic').innerHTML = target.svg;
+        $('s3SlotC').textContent = '?';
+        $('s3SlotV').textContent = '?';
+        $('s3Result').textContent = '🪄';
+
+        const cChoices = shuffle([target.c, ...shuffle(LAB_CONS.filter(x => x !== target.c)).slice(0, 3)]);
+        const vChoices = shuffle([target.v, ...shuffle(LAB_VOWELS.filter(x => x !== target.v)).slice(0, 3)]);
+
+        $('s3ConsChoices').innerHTML = cChoices.map(c => `<button type="button" class="ing-btn c-btn" data-c="${c}">${c}</button>`).join('');
+        $('s3VowelChoices').innerHTML = vChoices.map(v => `<button type="button" class="ing-btn v-btn" data-v="${v}">${VOWEL_MAP[v].disp}</button>`).join('');
+
+        $('s3ConsChoices').querySelectorAll('.ing-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (s3.locked) return;
+            sfx.click();
+            s3.selC = btn.dataset.c;
+            $('s3SlotC').textContent = s3.selC;
+            $('s3ConsChoices').querySelectorAll('.ing-btn').forEach(b => b.classList.toggle('picked', b === btn));
+            checkS3Brew();
+          });
+        });
+
+        $('s3VowelChoices').querySelectorAll('.ing-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (s3.locked) return;
+            sfx.click();
+            s3.selV = btn.dataset.v;
+            $('s3SlotV').textContent = VOWEL_MAP[s3.selV].disp;
+            $('s3VowelChoices').querySelectorAll('.ing-btn').forEach(b => b.classList.toggle('picked', b === btn));
+            checkS3Brew();
+          });
+        });
+
+        setTimeout(() => speakThai(target.w, `คำว่า "${target.w}"`), 300);
+      }
+
+      function checkS3Brew() {
+        if (!s3.selC || !s3.selV) return;
+        const target = s3.list[s3.idx];
+        const made = composeThaiText(s3.selC, s3.selV);
+        $('s3Result').innerHTML = composeThaiHTML(s3.selC, s3.selV);
+
+        if (s3.selC === target.c && s3.selV === target.v) {
+          s3.locked = true;
+          sfx.ok();
+          unlockWord(target.w);
+          s3.learned.push({ w: target.w, say: target.w });
+          petSay(`ปรุงคำสำเร็จ! "${target.w}" ปลดล็อกสติกเกอร์แล้ว!`, true);
+          const cS = CONS_MAP[target.c].sound;
+          const vS = VOWEL_MAP[target.v].sound;
+          speakSequence(
+            [{ say: cS, show: cS }, { say: vS, show: vS }, { say: target.w, show: `✨ ${target.w}!` }],
+            null,
+            () => {
+              s3.idx++;
+              if (s3.idx < 8) loadS3Question();
+              else finishStage(3, s3.mistakes, s3.learned);
+            }
+          );
+        } else {
+          s3.mistakes++;
+          sfx.softOops();
+          $('s3Result').classList.add('shake-soft');
+          petSay(`ยังไม่ใช่ "${made}" นะ ลองเปลี่ยนใหม่ดู!`);
+          setTimeout(() => $('s3Result').classList.remove('shake-soft'), 380);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         13. STAGE 4: PHONICS TRAIN (CVC — 8 QUESTIONS)
+         ---------------------------------------------------------------------- */
+      let s4 = { list: [], idx: 0, vals: { c: '', v: '', f: '' }, activePart: 'c', mistakes: 0, learned: [], locked: false };
+
+      function startStage4() {
+        s4 = { list: shuffle(WORDS_S4).slice(0, 8), idx: 0, vals: { c: '', v: '', f: '' }, activePart: 'c', mistakes: 0, learned: [], locked: false };
+        showScreen('stage4Screen');
+        petSay('มาช่วยกันประกอบขบวนรถไฟสะกดคำกัน!');
+        loadS4Question();
+      }
+
+      function loadS4Question() {
+        s4.locked = false;
+        const target = s4.list[s4.idx];
+        renderDots('s4Dots', 8, s4.idx);
+        $('s4Pic').innerHTML = target.svg;
+        $('s4Train').classList.remove('zoom-out');
+
+        if (s4.idx < 4) {
+          // Easy: 1 missing car
+          const missing = ['f', 'c', 'v', 'f'][s4.idx];
+          s4.vals = { c: target.c, v: target.v, f: target.f };
+          s4.vals[missing] = '';
+          s4.activePart = missing;
+          $('s4Instruction').textContent = 'ข้อ 1–4 (ง่าย): เติมตู้รถไฟที่หายไป 1 ตู้';
+        } else {
+          // Challenge: build all 3 cars
+          s4.vals = { c: '', v: '', f: '' };
+          s4.activePart = 'c';
+          $('s4Instruction').textContent = 'ข้อ 5–8 (ท้าทาย): ประกอบรถไฟให้ครบทั้ง 3 ตู้!';
+        }
+
+        renderS4Train();
+        renderS4Choices();
+        setTimeout(() => speakThai(target.w, `คำว่า "${target.w}"`), 300);
+      }
+
+      function renderS4Train() {
+        $('s4ValC').textContent = s4.vals.c || '?';
+        $('s4ValV').textContent = s4.vals.v ? VOWEL_MAP[s4.vals.v].disp : '?';
+        $('s4ValF').textContent = s4.vals.f || '?';
+        ['c', 'v', 'f'].forEach(p => {
+          const el = p === 'c' ? $('s4CarC') : (p === 'v' ? $('s4CarV') : $('s4CarF'));
+          el.classList.toggle('active-car', s4.activePart === p);
+        });
+      }
+
+      function renderS4Choices() {
+        const target = s4.list[s4.idx];
+        const p = s4.activePart;
+        let opts = [], btnCls = '', promptTxt = '';
+
+        if (p === 'c') {
+          opts = shuffle([target.c, ...shuffle(LAB_CONS.filter(x => x !== target.c)).slice(0, 3)]);
+          btnCls = 'c-btn'; promptTxt = 'เลือก "พยัญชนะต้น" ใส่หัวรถจักรสีฟ้า:';
+        } else if (p === 'v') {
+          const vPool = ['า', 'แ', 'ิ', 'ี', 'ั'];
+          opts = shuffle([target.v, ...shuffle(vPool.filter(x => x !== target.v)).slice(0, 3)]);
+          btnCls = 'v-btn'; promptTxt = 'เลือก "สระ" ใส่ตู้กลางสีชมพู:';
+        } else {
+          const fPool = ['ก', 'ด', 'บ', 'ง', 'น', 'ม', 'ว'];
+          opts = shuffle([target.f, ...shuffle(fPool.filter(x => x !== target.f)).slice(0, 3)]);
+          btnCls = 'f-btn'; promptTxt = 'เลือก "ตัวสะกด" ใส่ตู้ท้ายสีเขียว:';
+        }
+
+        $('s4ChoicePrompt').textContent = promptTxt;
+        $('s4Choices').innerHTML = opts.map(val => `
+          <button type="button" class="ing-btn ${btnCls}" data-val="${val}">
+            ${p === 'v' ? VOWEL_MAP[val].disp : val}
+          </button>
+        `).join('');
+
+        $('s4Choices').querySelectorAll('.ing-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (s4.locked) return;
+            const val = btn.dataset.val;
+            if (val === target[p]) {
+              sfx.pop();
+              s4.vals[p] = val;
+              if (!s4.vals.c) s4.activePart = 'c';
+              else if (!s4.vals.v) s4.activePart = 'v';
+              else if (!s4.vals.f) s4.activePart = 'f';
+              renderS4Train();
+
+              if (s4.vals.c && s4.vals.v && s4.vals.f) {
+                s4.locked = true;
+                sfx.train();
+                unlockWord(target.w);
+                s4.learned.push({ w: target.w, say: target.w });
+                petSay(`ปู๊นๆ! รถไฟคำว่า "${target.w}" ออกเดินทางแล้ว!`, true);
+                const cS = CONS_MAP[target.c].sound;
+                const vS = VOWEL_MAP[target.v].sound;
+                const fS = CONS_MAP[target.f].sound;
+                speakSequence(
+                  [{ say: cS, show: cS }, { say: vS, show: vS }, { say: fS, show: fS }, { say: target.w, show: `🚂 ${target.w}!` }],
+                  null,
+                  () => {
+                    $('s4Train').classList.add('zoom-out');
+                    setTimeout(() => {
+                      s4.idx++;
+                      if (s4.idx < 8) loadS4Question();
+                      else finishStage(4, s4.mistakes, s4.learned);
+                    }, 750);
+                  }
+                );
+              } else {
+                renderS4Choices();
+              }
+            } else {
+              s4.mistakes++;
+              sfx.softOops();
+              btn.classList.add('shake-soft');
+              petSay('ลองฟังเสียงแล้วเลือกใหม่อีกทีนะ!');
+              setTimeout(() => btn.classList.remove('shake-soft'), 380);
+            }
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         14. STAGE 5: READING MARKET (8 QUESTIONS)
+         ---------------------------------------------------------------------- */
+      let s5 = { list: [], idx: 0, mistakes: 0, learned: [], locked: false };
+
+      function startStage5() {
+        s5 = { list: shuffle(WORDS_S5).slice(0, 8), idx: 0, mistakes: 0, learned: [], locked: false };
+        showScreen('stage5Screen');
+        petSay('ลองอ่านป้ายของลูกค้า แล้วส่งของให้ถูกนะ!');
+        loadS5Question();
+      }
+
+      function loadS5Question() {
+        s5.locked = false;
+        const target = s5.list[s5.idx];
+        renderDots('s5Dots', 8, s5.idx);
+        $('s5Customer').innerHTML = PETS[s5.idx % PETS.length].svg;
+        $('s5SignWord').innerHTML = target.syls.map((s, i) => `<span class="syl-span" id="s5Syl${i}">${s.t}</span>`).join('');
+
+        const choices = shuffle([target, ...shuffle(WORDS_S5.filter(x => x.w !== target.w)).slice(0, 2)]);
+        $('s5Choices').innerHTML = choices.map(ch => `
+          <button type="button" class="market-card" data-w="${ch.w}">
+            ${ch.svg}
+          </button>
+        `).join('');
+
+        $('s5Choices').querySelectorAll('.market-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (s5.locked) return;
+            if (btn.dataset.w === target.w) {
+              s5.locked = true;
+              sfx.ok();
+              unlockWord(target.w);
+              s5.learned.push({ w: target.w, say: target.w });
+              btn.style.borderColor = '#16a34a';
+              btn.style.background = '#dcfce7';
+              petSay(`เก่งมาก! อ่านว่า "${target.w}" ถูกต้องเลย!`, true);
+              speakThai(`ถูกต้องจ้า ${target.w}`, `✅ ${target.w}`);
+              setTimeout(() => {
+                s5.idx++;
+                if (s5.idx < 8) loadS5Question();
+                else finishStage(5, s5.mistakes, s5.learned);
+              }, 1150);
+            } else {
+              s5.mistakes++;
+              sfx.softOops();
+              btn.classList.add('shake-soft');
+              petSay('ลองกดปุ่ม "ช่วยสะกดทีละพยางค์" ดูสิ!');
+              setTimeout(() => btn.classList.remove('shake-soft'), 380);
+            }
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         15. STAGE ROUTER & CELEBRATION
+         ---------------------------------------------------------------------- */
+      let currentStageId = 1;
+
+      function startStage(id) {
+        currentStageId = id;
+        if (id === 1) startStage1();
+        else if (id === 2) startStage2();
+        else if (id === 3) startStage3();
+        else if (id === 4) startStage4();
+        else if (id === 5) startStage5();
+      }
+
+      function finishStage(stageId, mistakes, learnedList) {
+        sfx.win();
+        const stars = mistakes <= 2 ? 3 : (mistakes <= 5 ? 2 : 1);
+        save.stars[stageId] = Math.max(save.stars[stageId] || 0, stars);
+        writeSave();
+
+        $('celStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+        $('celTitle').textContent = `ยอดเยี่ยม! ผ่านด่านที่ ${stageId} แล้ว!`;
+        $('celWords').innerHTML = learnedList.map((item, idx) =>
+          `<button type="button" class="learned-pill" data-say="${item.say}">${item.w} 🔊</button>`
+        ).join('');
+
+        $('celWords').querySelectorAll('.learned-pill').forEach(b => {
+          b.addEventListener('click', () => { sfx.click(); speakThai(b.dataset.say, b.textContent); });
+        });
+
+        $('btnCelNext').textContent = stageId < 5 ? `🚀 ไปด่านที่ ${stageId + 1}!` : '🗺️ กลับแผนที่เกาะ';
+        showScreen('celebrateScreen');
+        speakThai('เก่งมากเลยจ้า ผ่านด่านแล้ว');
+      }
+
+      /* ----------------------------------------------------------------------
+         16. STICKER ALBUM MODAL
+         ---------------------------------------------------------------------- */
+      function renderAlbum() {
+        $('albumGrid').innerHTML = ALL_STICKERS.map(item => {
+          const isOpen = save.teacherUnlock || save.unlocked.includes(item.w);
+          return `
+            <div class="sticker-card ${isOpen ? 'unlocked' : 'locked'}" data-w="${item.w}">
+              ${item.svg}
+              <div class="sticker-word">${isOpen ? item.w : '???'}</div>
+            </div>
+          `;
+        }).join('');
+
+        $('albumGrid').querySelectorAll('.sticker-card.unlocked').forEach(card => {
+          card.addEventListener('click', () => {
+            sfx.pop();
+            const item = STICKER_BY_WORD[card.dataset.w];
+            if (!item) return;
+            if (item.c && item.v) {
+              const steps = [
+                { say: CONS_MAP[item.c].sound, show: CONS_MAP[item.c].sound },
+                { say: VOWEL_MAP[item.v].sound, show: VOWEL_MAP[item.v].sound }
+              ];
+              if (item.f) steps.push({ say: CONS_MAP[item.f].sound, show: CONS_MAP[item.f].sound });
+              steps.push({ say: item.w, show: `✨ ${item.w}` });
+              speakSequence(steps);
+            } else {
+              speakThai(item.w, `✨ ${item.w}`);
+            }
+          });
+        });
+
+        $('btnTeacherUnlock').textContent = save.teacherUnlock ? '🔒 ปิดโหมดครู' : '🔓 ปลดล็อกทั้งหมด (สำหรับครู)';
+      }
+
+      /* ----------------------------------------------------------------------
+         17. EVENT BINDINGS
+         ---------------------------------------------------------------------- */
+      $('btnStartQuest').addEventListener('click', () => {
+        sfx.ok();
+        renderMap();
+        showScreen('mapScreen');
+      });
+
+      $('btnMap').addEventListener('click', () => {
+        sfx.click();
+        renderMap();
+        showScreen('mapScreen');
+      });
+
+      $('btnOpenLab').addEventListener('click', () => {
+        sfx.click();
+        showScreen('labScreen');
+        renderLab();
+        petSay('ลองกดเลือกพยัญชนะ สระ และตัวสะกดได้เลย!');
+      });
+
+      $('btnLabSpell').addEventListener('click', () => {
+        const word = composeThaiText(lab.c, lab.v, lab.f);
+        const steps = [
+          { part: 'c', say: CONS_MAP[lab.c].sound, show: CONS_MAP[lab.c].sound },
+          { part: 'v', say: VOWEL_MAP[lab.v].sound, show: VOWEL_MAP[lab.v].sound }
+        ];
+        if (lab.f) steps.push({ part: 'f', say: CONS_MAP[lab.f].sound, show: CONS_MAP[lab.f].sound });
+        steps.push({ part: '', say: word, show: `✨ ${word}!` });
+        speakSequence(steps, (_, st) => updateLabDisplay(st.part), () => updateLabDisplay(''));
+      });
+
+      $('btnLabRead').addEventListener('click', () => {
+        const word = composeThaiText(lab.c, lab.v, lab.f);
+        speakThai(word, `🔊 ${word}`);
+      });
+
+      // Stage 1 Controls
+      $('btnS1Speak').addEventListener('click', speakS1Target);
+      $('btnS1Mode').addEventListener('click', () => {
+        sfx.click();
+        s1.fullMode = !s1.fullMode;
+        $('btnS1Mode').textContent = s1.fullMode ? 'โหมด: บอกชื่อเต็ม (กอ ไก่)' : 'โหมด: เสียงพยัญชนะล้วน (กอ)';
+        speakS1Target();
+      });
+      $('btnS1Hint').addEventListener('click', () => {
+        sfx.pop();
+        const item = s1.list[s1.idx];
+        $('s1HintBox').innerHTML = picSvg('#fef3c7', '#f59e0b', item.emoji, item.full);
+        speakThai(item.full, item.full);
+      });
+
+      // Stage 2 Controls
+      $('btnS2Speak').addEventListener('click', speakS2Target);
+
+      // Stage 3 Controls
+      $('btnS3Speak').addEventListener('click', () => {
+        const t = s3.list[s3.idx];
+        speakThai(t.w, `คำว่า "${t.w}"`);
+      });
+      $('btnS3SpellHint').addEventListener('click', () => {
+        const t = s3.list[s3.idx];
+        const cS = CONS_MAP[t.c].sound, vS = VOWEL_MAP[t.v].sound;
+        speakSequence([{ say: cS, show: cS }, { say: vS, show: vS }, { say: t.w, show: t.w }]);
+      });
+
+      // Stage 4 Controls
+      $('btnS4Speak').addEventListener('click', () => {
+        const t = s4.list[s4.idx];
+        speakThai(t.w, `คำว่า "${t.w}"`);
+      });
+      $('btnS4SpellHint').addEventListener('click', () => {
+        const t = s4.list[s4.idx];
+        speakSequence([
+          { say: CONS_MAP[t.c].sound, show: CONS_MAP[t.c].sound },
+          { say: VOWEL_MAP[t.v].sound, show: VOWEL_MAP[t.v].sound },
+          { say: CONS_MAP[t.f].sound, show: CONS_MAP[t.f].sound },
+          { say: t.w, show: t.w }
+        ]);
+      });
+      ['s4CarC', 's4CarV', 's4CarF'].forEach(id => {
+        $(id).addEventListener('click', () => {
+          if (s4.locked) return;
+          sfx.click();
+          s4.activePart = $(id).dataset.part;
+          renderS4Train();
+          renderS4Choices();
+        });
+      });
+
+      // Stage 5 Controls
+      $('btnS5Karaoke').addEventListener('click', () => {
+        const t = s5.list[s5.idx];
+        const steps = t.syls.map((s, idx) => ({ idx, say: s.say, show: `${s.t} (${s.say})` }));
+        steps.push({ idx: -1, say: t.w, show: `✨ ${t.w}!` });
+        speakSequence(
+          steps,
+          (_, st) => {
+            t.syls.forEach((_, i) => $(`s5Syl${i}`)?.classList.toggle('hl', i === st.idx));
+          },
+          () => t.syls.forEach((_, i) => $(`s5Syl${i}`)?.classList.remove('hl'))
+        );
+      });
+
+      // Celebration Controls
+      $('btnCelMap').addEventListener('click', () => { sfx.click(); renderMap(); showScreen('mapScreen'); });
+      $('btnCelNext').addEventListener('click', () => {
+        sfx.click();
+        if (currentStageId < 5) startStage(currentStageId + 1);
+        else { renderMap(); showScreen('mapScreen'); }
+      });
+
+      // HUD Utilities
+      $('btnColorPhonics').addEventListener('click', () => {
+        sfx.click();
+        const on = document.body.classList.toggle('color-phonics');
+        $('btnColorPhonics').classList.toggle('active-toggle', on);
+      });
+
+      $('btnSpeed').addEventListener('click', () => {
+        sfx.click();
+        speechRate = speechRate < 0.75 ? 0.9 : 0.65;
+        $('btnSpeed').textContent = speechRate < 0.75 ? '🐢 ช้า' : '🐇 ปกติ';
+      });
+
+      $('btnSound').addEventListener('click', () => {
+        sfxMuted = !sfxMuted;
+        $('btnSound').classList.toggle('muted', sfxMuted);
+        $('btnSound').textContent = sfxMuted ? '🔇' : '🔊';
+        if (!sfxMuted) sfx.click();
+      });
+
+      function setScale(v) {
+        uiScale = Math.max(0.85, Math.min(1.25, v));
+        document.documentElement.style.setProperty('--ui-scale', uiScale.toFixed(2));
+      }
+      $('btnFontDec').addEventListener('click', () => { sfx.click(); setScale(uiScale - 0.08); });
+      $('btnFontInc').addEventListener('click', () => { sfx.click(); setScale(uiScale + 0.08); });
+
+      $('btnAlbum').addEventListener('click', () => { sfx.click(); renderAlbum(); $('albumModal').classList.add('open'); });
+      $('btnCloseAlbum').addEventListener('click', () => { sfx.click(); $('albumModal').classList.remove('open'); });
+      $('btnTeacherUnlock').addEventListener('click', () => {
+        sfx.click();
+        save.teacherUnlock = !save.teacherUnlock;
+        writeSave();
+        renderAlbum();
+      });
+
+      $('btnFull').addEventListener('click', () => {
+        sfx.click();
+        try {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+          else document.exitFullscreen();
+        } catch (e) {}
+      });
+
+      // Boot
+      loadSave();
+      updateHud();
+      renderPetSelect();
+    })();
+  </script>
+</body>
+</html>
