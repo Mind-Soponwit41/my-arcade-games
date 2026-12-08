@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Word Link ป.5: วิทยาการคำนวณ</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind CSS (ฝังในไฟล์ ใช้งานได้แม้ไม่มี CDN) -->
+    <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.bottom-14{bottom:3.5rem}.bottom-16{bottom:4rem}.bottom-24{bottom:6rem}.left-10{left:2.5rem}.left-12{left:3rem}.left-8{left:2rem}.right-10{right:2.5rem}.right-12{right:3rem}.right-8{right:2rem}.top-1\/2{top:50%}.top-20{top:5rem}.top-24{top:6rem}.z-0{z-index:0}.z-10{z-index:10}.z-20{z-index:20}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-1{margin-top:.25rem}.mb-1,.my-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.ml-2{margin-left:.5rem}.mt-0\.5{margin-top:.125rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-3\.5{margin-top:.875rem}.mt-4{margin-top:1rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.\!grid{display:grid!important}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-20{height:5rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-full{height:100%}.max-h-\[200px\]{max-height:200px}.max-h-\[210px\]{max-height:210px}.max-h-\[88vh\]{max-height:88vh}.max-h-\[92vh\]{max-height:92vh}.min-h-0{min-height:0}.min-h-\[20px\]{min-height:20px}.min-h-\[34px\]{min-height:34px}.min-h-\[44px\]{min-height:44px}.min-h-\[60px\]{min-height:60px}.w-10{width:2.5rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-16{width:4rem}.w-20{width:5rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0}.min-w-\[110px\]{min-width:110px}.max-w-2xl{max-width:42rem}.max-w-7xl{max-width:80rem}.max-w-\[155px\]{max-width:155px}.max-w-\[220px\]{max-width:220px}.max-w-full{max-width:100%}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.scale-90{--tw-scale-x:.9;--tw-scale-y:.9}.scale-90,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.resize{resize:both}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.whitespace-pre-line{white-space:pre-line}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-blue-100{--tw-border-opacity:1;border-color:rgb(219 234 254/var(--tw-border-opacity,1))}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254/var(--tw-border-opacity,1))}.border-cyan-200{--tw-border-opacity:1;border-color:rgb(165 243 252/var(--tw-border-opacity,1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254/var(--tw-border-opacity,1))}.border-purple-200{--tw-border-opacity:1;border-color:rgb(233 213 255/var(--tw-border-opacity,1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211/var(--tw-border-opacity,1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253/var(--tw-border-opacity,1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-200\/70{border-color:rgba(226,232,240,.7)}.border-slate-300\/70{border-color:rgba(203,213,225,.7)}.border-violet-200{--tw-border-opacity:1;border-color:rgb(221 214 254/var(--tw-border-opacity,1))}.border-white\/20{border-color:hsla(0,0%,100%,.2)}.border-white\/25{border-color:hsla(0,0%,100%,.25)}.border-white\/35{border-color:hsla(0,0%,100%,.35)}.border-b-amber-500{--tw-border-opacity:1;border-bottom-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-b-blue-800{--tw-border-opacity:1;border-bottom-color:rgb(30 64 175/var(--tw-border-opacity,1))}.border-b-emerald-700{--tw-border-opacity:1;border-bottom-color:rgb(4 120 87/var(--tw-border-opacity,1))}.border-b-indigo-400{--tw-border-opacity:1;border-bottom-color:rgb(129 140 248/var(--tw-border-opacity,1))}.border-b-purple-400{--tw-border-opacity:1;border-bottom-color:rgb(192 132 252/var(--tw-border-opacity,1))}.border-b-sky-400{--tw-border-opacity:1;border-bottom-color:rgb(56 189 248/var(--tw-border-opacity,1))}.border-b-sky-500{--tw-border-opacity:1;border-bottom-color:rgb(14 165 233/var(--tw-border-opacity,1))}.border-b-slate-400{--tw-border-opacity:1;border-bottom-color:rgb(148 163 184/var(--tw-border-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-black\/20{background-color:rgba(0,0,0,.2)}.bg-black\/25{background-color:rgba(0,0,0,.25)}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(219 234 254/var(--tw-bg-opacity,1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235/var(--tw-bg-opacity,1))}.bg-cyan-50{--tw-bg-opacity:1;background-color:rgb(236 254 255/var(--tw-bg-opacity,1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255/var(--tw-bg-opacity,1))}.bg-purple-50{--tw-bg-opacity:1;background-color:rgb(250 245 255/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-900\/60{background-color:rgba(15,23,42,.6)}.bg-violet-50{--tw-bg-opacity:1;background-color:rgb(245 243 255/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/15{background-color:hsla(0,0%,100%,.15)}.bg-white\/20{background-color:hsla(0,0%,100%,.2)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-blue-600{--tw-gradient-from:#2563eb var(--tw-gradient-from-position);--tw-gradient-to:rgba(37,99,235,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.to-sky-400{--tw-gradient-to:#38bdf8 var(--tw-gradient-to-position)}.to-sky-500{--tw-gradient-to:#0ea5e9 var(--tw-gradient-to-position)}.p-0\.5{padding:.125rem}.p-2{padding:.5rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.pb-1{padding-bottom:.25rem}.pb-1\.5{padding-bottom:.375rem}.pb-2{padding-bottom:.5rem}.pb-2\.5{padding-bottom:.625rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-2\.5{padding-top:.625rem}.text-left{text-align:left}.text-center{text-align:center}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.italic{font-style:italic}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-widest{letter-spacing:.1em}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3/var(--tw-text-opacity,1))}.text-blue-200{--tw-text-opacity:1;color:rgb(191 219 254/var(--tw-text-opacity,1))}.text-blue-800{--tw-text-opacity:1;color:rgb(30 64 175/var(--tw-text-opacity,1))}.text-blue-900{--tw-text-opacity:1;color:rgb(30 58 138/var(--tw-text-opacity,1))}.text-blue-950{--tw-text-opacity:1;color:rgb(23 37 84/var(--tw-text-opacity,1))}.text-cyan-900{--tw-text-opacity:1;color:rgb(22 78 99/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-indigo-900{--tw-text-opacity:1;color:rgb(49 46 129/var(--tw-text-opacity,1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234/var(--tw-text-opacity,1))}.text-purple-900{--tw-text-opacity:1;color:rgb(88 28 135/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55/var(--tw-text-opacity,1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252/var(--tw-text-opacity,1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.text-sky-950{--tw-text-opacity:1;color:rgb(8 47 73/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-violet-900{--tw-text-opacity:1;color:rgb(76 29 149/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.opacity-0{opacity:0}.opacity-20{opacity:.2}.opacity-40{opacity:.4}.opacity-50{opacity:.5}.opacity-60{opacity:.6}.opacity-70{opacity:.7}.opacity-80{opacity:.8}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1)}.duration-150,.transition-all{transition-duration:.15s}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.hover\:bg-indigo-200:hover{--tw-bg-opacity:1;background-color:rgb(199 210 254/var(--tw-bg-opacity,1))}.hover\:bg-purple-100:hover{--tw-bg-opacity:1;background-color:rgb(243 232 255/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.hover\:bg-sky-200:hover{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-300:hover{--tw-bg-opacity:1;background-color:rgb(203 213 225/var(--tw-bg-opacity,1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.hover\:from-blue-700:hover{--tw-gradient-from:#1d4ed8 var(--tw-gradient-from-position);--tw-gradient-to:rgba(29,78,216,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.hover\:to-sky-600:hover{--tw-gradient-to:#0284c7 var(--tw-gradient-to-position)}.hover\:text-blue-900:hover{--tw-text-opacity:1;color:rgb(30 58 138/var(--tw-text-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-blue-400:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(96 165 250/var(--tw-ring-opacity,1))}@media (min-width:640px){.sm\:inline{display:inline}.sm\:max-w-\[200px\]{max-width:200px}.sm\:max-w-\[480px\]{max-width:480px}.sm\:gap-2{gap:.5rem}.sm\:gap-4{gap:1rem}.sm\:p-4{padding:1rem}.sm\:p-6{padding:1.5rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-2{padding-top:.5rem;padding-bottom:.5rem}.sm\:py-3{padding-top:.75rem;padding-bottom:.75rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xs{font-size:.75rem;line-height:1rem}}@media (min-width:768px){.md\:col-span-5{grid-column:span 5/span 5}.md\:col-span-7{grid-column:span 7/span 7}.md\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}}@media (min-width:1024px){.lg\:block{display:block}}@media (min-width:1280px){.xl\:inline{display:inline}}</style>
     <!-- Google Fonts: Sarabun (ภาษาไทยหัวกลมอ่านง่าย) + Fredoka (ภาษาอังกฤษชัดเจน) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -253,9 +253,21 @@
         .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scroll::-webkit-scrollbar-track { background: transparent; }
         .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 99px; }
+
+        body { min-height: 100vh; min-height: 100dvh; }
+        .wheel-node.small-node { width: calc(2.8rem * var(--scale)); height: calc(2.8rem * var(--scale)); }
+        /* จอใหญ่: พอดีหน้าจอ / จอเล็กหรือเตี้ย: เลื่อนหน้าได้ */
+        @media (min-width: 768px) and (min-height: 700px) {
+            body { height: 100dvh; overflow: hidden; }
+        }
+        @media (max-width: 767px), (max-height: 699px) {
+            main { flex: none !important; }
+            main > section { overflow: visible !important; min-height: 360px !important; }
+        }
+        #crosswordGrid .cw-tile.compact-tile { max-width: 11vw; }
     </style>
 </head>
-<body class="h-screen w-screen overflow-hidden flex flex-col relative">
+<body class="flex flex-col relative">
 
     <!-- Canvas Confetti สำหรับฉลองผ่านด่าน -->
     <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
@@ -320,10 +332,13 @@
             </select>
 
             <!-- ปุ่มสุ่มด่านไม่ซ้ำ -->
-            <button id="btnRandomLevel" type="button" title="สุ่มด่านไม่ซ้ำ (Endless Random)"
+            <button id="btnRandomLevel" type="button" title="สุ่มด่านใหม่"
                 class="btn-3d px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border-2 border-indigo-200 border-b-indigo-400 font-extrabold text-xs sm:text-sm cursor-pointer">
                 🎲 <span class="hidden sm:inline">สุ่มด่าน</span>
             </button>
+
+            <button id="btnBank" type="button" class="btn-3d px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-900 border-2 border-emerald-200 font-extrabold text-xs sm:text-sm cursor-pointer">📚 คลังคำ</button>
+            <button id="btnManage" type="button" class="btn-3d px-2.5 py-1 rounded-xl bg-rose-50 text-rose-900 border-2 border-rose-200 font-extrabold text-xs sm:text-sm cursor-pointer">✏️ จัดการคำ</button>
 
             <!-- หีบคำโบนัส -->
             <button id="btnBonusChest" type="button" title="หีบคำโบนัส (สะสมครบ 3 คำ รับ +50 เหรียญ)"
@@ -392,7 +407,7 @@
             <!-- คำใบ้ความหมายภาษาไทยของคำที่กำลังเลือกบนตาราง -->
             <div class="flex items-center gap-2 bg-white/15 backdrop-blur-xs border border-white/25 rounded-xl px-3 py-1 max-w-full">
                 <span class="text-amber-300 font-extrabold text-xs sm:text-sm shrink-0">💡 คำใบ้:</span>
-                <span id="activeHintText" class="hint-text-scale font-bold text-white truncate max-w-[220px] sm:max-w-[380px]">
+                <span id="activeHintText" class="hint-text-scale font-bold text-white max-w-[220px] sm:max-w-[480px]">
                     คลิกช่องบนตารางเพื่อดูคำใบ้ความหมาย
                 </span>
                 <button id="btnCycleHint" type="button" title="เปลี่ยนไปดูคำใบ้คำถัดไป"
@@ -556,8 +571,8 @@
                     <p class="text-slate-700 mt-0.5">ทดลองจัดเรียงลำดับตัวอักษร ตรวจสอบผลลัพธ์ และปรับแก้เมื่อคำไม่ลงล็อก พร้อมคำศัพท์การเขียนโปรแกรม</p>
                 </div>
                 <div class="p-3 rounded-2xl bg-cyan-50 border border-cyan-200">
-                    <div class="font-extrabold text-cyan-900">🌐 ว 4.2 ป.5/3 — การใช้อินเทอร์เน็ตอย่างปลอดภัย</div>
-                    <p class="text-slate-700 mt-0.5">เรียนรู้คำศัพท์เครือข่าย อินเทอร์เน็ต และความปลอดภัยไซเบอร์ผ่านการเชื่อมคำ</p>
+                    <div class="font-extrabold text-cyan-900">🌐 ว 4.2 ป.5/3 — ใช้อินเทอร์เน็ตค้นหา สื่อสาร และทำงานร่วมกัน</div>
+                    <p class="text-slate-700 mt-0.5">เรียนรู้คำศัพท์เกี่ยวกับการค้นหาข้อมูล การติดต่อสื่อสาร และเครือข่าย</p>
                 </div>
                 <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
                     <div class="font-extrabold text-emerald-900">📊 ว 4.2 ป.5/4 — ข้อมูล สารสนเทศ และคำศัพท์รอบตัว</div>
@@ -575,10 +590,59 @@
         </div>
     </div>
 
+    <div id="bankModal" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-4">
+        <div class="bg-white text-slate-800 rounded-3xl max-w-lg w-full p-5 shadow-2xl max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between gap-2 border-b pb-2">
+                <h3 id="bankTitle" class="font-extrabold text-base"></h3>
+                <button id="closeBank" type="button" class="w-8 h-8 shrink-0 rounded-full bg-slate-100 font-extrabold cursor-pointer">✕</button>
+            </div>
+            <div id="bankList" class="custom-scroll overflow-y-auto py-3 space-y-1.5"></div>
+        </div>
+    </div>
+
+    <div id="manageModal" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-3">
+        <div class="bg-white text-slate-800 rounded-3xl max-w-2xl w-full p-4 shadow-2xl max-h-[92vh] flex flex-col">
+            <div class="flex items-center justify-between border-b pb-2">
+                <h3 class="font-extrabold text-base">✏️ จัดการคำศัพท์</h3>
+                <button id="closeManage" type="button" class="w-8 h-8 rounded-full bg-slate-100 font-extrabold cursor-pointer">✕</button>
+            </div>
+            <div class="custom-scroll overflow-y-auto py-3 space-y-3 text-sm">
+                <div class="flex gap-2"><button id="tabEN" type="button">อังกฤษ</button><button id="tabTH" type="button">ไทย</button></div>
+                <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+                    <b>1) สร้าง prompt แล้วนำไปวางใน AI</b>
+                    <input id="promptTopic" type="text" placeholder="หัวข้อ เช่น ความปลอดภัยบนอินเทอร์เน็ต" class="w-full border rounded-lg px-2 py-1">
+                    <textarea id="promptBox" readonly rows="4" class="w-full border rounded-lg px-2 py-1 text-xs"></textarea>
+                    <button id="btnCopyPrompt" type="button" class="px-3 py-1 rounded-xl bg-blue-600 text-white font-bold cursor-pointer">📋 คัดลอก prompt</button>
+                </div>
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+                    <b>2) วางคำ บรรทัดละคำ: คำ|ความหมาย|คำใบ้|หมวด</b>
+                    <textarea id="addBox" rows="4" class="w-full border rounded-lg px-2 py-1 text-xs"></textarea>
+                    <div class="text-xs text-slate-600">ครูควรตรวจคำและความหมายก่อนกดเพิ่ม</div>
+                    <button id="btnAddWords" type="button" class="px-3 py-1 rounded-xl bg-emerald-600 text-white font-bold cursor-pointer">➕ เพิ่มคำ</button>
+                    <div id="addResult" class="text-xs font-bold whitespace-pre-line"></div>
+                </div>
+                <div class="space-y-2">
+                    <b>3) ลบหรือกู้คืนคำ</b>
+                    <div id="manageCount" class="text-xs text-slate-500"></div>
+                    <input id="searchBox" type="text" placeholder="ค้นหาคำ" class="w-full border rounded-lg px-2 py-1">
+                    <div id="manageList" class="custom-scroll max-h-[200px] overflow-y-auto space-y-1"></div>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="btnDeleteWords" type="button" class="px-3 py-1 rounded-xl bg-rose-600 text-white font-bold cursor-pointer">🗑️ ลบคำที่เลือก</button>
+                        <button id="btnRestoreWords" type="button" class="px-3 py-1 rounded-xl bg-slate-200 font-bold cursor-pointer">↩️ กู้คืนคำที่เลือก</button>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 border-t pt-2">
+                    <button id="btnExport" type="button" class="px-3 py-1 rounded-xl bg-slate-200 font-bold cursor-pointer">💾 สำรองข้อมูล</button>
+                    <label class="text-xs font-bold">นำเข้าไฟล์สำรอง <input id="importFile" type="file" accept=".json" class="text-xs"></label>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== JAVASCRIPT GAME ENGINE ==================== -->
     <script>
         /**
-         * 1. คลังด่านเกมที่ตรวจสอบพิกัดทางคณิตศาสตร์ครบ 100% (45 ด่าน: อังกฤษ 30 ด่าน + ไทย 15 ด่าน)
+         * 1. คลังด่านเกมที่ตรวจสอบพิกัดทางคณิตศาสตร์ครบ 100% (ด่านตั้งต้น: อังกฤษ 30 ด่าน + ไทย 15 ด่าน)
          */
         const DIFF_LABELS = {
             1: '🌱 ระดับ 1: เริ่มต้น (3 อักษร)',
@@ -620,7 +684,7 @@
                 id: 'EN-04', lang: 'en', difficulty: 1, category: 'อินเทอร์เน็ตและตัวเลข', indicator: 'ว 4.2 ป.5/3',
                 letters: ['N','E','T'],
                 words: [
-                    { word: 'NET', row: 1, col: 0, dir: 'H', meaning: 'เครือข่าย / ตาข่าย', hint: 'คำสั้นๆ ของอินเทอร์เน็ต (Internet)' },
+                    { word: 'NET', row: 1, col: 0, dir: 'H', meaning: 'เครือข่าย / ตาข่าย', hint: 'สิ่งที่ถักเป็นตา ใช้จับปลา หรือเรียกเครือข่าย' },
                     { word: 'TEN', row: 0, col: 1, dir: 'V', meaning: 'เลขสิบ (10)', hint: 'จำนวนตัวเลขที่มากกว่า 9 อยู่ 1' }
                 ],
                 bonus: []
@@ -666,7 +730,7 @@
                     { word: 'POLO', row: 3, col: 2, dir: 'H', meaning: 'กีฬาโปโล / เสื้อคอปก', hint: 'ชื่อเสื้อยืดมีปกคอหรือกีฬาขี่ม้า' },
                     { word: 'LOP', row: 1, col: 0, dir: 'V', meaning: 'ตัดแต่งกิ่ง', hint: 'การตัดกิ่งไม้ส่วนเกินออก' }
                 ],
-                bonus: ['POP']
+                bonus: []
             },
             {
                 id: 'EN-09', lang: 'en', difficulty: 2, category: 'ข้อมูลและซอฟต์แวร์', indicator: 'ว 4.2 ป.5/4',
@@ -724,7 +788,7 @@
                 id: 'EN-14', lang: 'en', difficulty: 2, category: 'การเขียนโปรแกรม Scratch', indicator: 'ว 4.2 ป.5/2',
                 letters: ['T','I','M','E'],
                 words: [
-                    { word: 'TIME', row: 0, col: 0, dir: 'H', meaning: 'เวลา', hint: 'ใช้จับเวลาในเกมด้วยตัวแปรหรือ Timer' },
+                    { word: 'TIME', row: 0, col: 0, dir: 'H', meaning: 'เวลา', hint: 'สิ่งที่นาฬิกาใช้บอกเรา' },
                     { word: 'ITEM', row: 0, col: 1, dir: 'V', meaning: 'ไอเทม / สิ่งของ', hint: 'สิ่งของหรือรางวัลที่เก็บได้ในเกม' },
                     { word: 'MET', row: 3, col: 1, dir: 'H', meaning: 'ได้พบกัน (อดีต)', hint: 'กริยาช่อง 2 ของคำว่า Meet' },
                     { word: 'TIE', row: 3, col: 3, dir: 'V', meaning: 'เนกไท / ผูกเชือก', hint: 'การผูกเชือกรองเท้าหรือเนกไท' }
@@ -732,7 +796,7 @@
                 bonus: ['EMIT', 'MITE']
             },
             {
-                id: 'EN-15', lang: 'en', difficulty: 2, category: 'อินเทอร์เน็ตและปลอดภัย', indicator: 'ว 4.2 ป.5/3',
+                id: 'EN-15', lang: 'en', difficulty: 2, category: 'อินเทอร์เน็ตและเครือข่าย', indicator: 'ว 4.2 ป.5/3',
                 letters: ['L','I','N','K'],
                 words: [
                     { word: 'LINK', row: 1, col: 0, dir: 'H', meaning: 'ลิงก์เชื่อมโยง', hint: 'จุดคลิกเพื่อเปิดไปยังหน้าเว็บไซต์อื่น' },
@@ -750,7 +814,7 @@
                     { word: 'MUSE', row: 2, col: 0, dir: 'V', meaning: 'แรงบันดาลใจ', hint: 'สิ่งที่จุดประกายความคิดสร้างสรรค์' },
                     { word: 'SUM', row: 4, col: 0, dir: 'H', meaning: 'ผลรวม (สูตร Excel)', hint: 'คำสั่งหาผลบวกรวมตัวเลขในตารางทำงาน' }
                 ],
-                bonus: ['SUE', 'EMU']
+                bonus: ['SUE', 'EMU', 'SOME']
             },
             {
                 id: 'EN-17', lang: 'en', difficulty: 3, category: 'อินเทอร์เน็ตและคลาวด์', indicator: 'ว 4.2 ป.5/3',
@@ -811,7 +875,7 @@
                 id: 'EN-22', lang: 'en', difficulty: 3, category: 'เทคโนโลยีอัจฉริยะ', indicator: 'ว 4.2 ป.5/1',
                 letters: ['S','M','A','R','T'],
                 words: [
-                    { word: 'SMART', row: 0, col: 0, dir: 'H', meaning: 'ฉลาด / อัจฉริยะ', hint: 'คำนำหน้าอุปกรณ์สมัยใหม่ เช่น Smart Phone' },
+                    { word: 'SMART', row: 0, col: 0, dir: 'H', meaning: 'ฉลาด / อัจฉริยะ', hint: 'คนที่เรียนรู้ไวและคิดเก่ง' },
                     { word: 'STAR', row: 0, col: 0, dir: 'V', meaning: 'ดวงดาว', hint: 'ดาวบนท้องฟ้าหรือดาวรางวัล' },
                     { word: 'ARM', row: 2, col: 0, dir: 'H', meaning: 'แขน', hint: 'อวัยวะเชื่อมต่อระหว่างไหล่กับมือ' },
                     { word: 'TAR', row: 0, col: 4, dir: 'V', meaning: 'ยางมะตอย', hint: 'วัสดุสีดำสำหรับทำถนน' }
@@ -824,7 +888,7 @@
                 words: [
                     { word: 'ROBOT', row: 0, col: 0, dir: 'H', meaning: 'หุ่นยนต์', hint: 'เครื่องจักรอัตโนมัติที่ทำงานตามโปรแกรม' },
                     { word: 'ROOT', row: 0, col: 0, dir: 'V', meaning: 'รากไม้ / รากฐาน', hint: 'ส่วนของพืชที่อยู่ใต้ดินดูดซึมน้ำ' },
-                    { word: 'BOOT', row: 0, col: 2, dir: 'V', meaning: 'เปิดเครื่อง / รองเท้าบูต', hint: 'การเริ่มเปิดระบบคอมพิวเตอร์ (Boot)' },
+                    { word: 'BOOT', row: 0, col: 2, dir: 'V', meaning: 'เปิดเครื่อง / รองเท้าบูต', hint: 'การเริ่มเปิดระบบคอมพิวเตอร์' },
                     { word: 'TOO', row: 3, col: 2, dir: 'H', meaning: 'ด้วย / เกินไป', hint: 'คำว่า "เช่นกัน" เช่น Me too' }
                 ],
                 bonus: ['ROT', 'ORB', 'BOO']
@@ -926,11 +990,11 @@
                 id: 'TH-02', lang: 'th', difficulty: 1, category: 'การทำงานและกิจกรรม', indicator: 'ว 4.2 ป.5/1',
                 letters: ['ก','า','ร'],
                 words: [
-                    { word: 'การ', row: 0, col: 0, dir: 'H', meaning: 'งาน / กิจกรรม', hint: 'คำนำหน้ากริยา เช่น การบ้าน การเรียน' },
-                    { word: 'กา', row: 0, col: 0, dir: 'V', meaning: 'นกกา / กาน้ำ', hint: 'นกตัวสีดำ ร้องกาๆ' },
+                    { word: 'การ', row: 0, col: 0, dir: 'H', meaning: 'งาน / กิจกรรม', hint: 'คำที่เติมหน้ากริยาให้เป็นคำนาม' },
+                    { word: 'กา', row: 0, col: 0, dir: 'V', meaning: 'นกกา / กาน้ำ', hint: 'นกตัวสีดำ ร้องเสียงดัง' },
                     { word: 'รา', row: 0, col: 2, dir: 'V', meaning: 'เชื้อรา', hint: 'สิ่งมีชีวิตเล็กๆ ที่ขึ้นบนขนมปังเก่า' }
                 ],
-                bonus: []
+                bonus: ['ราก']
             },
             {
                 id: 'TH-03', lang: 'th', difficulty: 1, category: 'การวัดและสุขภาพ', indicator: 'ว 4.2 ป.5/4',
@@ -946,8 +1010,8 @@
                 id: 'TH-04', lang: 'th', difficulty: 2, category: 'สัตว์และธรรมชาติ', indicator: 'ว 4.2 ป.5/4',
                 letters: ['ก','า','ร','น'],
                 words: [
-                    { word: 'การ', row: 0, col: 0, dir: 'H', meaning: 'งาน / กิจกรรม', hint: 'เช่น การบ้าน การเขียนโปรแกรม' },
-                    { word: 'กาน', row: 0, col: 0, dir: 'V', meaning: 'กาน้ำ / ตัดกิ่ง', hint: 'การตัดแต่งกิ่งไม้' },
+                    { word: 'การ', row: 0, col: 0, dir: 'H', meaning: 'งาน / กิจกรรม', hint: 'คำที่เติมหน้ากริยาให้เป็นคำนาม' },
+                    { word: 'กาน', row: 0, col: 0, dir: 'V', meaning: 'ตัดกิ่ง', hint: 'การตัดแต่งกิ่งไม้' },
                     { word: 'นาก', row: 2, col: 0, dir: 'H', meaning: 'ตัวนาก', hint: 'สัตว์เลี้ยงลูกด้วยนมว่ายน้ำเก่ง ชอบกินปลา' }
                 ],
                 bonus: ['ราน', 'กา', 'นา', 'รา']
@@ -1060,7 +1124,7 @@
             },
             {
                 id: 'TH-15', lang: 'th', difficulty: 4, category: 'การเขียนโปรแกรม', indicator: 'ว 4.2 ป.5/2',
-                letters: ['โ','ป','ร','แ','ก','ม'],
+                letters: ['โ','ป','ร','แ','ก','ร','ม'],
                 words: [
                     { word: 'โปรแกรม', row: 0, col: 0, dir: 'H', meaning: 'ชุดคำสั่งคอมพิวเตอร์', hint: 'ซอฟต์แวร์หรือชุดคำสั่งที่เขียนขึ้นให้คอมพิวเตอร์ทำงาน' },
                     { word: 'ปม', row: 0, col: 1, dir: 'V', meaning: 'ปมเชือก / ปัญหา', hint: 'เงื่อนที่ผูกกันแน่นต้องค่อยๆ แก้' },
@@ -1069,27 +1133,6 @@
                 bonus: []
             }
         ];
-
-        /**
-         * ตัวตรวจสอบความถูกต้องของพิกัดตารางอักษรไขว้ทุกด่านอัตโนมัติ (Runtime Grid Validator)
-         */
-        function validateAllLevels() {
-            LEVELS_DB.forEach(lvl => {
-                const map = new Map();
-                lvl.words.forEach(w => {
-                    const chars = Array.from(w.word);
-                    chars.forEach((ch, idx) => {
-                        const r = w.dir === 'H' ? w.row : w.row + idx;
-                        const c = w.dir === 'H' ? w.col + idx : w.col;
-                        const key = `${r},${c}`;
-                        if (map.has(key) && map.get(key) !== ch) {
-                            console.warn(`Grid mismatch in ${lvl.id} at (${key}): ${map.get(key)} vs ${ch}`);
-                        }
-                        map.set(key, ch);
-                    });
-                });
-            });
-        }
 
         /**
          * 2. ระบบเสียงสังเคราะห์ Web Audio API (Marimba/Chime ไล่เสียงสูงขึ้นตามตัวอักษร)
@@ -1207,426 +1250,485 @@
             }
         };
 
-        /**
-         * 4. สถานะเกม (Game State) & LocalStorage
-         */
-        const STORAGE_KEY = 'word_link_p5_v1';
+        /* ========== 4. ข้อมูลผู้เล่น (แยกไทย / อังกฤษ) ========== */
+        const STORAGE_KEY = 'word_link_p5_v2';
         const SCALES = [0.88, 1.0, 1.12];
+        const LANG_NAME = { en: 'อังกฤษ', th: 'ไทย' };
+        const RULES = { en: /^[A-Z]{3,6}$/, th: /^[ก-ฮะาเแโใไ]{2,6}$/ };
+        const $ = id => document.getElementById(id);
+
+        const emptyLang = () => ({ learned: {}, cleared: [], custom: [], hidden: [], bonusFound: [], current: null });
+        let save = { lang: 'en', theme: 'arcade', scaleIdx: 1, coins: 150, chest: 0, en: emptyLang(), th: emptyLang() };
 
         const state = {
-            lang: 'en',
-            theme: 'arcade', // 'arcade' | 'cafe'
-            scaleIdx: 1,
-            coins: 150,
-            bonusChestCount: 0, // 0..3
-            clearedLevelIds: new Set(),
-            totalWordsMastered: 0,
-            randomQueue: [],
-
-            currentLevel: null,
-            wheelLetters: [], // [{ idx, char, x, y }]
-            solvedWords: new Set(),
-            hintedCells: new Set(), // "r,c"
-            foundBonusWords: new Set(),
-            focusedWordIndex: 0,
-
-            // สถานะการเชื่อมตัวอักษร (รองรับทั้ง Drag และ Click)
-            selectedNodeIndices: [],
-            isDragging: false,
-            dragMoved: false,
-            clickModeActive: false,
-            pointerPos: { x: 0, y: 0 }
+            lang: 'en', currentLevel: null, review: false, wheelLetters: [],
+            solvedWords: new Set(), hintedCells: new Set(), focusedWordIndex: 0,
+            selectedNodeIndices: [], isDragging: false, dragMoved: false, clickModeActive: false,
+            pointerPos: { x: 0, y: 0 }, cleared: false, manageLang: 'en'
         };
+        let shakeTimer = null, clearTimer = null;
+        const P = (lang = state.lang) => save[lang];
 
         function loadSave() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
-                    const d = JSON.parse(raw);
-                    if (typeof d.coins === 'number') state.coins = d.coins;
-                    if (typeof d.bonusChestCount === 'number') state.bonusChestCount = d.bonusChestCount;
-                    if (Array.isArray(d.clearedLevelIds)) state.clearedLevelIds = new Set(d.clearedLevelIds);
-                    if (typeof d.totalWordsMastered === 'number') state.totalWordsMastered = d.totalWordsMastered;
-                    if (d.theme === 'cafe' || d.theme === 'arcade') state.theme = d.theme;
-                    if (typeof d.scaleIdx === 'number') state.scaleIdx = d.scaleIdx;
+                    mergeSave(JSON.parse(raw));
+                } else {
+                    // ย้ายข้อมูลจากเกมรุ่นเดิม
+                    const old = JSON.parse(localStorage.getItem('word_link_p5_v1') || 'null');
+                    if (old) {
+                        if (typeof old.coins === 'number') save.coins = old.coins;
+                        if (old.theme) save.theme = old.theme;
+                        if (typeof old.scaleIdx === 'number') save.scaleIdx = old.scaleIdx;
+                        (old.clearedLevelIds || []).forEach(id => {
+                            const l = LEVELS_DB.find(x => x.id === id);
+                            if (!l) return;
+                            save[l.lang].cleared.push(id);
+                            l.words.forEach(w => save[l.lang].learned[w.word] = { meaning: w.meaning, review: false });
+                        });
+                    }
                 }
             } catch (e) {}
-            applyTheme(state.theme);
-            applyScale(state.scaleIdx);
-            updateTopCounters();
         }
 
-        function saveProgress() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    coins: state.coins,
-                    bonusChestCount: state.bonusChestCount,
-                    clearedLevelIds: Array.from(state.clearedLevelIds),
-                    totalWordsMastered: state.totalWordsMastered,
-                    theme: state.theme,
-                    scaleIdx: state.scaleIdx
-                }));
-            } catch (e) {}
-            updateTopCounters();
-        }
-
-        function applyTheme(theme) {
-            state.theme = theme;
-            document.body.classList.toggle('theme-cafe', theme === 'cafe');
-            document.getElementById('themeIcon').textContent = theme === 'cafe' ? '🏫' : '☕';
-        }
-
-        function applyScale(idx) {
-            state.scaleIdx = Math.max(0, Math.min(SCALES.length - 1, idx));
-            document.documentElement.style.setProperty('--scale', SCALES[state.scaleIdx]);
-            document.querySelectorAll('.scale-btn').forEach(btn => {
-                const bIdx = Number(btn.dataset.scale);
-                btn.className = bIdx === state.scaleIdx
-                    ? 'scale-btn px-1.5 py-0.5 rounded-lg text-xs font-extrabold bg-blue-600 text-white cursor-pointer'
-                    : 'scale-btn px-1.5 py-0.5 rounded-lg text-xs font-extrabold text-slate-600 cursor-pointer';
+        function mergeSave(d) {
+            if (!d || typeof d !== 'object') return;
+            ['theme', 'lang'].forEach(k => { if (typeof d[k] === 'string') save[k] = d[k]; });
+            ['scaleIdx', 'coins', 'chest'].forEach(k => { if (Number.isFinite(d[k])) save[k] = d[k]; });
+            if (save.lang !== 'th') save.lang = 'en';
+            ['en', 'th'].forEach(g => {
+                const s = d[g] || {}, t = emptyLang();
+                if (s.learned && typeof s.learned === 'object') t.learned = s.learned;
+                ['cleared', 'custom', 'hidden', 'bonusFound'].forEach(k => { if (Array.isArray(s[k])) t[k] = s[k]; });
+                t.custom = t.custom.filter(w => w && RULES[g].test(w.word) && w.meaning && w.hint);
+                t.current = s.current || null;
+                save[g] = t;
             });
-            if (state.currentLevel) renderWheel();
         }
 
-        function updateTopCounters() {
-            document.getElementById('coinsText').textContent = state.coins;
-            document.getElementById('bonusChestText').textContent = `${state.bonusChestCount}/3`;
-            const hintCostEl = document.getElementById('hintCostLabel');
-            if (hintCostEl) {
-                hintCostEl.textContent = state.coins >= 25 ? 'ใช้ 25 🪙' : 'เติมฟรี +50 🪙';
+        function persist() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+            } catch (e) {
+                setFeedback('⚠️ เบราว์เซอร์นี้บันทึกข้อมูลไม่ได้', 'warn');
+            }
+            updateTopCounters();
+        }
+
+        function saveCurrent() {
+            P().current = (state.cleared || !state.currentLevel) ? null : {
+                level: state.currentLevel, review: state.review,
+                solved: [...state.solvedWords], hinted: [...state.hintedCells]
+            };
+            persist();
+        }
+
+        /* ========== 5. คลังคำ และตัวสร้างด่านอัตโนมัติ ========== */
+        function allWords(lang) {
+            const map = new Map();
+            LEVELS_DB.filter(l => l.lang === lang).forEach(l => l.words.forEach(w => {
+                if (!map.has(w.word)) map.set(w.word, { word: w.word, meaning: w.meaning, hint: w.hint, category: l.category, custom: false });
+            }));
+            save[lang].custom.forEach(w => map.set(w.word, { ...w, custom: true }));
+            return [...map.values()];
+        }
+        const activeWords = lang => allWords(lang).filter(w => !save[lang].hidden.includes(w.word));
+        const newWords = lang => activeWords(lang).filter(w => !save[lang].learned[w.word]);
+
+        const shuffled = a => {
+            const b = [...a];
+            for (let i = b.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [b[i], b[j]] = [b[j], b[i]];
+            }
+            return b;
+        };
+        const countChars = w => Array.from(w).reduce((m, c) => (m[c] = (m[c] || 0) + 1, m), {});
+        const canBuild = (word, letters) => {
+            const have = countChars(letters.join(''));
+            return Object.entries(countChars(word)).every(([c, n]) => (have[c] || 0) >= n);
+        };
+        const cellsOf = w => Array.from(w.word).map((ch, i) => ({
+            ch, r: w.row + (w.dir === 'V' ? i : 0), c: w.col + (w.dir === 'H' ? i : 0)
+        }));
+
+        // หาตำแหน่งวางคำให้ตัดกับคำเดิม โดยไม่ชิดกันจนเกิดคำแปลก
+        function tryPlace(placed, entry) {
+            const grid = new Map();
+            placed.forEach(p => cellsOf(p).forEach(x => {
+                const k = `${x.r},${x.c}`;
+                if (!grid.has(k)) grid.set(k, { ch: x.ch, dirs: [] });
+                grid.get(k).dirs.push(p.dir);
+            }));
+            const has = (r, c) => grid.has(`${r},${c}`);
+            const chars = Array.from(entry.word);
+            for (const p of shuffled(placed)) {
+                const dir = p.dir === 'H' ? 'V' : 'H';
+                const dr = dir === 'V' ? 1 : 0, dc = dir === 'H' ? 1 : 0;
+                for (const x of cellsOf(p)) {
+                    for (let i = 0; i < chars.length; i++) {
+                        if (chars[i] !== x.ch) continue;
+                        const cand = { ...entry, dir, row: x.r - dr * i, col: x.c - dc * i };
+                        const cells = cellsOf(cand);
+                        const end = cells[cells.length - 1];
+                        if (has(cand.row - dr, cand.col - dc) || has(end.r + dr, end.c + dc)) continue;
+                        const ok = cells.every(y => {
+                            const g = grid.get(`${y.r},${y.c}`);
+                            if (g) return g.ch === y.ch && !g.dirs.includes(dir);
+                            return !has(y.r + dc, y.c + dr) && !has(y.r - dc, y.c - dr);
+                        });
+                        if (!ok) continue;
+                        const all = [...placed, cand].flatMap(cellsOf);
+                        const rs = all.map(y => y.r), cs = all.map(y => y.c);
+                        if (Math.max(...rs) - Math.min(...rs) > 7 || Math.max(...cs) - Math.min(...cs) > 6) continue;
+                        return cand;
+                    }
+                }
+            }
+            return null;
+        }
+
+        function buildLevel(lang, targets) {
+            let best = null;
+            const pool = activeWords(lang);
+            // คำที่ครูเพิ่มจะถูกเลือกก่อน
+            const custom = targets.filter(w => w.custom);
+            const seeds = shuffled(custom.length ? custom : targets).slice(0, 30);
+            for (const seed of seeds) {
+                let placed = [{ ...seed, row: 0, col: 0, dir: 'H' }];
+                let letters = Array.from(seed.word);
+                const limit = Math.max(6, letters.length);
+                const others = shuffled(targets.filter(w => w.word !== seed.word))
+                    .map(w => {
+                        const have = countChars(letters.join(''));
+                        const extra = Object.entries(countChars(w.word)).reduce((s, [c, n]) => s + Math.max(0, n - (have[c] || 0)), 0);
+                        return { w, extra };
+                    }).sort((a, b) => a.extra - b.extra);
+                for (const { w } of others) {
+                    if (placed.length >= 4) break;
+                    const have = countChars(letters.join(''));
+                    const add = [];
+                    Object.entries(countChars(w.word)).forEach(([c, n]) => {
+                        for (let i = have[c] || 0; i < n; i++) add.push(c);
+                    });
+                    if (letters.length + add.length > limit) continue;
+                    const cand = tryPlace(placed, w);
+                    if (!cand) continue;
+                    placed.push(cand);
+                    letters = letters.concat(add);
+                }
+                if (!best || placed.length > best.placed.length) best = { placed, letters };
+                if (best.placed.length >= 3) break;
+            }
+            if (!best) return null;
+            const minR = Math.min(...best.placed.map(p => p.row)), minC = Math.min(...best.placed.map(p => p.col));
+            const words = best.placed.map(p => ({ word: p.word, meaning: p.meaning, hint: p.hint, dir: p.dir, row: p.row - minR, col: p.col - minC }));
+            const n = best.letters.length;
+            return {
+                id: `GEN-${Date.now()}`, lang, difficulty: Math.max(1, Math.min(4, n - 2)),
+                category: best.placed[0].category || 'คำศัพท์ทั่วไป', indicator: 'คำศัพท์เสริม',
+                letters: shuffled(best.letters), words,
+                bonus: pool.map(w => w.word).filter(w => !words.some(x => x.word === w) && canBuild(w, best.letters))
+            };
+        }
+
+        // ด่านสำเร็จรูปที่ยังใช้ได้: ไม่มีคำที่เรียนแล้ว และไม่มีคำที่ถูกลบ
+        function usableLevels(lang, review = false) {
+            const s = save[lang];
+            return LEVELS_DB.filter(l => l.lang === lang && l.words.every(w =>
+                !s.hidden.includes(w.word) && (review || !s.learned[w.word])));
+        }
+
+        function goNext(random = false) {
+            const lang = state.lang;
+            const targets = newWords(lang);
+            const prevId = state.currentLevel?.id;
+            let level = null, review = false;
+            if (targets.length) {
+                const ready = usableLevels(lang).filter(l => l.id !== prevId);
+                if (!targets.some(w => w.custom) && ready.length) {
+                    level = random ? shuffled(ready)[0] : ready[0];
+                } else {
+                    level = buildLevel(lang, targets);
+                }
+            } else {
+                const pool = activeWords(lang);
+                if (pool.length) {
+                    review = true;
+                    level = buildLevel(lang, pool);
+                }
+            }
+            if (!level) return showEmpty();
+            loadLevel(level, { review });
+        }
+
+        function startLanguage(lang) {
+            state.lang = save.lang = lang;
+            state.currentLevel = null;
+            ['en', 'th'].forEach(g => {
+                const b = g === 'en' ? $('btnLangEN') : $('btnLangTH');
+                b.className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold transition cursor-pointer ' +
+                    (g === lang ? 'bg-blue-600 text-white' : 'text-slate-600 hover:text-blue-900');
+            });
+            const cur = save[lang].current;
+            if (cur && cur.level && cur.level.words.every(w =>
+                !save[lang].hidden.includes(w.word) && (cur.review || !save[lang].learned[w.word]))) {
+                loadLevel(cur.level, cur);
+            } else {
+                goNext();
             }
         }
 
-        /**
-         * 5. โหลดด่านและสร้างตารางอักษรไขว้
-         */
-        function getLangLevels() {
-            return LEVELS_DB.filter(l => l.lang === state.lang);
-        }
-
-        function populateLevelDropdown() {
-            const select = document.getElementById('levelSelect');
-            const levels = getLangLevels();
-            select.innerHTML = '';
-            levels.forEach((lvl, i) => {
-                const opt = document.createElement('option');
-                opt.value = lvl.id;
-                const clearedMark = state.clearedLevelIds.has(lvl.id) ? '✓ ' : '';
-                opt.textContent = `${clearedMark}ด่าน ${i + 1}: ${lvl.category} (${lvl.letters.length} ตัว)`;
-                select.appendChild(opt);
+        function loadLevel(level, opts = {}) {
+            clearTimeout(clearTimer);
+            clearTimeout(shakeTimer);
+            Object.assign(state, {
+                currentLevel: level, review: !!opts.review, cleared: false,
+                solvedWords: new Set(opts.solved || []), hintedCells: new Set(opts.hinted || []),
+                selectedNodeIndices: [], isDragging: false, clickModeActive: false, focusedWordIndex: 0
             });
-            if (state.currentLevel) select.value = state.currentLevel.id;
-        }
-
-        function loadLevel(levelObj) {
-            state.currentLevel = levelObj;
-            state.solvedWords.clear();
-            state.hintedCells.clear();
-            state.foundBonusWords.clear();
-            state.selectedNodeIndices = [];
-            state.isDragging = false;
-            state.clickModeActive = false;
-            state.focusedWordIndex = 0;
-
-            // เตรียมตัวอักษรบนวงล้อ
-            state.wheelLetters = levelObj.letters.map((ch, i) => ({ idx: i, char: ch, x: 0, y: 0 }));
-
-            document.getElementById('levelClearModal').classList.add('hidden');
+            state.wheelLetters = level.letters.map((ch, i) => ({ idx: i, char: ch, x: 0, y: 0 }));
+            $('levelClearModal').classList.add('hidden');
             populateLevelDropdown();
-
-            const langLevels = getLangLevels();
-            const levelNum = langLevels.findIndex(l => l.id === levelObj.id) + 1;
-            document.getElementById('levelBadge').textContent = `ด่านที่ ${levelNum}`;
-            document.getElementById('diffBadge').textContent = DIFF_LABELS[levelObj.difficulty] || '';
-            document.getElementById('catBadge').textContent = `📚 ${levelObj.category}`;
-            document.getElementById('indBadge').textContent = levelObj.indicator;
-
-            setFeedback('ลากเส้นเชื่อมตัวอักษร หรือคลิกทีละตัวแล้วกดส่งคำ!', 'neutral');
+            $('levelBadge').textContent = state.review ? '🔁 โหมดทบทวน' : `${LANG_NAME[state.lang]} • ด่านที่ ${P().cleared.length + 1}`;
+            $('diffBadge').textContent = DIFF_LABELS[level.difficulty].replace(/\(.*\)/, `(${level.letters.length} อักษร)`);
+            $('catBadge').textContent = `📚 ${level.category}`;
+            $('indBadge').textContent = level.indicator;
+            setFeedback(state.review ? 'เรียนครบทุกคำแล้ว นี่คือการทบทวนคำเดิม' : 'ลากเส้นเชื่อมตัวอักษร หรือคลิกทีละตัวแล้วกดส่งคำ!', 'neutral');
             updatePreviewPill();
             renderCrossword();
             renderWheel();
             renderDiscoveredBar();
             updateActiveHintBanner();
+            saveCurrent();
         }
 
+        function showEmpty() {
+            state.currentLevel = null;
+            state.wheelLetters = [];
+            state.selectedNodeIndices = [];
+            $('crosswordGrid').innerHTML = '';
+            $('wheelNodesLayer').innerHTML = '';
+            $('wheelLine').setAttribute('points', '');
+            $('levelClearModal').classList.add('hidden');
+            $('levelSelect').innerHTML = '';
+            ['levelBadge', 'diffBadge', 'catBadge', 'indBadge'].forEach(id => $(id).textContent = '—');
+            $('activeHintText').textContent = 'ยังไม่มีคำให้เล่น';
+            $('wordsProgressBadge').textContent = '0 คำ';
+            setFeedback('กด ✏️ จัดการคำ เพื่อเพิ่มหรือกู้คืนคำ', 'warn');
+        }
+
+        function populateLevelDropdown() {
+            const select = $('levelSelect');
+            select.innerHTML = '';
+            const add = (value, text) => {
+                const o = document.createElement('option');
+                o.value = value;
+                o.textContent = text;
+                select.appendChild(o);
+            };
+            const list = usableLevels(state.lang);
+            const cur = state.currentLevel;
+            if (cur && !list.some(l => l.id === cur.id)) add(cur.id, `ด่านปัจจุบัน: ${cur.category}`);
+            list.forEach(l => add(l.id, `${l.id}: ${l.category} (${l.letters.length} ตัว)`));
+            add('AUTO', '✨ สร้างด่านใหม่จากคลังคำ');
+            if (cur) select.value = cur.id;
+        }
+
+        /* ========== 6. ตาราง คำใบ้ และวงล้อ ========== */
         function updateActiveHintBanner() {
             const words = state.currentLevel.words;
-            // ถ้าคำที่เลือกถูกเฉลยแล้ว ให้เลื่อนไปยังคำที่ยังไม่เฉลยตัวแรก
             if (state.solvedWords.has(words[state.focusedWordIndex]?.word)) {
-                const nextIdx = words.findIndex(w => !state.solvedWords.has(w.word));
-                if (nextIdx !== -1) state.focusedWordIndex = nextIdx;
+                const next = words.findIndex(w => !state.solvedWords.has(w.word));
+                if (next !== -1) state.focusedWordIndex = next;
             }
-            const target = words[state.focusedWordIndex];
-            if (!target) return;
-            const dirLabel = target.dir === 'H' ? 'แนวนอน' : 'แนวตั้ง';
-            document.getElementById('activeHintText').textContent = `[${dirLabel} ${Array.from(target.word).length} ตัว] ${target.hint}`;
+            const t = words[state.focusedWordIndex];
+            $('activeHintText').textContent = `[${t.dir === 'H' ? 'แนวนอน' : 'แนวตั้ง'} ${Array.from(t.word).length} ตัว] ${t.hint}`;
         }
 
-        function renderCrossword(justSolvedWord = null, justHintedKey = null) {
-            const gridEl = document.getElementById('crosswordGrid');
-            const lvl = state.currentLevel;
+        function cellMapOf(level) {
+            const map = new Map();
+            level.words.forEach((w, i) => cellsOf(w).forEach(x => {
+                const k = `${x.r},${x.c}`;
+                if (!map.has(k)) map.set(k, { char: x.ch, r: x.r, c: x.c, wordIndices: [] });
+                map.get(k).wordIndices.push(i);
+            }));
+            return map;
+        }
+        const isVisible = (key, cell) => state.hintedCells.has(key) ||
+            cell.wordIndices.some(i => state.solvedWords.has(state.currentLevel.words[i].word));
 
-            // คำนวณขนาดกรอบตาราง (bounding box)
-            let maxR = 0, maxC = 0;
-            const cellMap = new Map(); // "r,c" -> { char, wordIndices: [] }
-
-            lvl.words.forEach((w, wIdx) => {
-                Array.from(w.word).forEach((ch, i) => {
-                    const r = w.dir === 'H' ? w.row : w.row + i;
-                    const c = w.dir === 'H' ? w.col + i : w.col;
-                    if (r > maxR) maxR = r;
-                    if (c > maxC) maxC = c;
-                    const key = `${r},${c}`;
-                    if (!cellMap.has(key)) cellMap.set(key, { char: ch, wordIndices: [] });
-                    cellMap.get(key).wordIndices.push(wIdx);
-                });
-            });
-
-            const rows = maxR + 1;
-            const cols = maxC + 1;
-            const isCompact = rows >= 6 || cols >= 6;
-
-            gridEl.style.gridTemplateColumns = `repeat(${cols}, auto)`;
-            gridEl.innerHTML = '';
-
+        function renderCrossword(justSolved = null, justHinted = null) {
+            const el = $('crosswordGrid'), lvl = state.currentLevel, map = cellMapOf(lvl);
+            const rows = Math.max(...[...map.values()].map(x => x.r)) + 1;
+            const cols = Math.max(...[...map.values()].map(x => x.c)) + 1;
+            el.style.gridTemplateColumns = `repeat(${cols}, auto)`;
+            el.innerHTML = '';
             for (let r = 0; r < rows; r++) {
                 for (let c = 0; c < cols; c++) {
-                    const key = `${r},${c}`;
-                    const cell = cellMap.get(key);
-                    if (!cell) {
-                        const empty = document.createElement('div');
-                        gridEl.appendChild(empty);
-                        continue;
-                    }
-
+                    const key = `${r},${c}`, cell = map.get(key);
                     const tile = document.createElement('div');
-                    const isSolved = cell.wordIndices.some(idx => state.solvedWords.has(lvl.words[idx].word));
-                    const isHinted = state.hintedCells.has(key);
-                    const isFocused = cell.wordIndices.includes(state.focusedWordIndex) && !isSolved;
-
-                    let cls = `cw-tile font-display ${isCompact ? 'compact-tile' : ''}`;
-                    if (isSolved) {
+                    el.appendChild(tile);
+                    if (!cell) continue;
+                    const solved = cell.wordIndices.some(i => state.solvedWords.has(lvl.words[i].word));
+                    const hinted = state.hintedCells.has(key);
+                    let cls = 'cw-tile font-display';
+                    if (rows >= 6 || cols >= 6) cls += ' compact-tile';
+                    if (solved) {
                         cls += ' solved';
-                        if (justSolvedWord && cell.wordIndices.some(idx => lvl.words[idx].word === justSolvedWord)) {
-                            cls += ' anim-flip';
-                        }
-                    } else if (isHinted) {
+                        if (cell.wordIndices.some(i => lvl.words[i].word === justSolved)) cls += ' anim-flip';
+                    } else if (hinted) {
                         cls += ' hinted';
-                        if (key === justHintedKey) cls += ' anim-flip';
+                        if (key === justHinted) cls += ' anim-flip';
+                    } else if (cell.wordIndices.includes(state.focusedWordIndex)) {
+                        cls += ' focused-word';
                     }
-                    if (isFocused) cls += ' focused-word';
-
                     tile.className = cls;
-                    tile.textContent = (isSolved || isHinted) ? cell.char : '';
-
-                    // คลิกช่องเพื่อเลือกดูคำใบ้ของคำนั้น (สลับแนวนอน/แนวตั้งถ้าเป็นจุดตัด)
+                    tile.textContent = (solved || hinted) ? cell.char : '';
                     tile.addEventListener('click', () => {
-                        const unsolvedIndices = cell.wordIndices.filter(idx => !state.solvedWords.has(lvl.words[idx].word));
-                        if (unsolvedIndices.length === 0) return;
-                        if (unsolvedIndices.length > 1 && unsolvedIndices.includes(state.focusedWordIndex)) {
-                            const curPos = unsolvedIndices.indexOf(state.focusedWordIndex);
-                            state.focusedWordIndex = unsolvedIndices[(curPos + 1) % unsolvedIndices.length];
-                        } else {
-                            state.focusedWordIndex = unsolvedIndices[0];
-                        }
+                        const open = cell.wordIndices.filter(i => !state.solvedWords.has(lvl.words[i].word));
+                        if (!open.length) return;
+                        const pos = open.indexOf(state.focusedWordIndex);
+                        state.focusedWordIndex = open[(pos + 1) % open.length];
                         sfx.selectNote(0);
                         updateActiveHintBanner();
                         renderCrossword();
                     });
-
-                    gridEl.appendChild(tile);
                 }
             }
+            $('wordsProgressBadge').textContent = `ค้นพบแล้ว ${state.solvedWords.size}/${lvl.words.length} คำ`;
+        }
 
-            document.getElementById('wordsProgressBadge').textContent = `ค้นพบแล้ว ${state.solvedWords.size}/${lvl.words.length} คำ`;
+        // สร้างองค์ประกอบด้วย textContent เพื่อไม่ให้ข้อความที่ผู้ใช้พิมพ์ถูกรันเป็นโค้ด
+        function make(tag, cls, text) {
+            const e = document.createElement(tag);
+            if (cls) e.className = cls;
+            if (text !== undefined) e.textContent = text;
+            if (tag === 'button') e.type = 'button';
+            return e;
         }
 
         function renderDiscoveredBar() {
-            const bar = document.getElementById('discoveredWordsBar');
+            const bar = $('discoveredWordsBar');
             bar.innerHTML = '';
-            if (state.solvedWords.size === 0) {
-                bar.innerHTML = '<span class="text-xs opacity-50 italic">ลากเส้นเชื่อมตัวอักษรเพื่อค้นหาคำศัพท์แรก...</span>';
+            const found = state.currentLevel.words.filter(w => state.solvedWords.has(w.word));
+            if (!found.length) {
+                bar.appendChild(make('span', 'text-xs opacity-50 italic', 'ลากเส้นเชื่อมตัวอักษรเพื่อค้นหาคำศัพท์แรก...'));
                 return;
             }
-            state.currentLevel.words.forEach(w => {
-                if (!state.solvedWords.has(w.word)) return;
-                const pill = document.createElement('button');
-                pill.type = 'button';
-                pill.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold cursor-pointer transition';
-                pill.innerHTML = `<span class="font-display font-extrabold">${w.word}</span><span class="opacity-75">(${w.meaning})</span><span>🔊</span>`;
-                pill.addEventListener('click', () => speakWord(w.word, state.currentLevel.lang));
-                bar.appendChild(pill);
+            found.forEach(w => {
+                const b = make('button', 'shrink-0 px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-bold cursor-pointer', `${w.word} (${w.meaning}) 🔊`);
+                b.addEventListener('click', () => speakWord(w.word, state.lang));
+                bar.appendChild(b);
             });
         }
 
-        /**
-         * 6. วงล้อเชื่อมตัวอักษร (Drag-to-Connect + Click-to-Connect + SVG Line)
-         */
         function renderWheel() {
-            const wheel = document.getElementById('letterWheel');
-            const layer = document.getElementById('wheelNodesLayer');
+            const wheel = $('letterWheel'), layer = $('wheelNodesLayer');
             layer.innerHTML = '';
-
-            const rect = wheel.getBoundingClientRect();
-            const size = rect.width || 250;
-            const cx = size / 2;
-            const cy = size / 2;
-            const radius = size * 0.34;
+            const size = wheel.clientWidth || 250;
             const count = state.wheelLetters.length;
-
-            state.wheelLetters.forEach((item, posIndex) => {
-                const angle = (posIndex * (2 * Math.PI) / count) - Math.PI / 2;
-                const x = cx + radius * Math.cos(angle);
-                const y = cy + radius * Math.sin(angle);
-                item.x = x;
-                item.y = y;
-
-                const node = document.createElement('div');
-                node.className = 'wheel-node font-display';
-                if (state.selectedNodeIndices.includes(posIndex)) node.classList.add('selected');
-                node.style.left = `${x}px`;
-                node.style.top = `${y}px`;
-                node.textContent = item.char;
-                node.dataset.pos = posIndex;
-
-                node.addEventListener('pointerdown', (e) => {
-                    e.preventDefault();
-                    onNodePointerDown(posIndex, e);
-                });
-
+            state.wheelLetters.forEach((item, pos) => {
+                const a = pos * 2 * Math.PI / count - Math.PI / 2;
+                item.x = size / 2 + size * 0.36 * Math.cos(a);
+                item.y = size / 2 + size * 0.36 * Math.sin(a);
+                const node = make('div', 'wheel-node font-display' + (count > 6 ? ' small-node' : ''), item.char);
+                if (state.selectedNodeIndices.includes(pos)) node.classList.add('selected');
+                node.style.left = `${item.x}px`;
+                node.style.top = `${item.y}px`;
+                node.dataset.pos = pos;
+                node.addEventListener('pointerdown', e => { e.preventDefault(); onNodePointerDown(pos, e); });
                 layer.appendChild(node);
             });
-
             updateWheelLines();
         }
 
-        function onNodePointerDown(posIndex, e) {
-            sfx.init();
-            const wheelRect = document.getElementById('letterWheel').getBoundingClientRect();
-            state.pointerPos = { x: e.clientX - wheelRect.left, y: e.clientY - wheelRect.top };
+        function pointerInWheel(e) {
+            const w = $('letterWheel'), r = w.getBoundingClientRect();
+            return { x: e.clientX - r.left - w.clientLeft, y: e.clientY - r.top - w.clientTop };
+        }
 
-            // หากอยู่ในโหมดคลิกทีละตัวอยู่แล้ว
+        function onNodePointerDown(pos, e) {
+            sfx.init();
+            // ยกเลิกการล้างคำที่ค้างจากคำตอบก่อนหน้า
+            if (shakeTimer) {
+                clearTimeout(shakeTimer);
+                shakeTimer = null;
+                $('wordPreviewPill').classList.remove('anim-shake');
+                clearSelection();
+            }
+            if (e.target.releasePointerCapture && e.target.hasPointerCapture?.(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
+            state.pointerPos = pointerInWheel(e);
+            const sel = state.selectedNodeIndices;
             if (state.clickModeActive) {
-                const existingIdx = state.selectedNodeIndices.indexOf(posIndex);
-                if (existingIdx === -1) {
-                    state.selectedNodeIndices.push(posIndex);
-                    sfx.selectNote(state.selectedNodeIndices.length - 1);
-                } else if (existingIdx === state.selectedNodeIndices.length - 1) {
-                    state.selectedNodeIndices.pop();
-                    sfx.selectNote(Math.max(0, state.selectedNodeIndices.length - 1));
-                    if (state.selectedNodeIndices.length === 0) state.clickModeActive = false;
-                }
+                const at = sel.indexOf(pos);
+                if (at === -1) sel.push(pos);
+                else if (at === sel.length - 1) sel.pop();
+                if (!sel.length) state.clickModeActive = false;
+                sfx.selectNote(Math.max(0, sel.length - 1));
                 refreshWheelSelectionUI();
                 return;
             }
-
-            // เริ่มต้นลากเส้น (หรืออาจกลายเป็นคลิกถ้าไม่ได้ลากไปปุ่มอื่น)
             state.isDragging = true;
             state.dragMoved = false;
-            state.selectedNodeIndices = [posIndex];
+            state.selectedNodeIndices = [pos];
             sfx.selectNote(0);
             refreshWheelSelectionUI();
         }
 
         function onGlobalPointerMove(e) {
             if (!state.isDragging) return;
-            const wheel = document.getElementById('letterWheel');
-            const rect = wheel.getBoundingClientRect();
-            const px = e.clientX - rect.left;
-            const py = e.clientY - rect.top;
-            state.pointerPos = { x: px, y: py };
-
-            // ตรวจสอบว่าลากผ่านปุ่มไหน
-            const hitRadius = 30 * SCALES[state.scaleIdx];
-            state.wheelLetters.forEach((item, posIndex) => {
-                const dist = Math.hypot(px - item.x, py - item.y);
-                if (dist <= hitRadius) {
-                    const lastIdx = state.selectedNodeIndices[state.selectedNodeIndices.length - 1];
-                    const prevIdx = state.selectedNodeIndices[state.selectedNodeIndices.length - 2];
-
-                    if (posIndex === prevIdx) {
-                        // ลากย้อนกลับเพื่อยกเลิกตัวล่าสุด
-                        state.selectedNodeIndices.pop();
-                        sfx.selectNote(Math.max(0, state.selectedNodeIndices.length - 1));
-                        refreshWheelSelectionUI();
-                    } else if (!state.selectedNodeIndices.includes(posIndex) && posIndex !== lastIdx) {
-                        state.dragMoved = true;
-                        state.selectedNodeIndices.push(posIndex);
-                        sfx.selectNote(state.selectedNodeIndices.length - 1);
-                        refreshWheelSelectionUI();
-                    }
-                }
+            state.pointerPos = pointerInWheel(e);
+            const hit = 28 * SCALES[save.scaleIdx];
+            state.wheelLetters.forEach((item, pos) => {
+                if (Math.hypot(state.pointerPos.x - item.x, state.pointerPos.y - item.y) > hit) return;
+                const sel = state.selectedNodeIndices;
+                if (pos === sel[sel.length - 2]) sel.pop();
+                else if (!sel.includes(pos)) { sel.push(pos); state.dragMoved = true; }
+                else return;
+                sfx.selectNote(sel.length - 1);
+                refreshWheelSelectionUI();
             });
-
             updateWheelLines();
         }
 
         function onGlobalPointerUp() {
             if (!state.isDragging) return;
             state.isDragging = false;
-            document.getElementById('wheelLiveLine').classList.add('hidden');
-
-            if (state.dragMoved && state.selectedNodeIndices.length >= 2) {
-                // ลากเส้นเชื่อมเสร็จ -> ส่งคำทันที
-                submitSelectedWord();
-            } else if (!state.dragMoved && state.selectedNodeIndices.length === 1) {
-                // คลิกปุ่มเดียวโดยไม่ลาก -> เข้าสู่โหมดคลิกทีละตัว (Click-to-Connect)
+            if (state.dragMoved && state.selectedNodeIndices.length >= 2) submitSelectedWord();
+            else if (!state.dragMoved && state.selectedNodeIndices.length === 1) {
                 state.clickModeActive = true;
                 refreshWheelSelectionUI();
-            } else {
-                clearSelection();
-            }
+            } else clearSelection();
         }
 
         function refreshWheelSelectionUI() {
-            document.querySelectorAll('.wheel-node').forEach(node => {
-                const idx = Number(node.dataset.pos);
-                node.classList.toggle('selected', state.selectedNodeIndices.includes(idx));
-            });
+            document.querySelectorAll('.wheel-node').forEach(n => n.classList.toggle('selected', state.selectedNodeIndices.includes(Number(n.dataset.pos))));
             updateWheelLines();
             updatePreviewPill();
         }
 
         function updateWheelLines() {
-            const poly = document.getElementById('wheelLine');
-            const liveLine = document.getElementById('wheelLiveLine');
-            const pts = state.selectedNodeIndices.map(idx => {
-                const n = state.wheelLetters[idx];
-                return `${n.x},${n.y}`;
-            });
-            poly.setAttribute('points', pts.join(' '));
-
-            if (state.isDragging && state.selectedNodeIndices.length > 0) {
-                const last = state.wheelLetters[state.selectedNodeIndices[state.selectedNodeIndices.length - 1]];
-                liveLine.setAttribute('x1', last.x);
-                liveLine.setAttribute('y1', last.y);
-                liveLine.setAttribute('x2', state.pointerPos.x);
-                liveLine.setAttribute('y2', state.pointerPos.y);
-                liveLine.classList.remove('hidden');
-            } else {
-                liveLine.classList.add('hidden');
-            }
+            const live = $('wheelLiveLine');
+            const pts = state.selectedNodeIndices.map(i => state.wheelLetters[i]);
+            $('wheelLine').setAttribute('points', pts.map(p => `${p.x},${p.y}`).join(' '));
+            if (state.isDragging && pts.length) {
+                const last = pts[pts.length - 1];
+                [['x1', last.x], ['y1', last.y], ['x2', state.pointerPos.x], ['y2', state.pointerPos.y]].forEach(([k, v]) => live.setAttribute(k, v));
+                live.classList.remove('hidden');
+            } else live.classList.add('hidden');
         }
 
-        function updatePreviewPill() {
-            const pill = document.getElementById('wordPreviewPill');
-            const btnSubmit = document.getElementById('btnSubmitClick');
-            const btnClear = document.getElementById('btnClearClick');
+        const selectedText = () => state.selectedNodeIndices.map(i => state.wheelLetters[i].char).join('');
 
-            const str = state.selectedNodeIndices.map(i => state.wheelLetters[i].char).join('');
-            if (str.length > 0) {
-                pill.textContent = str;
-                pill.classList.remove('opacity-0', 'scale-90');
-                pill.classList.add('opacity-100', 'scale-100');
-                const showClickBtns = state.clickModeActive;
-                btnSubmit.classList.toggle('hidden', !showClickBtns);
-                btnClear.classList.toggle('hidden', !showClickBtns);
-            } else {
-                pill.classList.add('opacity-0', 'scale-90');
-                pill.classList.remove('opacity-100', 'scale-100');
-                btnSubmit.classList.add('hidden');
-                btnClear.classList.add('hidden');
-            }
+        function updatePreviewPill() {
+            const pill = $('wordPreviewPill'), str = selectedText();
+            if (str) pill.textContent = str;
+            pill.classList.toggle('opacity-0', !str);
+            pill.classList.toggle('scale-90', !str);
+            $('btnSubmitClick').classList.toggle('hidden', !(str && state.clickModeActive));
+            $('btnClearClick').classList.toggle('hidden', !(str && state.clickModeActive));
         }
 
         function clearSelection() {
@@ -1636,388 +1738,452 @@
             refreshWheelSelectionUI();
         }
 
-        /**
-         * 7. ตรวจคำตอบ (Submit Word)
-         */
+        /* ========== 7. ตรวจคำตอบ ผ่านด่าน และตัวช่วย ========== */
         function setFeedback(msg, type = 'neutral') {
-            const el = document.getElementById('feedbackBanner');
-            el.textContent = msg;
-            el.className = 'text-xs sm:text-sm font-extrabold text-center min-h-[20px] transition ';
-            if (type === 'success') el.className += 'text-emerald-600';
-            else if (type === 'bonus') el.className += 'text-purple-600';
-            else if (type === 'error') el.className += 'text-rose-600';
-            else if (type === 'warn') el.className += 'text-amber-600';
-            else el.className += 'opacity-80';
+            const colors = { success: 'text-emerald-600', bonus: 'text-purple-600', error: 'text-rose-600', warn: 'text-amber-600', neutral: 'opacity-80' };
+            $('feedbackBanner').textContent = msg;
+            $('feedbackBanner').className = 'text-xs sm:text-sm font-extrabold text-center min-h-[20px] ' + colors[type];
         }
 
-        function submitSelectedWord() {
-            const wordStr = state.selectedNodeIndices.map(i => state.wheelLetters[i].char).join('');
-            const pill = document.getElementById('wordPreviewPill');
-            const lvl = state.currentLevel;
-
-            if (wordStr.length < 2) {
-                clearSelection();
-                return;
-            }
-
-            // 1) ตรวจว่าตรงกับคำบนตารางหรือไม่
-            const matched = lvl.words.find(w => w.word === wordStr);
-            if (matched) {
-                if (state.solvedWords.has(wordStr)) {
-                    sfx.invalid();
-                    setFeedback(`คำว่า "${wordStr}" ค้นพบไปแล้วจ้า!`, 'warn');
-                    pill.classList.add('anim-shake');
-                    setTimeout(() => { pill.classList.remove('anim-shake'); clearSelection(); }, 350);
-                    return;
-                }
-
-                // ค้นพบคำใหม่สำเร็จ!
-                state.solvedWords.add(wordStr);
-                state.coins += 10;
-                state.totalWordsMastered += 1;
-                saveProgress();
-                sfx.solveWord();
-                setFeedback(`🎉 เยี่ยมมาก! "${wordStr}" = ${matched.meaning} (+10 🪙)`, 'success');
-
-                clearSelection();
-                renderCrossword(wordStr);
-                renderDiscoveredBar();
-                updateActiveHintBanner();
-
-                // ตรวจว่าครบทุกคำในด่านหรือยัง
-                if (state.solvedWords.size === lvl.words.length) {
-                    handleLevelClear();
-                }
-                return;
-            }
-
-            // 2) ตรวจว่าเป็นคำโบนัสหรือไม่
-            if (lvl.bonus && lvl.bonus.includes(wordStr)) {
-                if (state.foundBonusWords.has(wordStr)) {
-                    sfx.invalid();
-                    setFeedback(`คำโบนัส "${wordStr}" เก็บลงหีบไปแล้ว!`, 'warn');
-                } else {
-                    state.foundBonusWords.add(wordStr);
-                    state.bonusChestCount += 1;
-                    sfx.bonusWord();
-                    if (state.bonusChestCount >= 3) {
-                        state.bonusChestCount = 0;
-                        state.coins += 50;
-                        setFeedback(`🎁 หีบโบนัสเต็มแล้ว! คำว่า "${wordStr}" รับรางวัล +50 🪙!`, 'bonus');
-                        confetti.launch();
-                    } else {
-                        setFeedback(`✨ พบคำโบนัส "${wordStr}"! เก็บลงหีบ (${state.bonusChestCount}/3)`, 'bonus');
-                    }
-                    saveProgress();
-                }
-                clearSelection();
-                return;
-            }
-
-            // 3) คำไม่ถูกต้อง
+        function rejectWord(msg, type) {
             sfx.invalid();
-            setFeedback(`ยังไม่ใช่คำที่ต้องการ ลองสลับตัวอักษรดูนะ!`, 'error');
-            pill.classList.add('anim-shake');
-            setTimeout(() => {
-                pill.classList.remove('anim-shake');
+            setFeedback(msg, type);
+            $('wordPreviewPill').classList.add('anim-shake');
+            clearTimeout(shakeTimer);
+            shakeTimer = setTimeout(() => {
+                shakeTimer = null;
+                $('wordPreviewPill').classList.remove('anim-shake');
                 clearSelection();
             }, 360);
         }
 
-        /**
-         * 8. ผ่านด่าน (Level Clear)
-         */
-        function handleLevelClear() {
-            const lvl = state.currentLevel;
-            state.clearedLevelIds.add(lvl.id);
-            state.coins += 30;
-            saveProgress();
-            populateLevelDropdown();
+        function submitSelectedWord() {
+            const str = selectedText(), lvl = state.currentLevel;
+            if (!lvl || state.cleared || str.length < 2) return clearSelection();
+            const match = lvl.words.find(w => w.word === str);
+            if (match) {
+                if (state.solvedWords.has(str)) return rejectWord(`คำว่า "${str}" ค้นพบไปแล้ว`, 'warn');
+                state.solvedWords.add(str);
+                if (!state.review) save.coins += 10;
+                sfx.solveWord();
+                setFeedback(`🎉 เยี่ยมมาก! "${str}" = ${match.meaning}`, 'success');
+                clearSelection();
+                afterSolve(str);
+                return;
+            }
+            if (lvl.bonus.includes(str) && !P().hidden.includes(str)) {
+                if (P().bonusFound.includes(str)) {
+                    setFeedback(`คำโบนัส "${str}" เก็บลงหีบไปแล้ว`, 'warn');
+                } else {
+                    P().bonusFound.push(str);
+                    save.chest += 1;
+                    sfx.bonusWord();
+                    if (save.chest >= 3) {
+                        save.chest = 0;
+                        save.coins += 50;
+                        confetti.launch();
+                        setFeedback('🎁 หีบโบนัสเต็มแล้ว! รับ +50 🪙', 'bonus');
+                    } else setFeedback(`✨ พบคำโบนัส "${str}" (${save.chest}/3)`, 'bonus');
+                    persist();
+                }
+                return clearSelection();
+            }
+            const target = lvl.words[state.focusedWordIndex];
+            const len = Array.from(target.word).length;
+            let tip = 'ลองเรียงลำดับตัวอักษรใหม่';
+            if (Array.from(str).length !== len) tip = `คำที่เลือกใบ้อยู่มี ${len} ตัว`;
+            else if (str[0] === target.word[0]) tip = 'ตัวแรกถูกแล้ว ลองเรียงตัวที่เหลือ';
+            rejectWord(`ยังไม่ใช่ ${tip}`, 'error');
+        }
 
+        function afterSolve(word, hintedKey = null) {
+            renderCrossword(word, hintedKey);
+            renderDiscoveredBar();
+            updateActiveHintBanner();
+            if (state.solvedWords.size === state.currentLevel.words.length) handleLevelClear();
+            else saveCurrent();
+        }
+
+        // คำจะเข้าคลังคำศัพท์เมื่อ "ผ่านด่าน" เท่านั้น
+        function handleLevelClear() {
+            const lvl = state.currentLevel, s = P();
+            state.cleared = true;
+            if (!state.review) {
+                lvl.words.forEach(w => {
+                    const usedHint = cellsOf(w).some(x => state.hintedCells.has(`${x.r},${x.c}`));
+                    s.learned[w.word] = { meaning: w.meaning, review: usedHint };
+                });
+                s.cleared.push(lvl.id);
+                save.coins += 30;
+            }
+            saveCurrent();
             sfx.levelClear();
             confetti.launch();
-
-            const list = document.getElementById('clearWordsList');
+            $('clearSubtitle').textContent = state.review ? 'ทบทวนสำเร็จ!' :
+                (newWords(state.lang).length ? 'เก็บคำเข้าคลังแล้ว รับ +30 🪙' : 'เรียนครบทุกคำแล้ว! ต่อไปเป็นโหมดทบทวน');
+            const list = $('clearWordsList');
             list.innerHTML = '';
-            lvl.words.forEach(w => {
-                const row = document.createElement('div');
-                row.className = 'flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-blue-100';
-                row.innerHTML = `
-                    <div>
-                        <span class="font-display font-extrabold text-blue-950 text-base">${w.word}</span>
-                        <span class="text-xs text-slate-600 font-semibold ml-2">${w.meaning}</span>
-                    </div>
-                    <button type="button" class="px-2 py-0.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold cursor-pointer">🔊 ฟัง</button>
-                `;
-                row.querySelector('button').addEventListener('click', () => speakWord(w.word, lvl.lang));
-                list.appendChild(row);
-            });
+            lvl.words.forEach(w => list.appendChild(wordRow(w, state.lang)));
+            clearTimer = setTimeout(() => $('levelClearModal').classList.remove('hidden'), 550);
+        }
 
-            setTimeout(() => {
-                document.getElementById('levelClearModal').classList.remove('hidden');
-            }, 550);
+        function wordRow(w, lang, note) {
+            const row = make('div', 'flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-blue-100');
+            const left = make('div', 'min-w-0');
+            left.appendChild(make('span', 'font-display font-extrabold text-blue-950', w.word));
+            left.appendChild(make('span', 'text-xs text-slate-600 font-semibold ml-2', w.meaning));
+            if (note) left.appendChild(make('span', 'text-xs text-amber-600 font-bold ml-2', note));
+            const b = make('button', 'shrink-0 px-2 py-0.5 rounded-lg bg-sky-100 text-sky-900 text-xs font-bold cursor-pointer', '🔊 ฟัง');
+            b.addEventListener('click', () => speakWord(w.word, lang));
+            row.append(left, b);
+            return row;
         }
 
         function speakWord(text, lang) {
             try {
-                if ('speechSynthesis' in window) {
-                    window.speechSynthesis.cancel();
-                    const u = new SpeechSynthesisUtterance(text);
-                    u.lang = lang === 'th' ? 'th-TH' : 'en-US';
-                    u.rate = 0.9;
-                    window.speechSynthesis.speak(u);
-                }
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = lang === 'th' ? 'th-TH' : 'en-US';
+                u.rate = 0.9;
+                window.speechSynthesis.speak(u);
             } catch (e) {}
         }
 
-        /**
-         * 9. ตัวช่วยแว่นขยาย (เปิด 1 ช่อง) และ สลับตัวอักษร
-         */
         function useCellHint() {
-            if (state.coins < 25) {
-                // เหรียญไม่พอ -> แจกเหรียญฝึกคิดฟรี +50 เพื่อไม่ให้เด็กติดขัด
-                state.coins += 50;
-                saveProgress();
-                sfx.bonusWord();
-                setFeedback('🪙 เติมเหรียญฝึกคิดฟรี +50 เหรียญแล้ว! กดเปิด 1 ช่องได้เลย', 'bonus');
-                return;
+            if (!state.currentLevel || state.cleared) return;
+            if (save.coins < 25) {
+                save.coins += 50;
+                persist();
+                return setFeedback('🪙 เติมเหรียญฝึกคิดฟรี +50 แล้ว', 'bonus');
             }
-
-            const lvl = state.currentLevel;
-            // หาช่องที่ยังไม่เปิด โดยให้ความสำคัญกับคำที่กำลังเลือกอยู่ก่อน
-            const order = [state.focusedWordIndex, ...lvl.words.map((_, i) => i).filter(i => i !== state.focusedWordIndex)];
-            let targetKey = null;
-            let targetWordObj = null;
-
-            for (const wIdx of order) {
-                const w = lvl.words[wIdx];
-                if (state.solvedWords.has(w.word)) continue;
-                const chars = Array.from(w.word);
-                for (let i = 0; i < chars.length; i++) {
-                    const r = w.dir === 'H' ? w.row : w.row + i;
-                    const c = w.dir === 'H' ? w.col + i : w.col;
-                    const key = `${r},${c}`;
-                    if (!state.hintedCells.has(key)) {
-                        targetKey = key;
-                        targetWordObj = w;
-                        break;
-                    }
-                }
-                if (targetKey) break;
+            const lvl = state.currentLevel, map = cellMapOf(lvl);
+            const order = [state.focusedWordIndex, ...lvl.words.map((_, i) => i)];
+            let key = null;
+            for (const i of order) {
+                if (state.solvedWords.has(lvl.words[i].word)) continue;
+                const x = cellsOf(lvl.words[i]).find(c => !isVisible(`${c.r},${c.c}`, map.get(`${c.r},${c.c}`)));
+                if (x) { key = `${x.r},${x.c}`; break; }
             }
-
-            if (!targetKey) return;
-            state.coins -= 25;
-            state.hintedCells.add(targetKey);
-            saveProgress();
+            if (!key) return setFeedback('ตัวอักษรเปิดครบแล้ว ลองเชื่อมคำเลย', 'warn');
+            save.coins -= 25;
+            state.hintedCells.add(key);
             sfx.bonusWord();
-
-            // ตรวจสอบว่าคำนั้นถูกเปิดครบทุกช่องแล้วหรือยัง
-            let solvedByHint = null;
             lvl.words.forEach(w => {
-                if (state.solvedWords.has(w.word)) return;
-                const allRevealed = Array.from(w.word).every((_, i) => {
-                    const r = w.dir === 'H' ? w.row : w.row + i;
-                    const c = w.dir === 'H' ? w.col + i : w.col;
-                    return state.hintedCells.has(`${r},${c}`);
-                });
-                if (allRevealed) {
-                    state.solvedWords.add(w.word);
-                    solvedByHint = w.word;
-                }
+                if (cellsOf(w).every(c => isVisible(`${c.r},${c.c}`, map.get(`${c.r},${c.c}`)))) state.solvedWords.add(w.word);
             });
-
-            renderCrossword(solvedByHint, targetKey);
-            renderDiscoveredBar();
-            updateActiveHintBanner();
-            setFeedback('🔍 เปิดตัวอักษรให้ 1 ช่องแล้ว!', 'warn');
-
-            if (state.solvedWords.size === lvl.words.length) {
-                handleLevelClear();
-            }
+            setFeedback('🔍 เปิดตัวอักษรให้ 1 ช่องแล้ว', 'warn');
+            afterSolve(null, key);
         }
 
         function shuffleWheel() {
+            if (!state.currentLevel) return;
             sfx.shuffle();
             clearSelection();
-            for (let i = state.wheelLetters.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [state.wheelLetters[i], state.wheelLetters[j]] = [state.wheelLetters[j], state.wheelLetters[i]];
-            }
+            state.wheelLetters = shuffled(state.wheelLetters);
             renderWheel();
         }
 
-        function loadNextSequentialLevel() {
-            const list = getLangLevels();
-            const idx = list.findIndex(l => l.id === state.currentLevel.id);
-            const next = list[(idx + 1) % list.length];
-            loadLevel(next);
+        /* ========== 8. คลังคำ และจัดการคำ ========== */
+        function openBank() {
+            const learned = Object.entries(P().learned);
+            $('bankTitle').textContent = `📚 คลังคำศัพท์ภาษา${LANG_NAME[state.lang]} (${learned.length} คำ)`;
+            const list = $('bankList');
+            list.innerHTML = '';
+            if (!learned.length) list.appendChild(make('p', 'text-sm text-slate-500', 'ยังไม่มีคำ ผ่านด่านแรกเพื่อเก็บคำเข้าคลัง'));
+            learned.sort((a, b) => a[0].localeCompare(b[0], state.lang)).forEach(([word, d]) =>
+                list.appendChild(wordRow({ word, meaning: d.meaning }, state.lang, d.review ? 'ควรทบทวน' : '')));
+            $('bankModal').classList.remove('hidden');
         }
 
-        function loadRandomLevel() {
-            const list = getLangLevels();
-            const candidates = list.filter(l => !state.currentLevel || l.id !== state.currentLevel.id);
-            const pick = candidates[Math.floor(Math.random() * candidates.length)] || list[0];
-            sfx.shuffle();
-            loadLevel(pick);
+        // แปลงข้อความ "คำ|ความหมาย|คำใบ้|หมวด|ระดับ" เป็นรายการคำ
+        function parseWords(text, lang) {
+            const have = new Set(allWords(lang).map(w => w.word));
+            const ok = [], errors = [];
+            text.split('\n').forEach((line, i) => {
+                line = line.trim();
+                if (!line || line.startsWith('```')) return;
+                let [word = '', meaning = '', hint = '', category = ''] = line.split('|').map(x => x.trim());
+                if (lang === 'en') word = word.toUpperCase();
+                let why = '';
+                if (!meaning || !hint) why = 'ต้องมี คำ|ความหมาย|คำใบ้';
+                else if (!RULES[lang].test(word)) why = lang === 'en' ? 'ต้องเป็น A-Z ยาว 3-6 ตัว' : 'ใช้ได้เฉพาะพยัญชนะ และ ะ า เ แ โ ใ ไ ยาว 2-6';
+                else if (have.has(word)) why = 'มีคำนี้แล้ว';
+                else if (hint.toUpperCase().includes(word)) why = 'คำใบ้มีคำตอบอยู่';
+                if (why) errors.push(`บรรทัด ${i + 1} (${word || '-'}): ${why}`);
+                else {
+                    have.add(word);
+                    ok.push({ word, meaning, hint, category: category || 'คำที่เพิ่มเอง' });
+                }
+            });
+            return { ok, errors };
         }
 
-        /**
-         * 10. เชื่อมต่อปุ่มควบคุมทั้งหมดและแป้นพิมพ์จริง
-         */
+        function promptText(lang) {
+            const topic = $('promptTopic').value.trim() || 'คำศัพท์วิทยาการคำนวณและความปลอดภัยบนอินเทอร์เน็ต';
+            const rules = lang === 'en'
+                ? `- เป็นคำเดียว ตัวพิมพ์ใหญ่ A-Z ยาว 3-6 ตัวอักษร ไม่ใช่ชื่อเฉพาะ\n- ระดับ: 3 ตัวอักษร=1, 4=2, 5=3, 6=4`
+                : `- ยาว 2-6 อักขระ ใช้ได้เฉพาะพยัญชนะ และ ะ า เ แ โ ใ ไ\n- ห้ามมีสระบน สระล่าง สระอำ วรรณยุกต์ ไม้ไต่คู้ การันต์ ไม้ยมก และช่องว่าง\n- ระดับ: 2-3 อักขระ=1, 4=2, 5=3, 6=4\n- ถ้าหาคำได้ไม่ครบ ให้ตอบเท่าที่ได้ ห้ามแต่งคำขึ้นเอง`;
+            return `สร้างคำศัพท์ภาษา${LANG_NAME[lang]} 30 คำ สำหรับนักเรียน ป.5 หัวข้อ ${topic}
+
+เงื่อนไข
+- เป็นคำจริง สะกดถูกต้อง เหมาะกับเด็ก
+${rules}
+- ความหมายและคำใบ้เป็นภาษาไทยที่เด็กเข้าใจง่าย
+- คำใบ้ยาวไม่เกิน 50 ตัวอักษร และห้ามมีคำตอบหรือส่วนหนึ่งของคำตอบ
+- ห้ามใช้เครื่องหมาย | ในความหมายหรือคำใบ้
+- ห้ามซ้ำกันเอง และห้ามซ้ำกับคำเหล่านี้: ${allWords(lang).map(w => w.word).join(', ')}
+
+ตอบเป็นข้อความในกล่องโค้ดเท่านั้น บรรทัดละ 1 คำ ไม่มีหัวตาราง ไม่มีเลขลำดับ ตามรูปแบบ
+คำ|ความหมาย|คำใบ้|หมวด|ระดับ`;
+        }
+
+        function renderManage() {
+            const lang = state.manageLang, s = save[lang];
+            ['en', 'th'].forEach(g => $(g === 'en' ? 'tabEN' : 'tabTH').className =
+                'px-4 py-1 rounded-xl font-extrabold text-sm cursor-pointer ' + (g === lang ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'));
+            $('promptBox').value = promptText(lang);
+            $('addBox').placeholder = lang === 'en' ? 'LOCK|แม่กุญแจ|ใช้ปิดไม่ให้คนอื่นเปิด|ความปลอดภัย' : 'ภาพ|รูปที่มองเห็น|สิ่งที่เราวาดหรือถ่ายไว้|ข้อมูล';
+            const q = $('searchBox').value.trim().toUpperCase();
+            const list = $('manageList');
+            list.innerHTML = '';
+            allWords(lang).sort((a, b) => (b.custom - a.custom) || a.word.localeCompare(b.word, lang))
+                .filter(w => !q || w.word.includes(q) || w.meaning.toUpperCase().includes(q))
+                .forEach(w => {
+                    const hidden = s.hidden.includes(w.word);
+                    const row = make('label', 'flex items-center gap-2 px-2 py-1 rounded-lg border border-slate-200 text-xs' + (hidden ? ' opacity-50' : ''));
+                    const box = make('input');
+                    box.type = 'checkbox';
+                    box.value = w.word;
+                    row.append(box, make('b', 'font-display', w.word), make('span', 'flex-1 min-w-0', w.meaning),
+                        make('span', 'font-bold text-slate-500', hidden ? 'ลบแล้ว' : (w.custom ? 'เพิ่มเอง' : 'ในเกม')));
+                    list.appendChild(row);
+                });
+            $('manageCount').textContent = `ใช้เล่นได้ ${activeWords(lang).length} คำ • ยังไม่ได้เรียน ${newWords(lang).length} คำ`;
+        }
+
+        // หลังแก้คลังคำ ให้จัดด่านใหม่ถ้าด่านปัจจุบันมีคำที่ถูกลบ หรือกำลังไม่มีด่าน/อยู่โหมดทบทวน
+        function refreshAfterEdit(lang) {
+            const cur = save[lang].current;
+            if (cur && cur.level.words.some(w => save[lang].hidden.includes(w.word))) save[lang].current = null;
+            if (lang === state.lang) {
+                const lvl = state.currentLevel;
+                if (!lvl || state.cleared || (state.review && newWords(lang).length) || lvl.words.some(w => save[lang].hidden.includes(w.word))) {
+                    state.currentLevel = null;
+                    goNext();
+                } else populateLevelDropdown();
+            }
+            persist();
+            renderManage();
+        }
+
+        function addWords() {
+            const lang = state.manageLang;
+            const { ok, errors } = parseWords($('addBox').value, lang);
+            save[lang].custom.push(...ok);
+            $('addResult').textContent = [`เพิ่มแล้ว ${ok.length} คำ`, ...errors].join('\n');
+            if (ok.length) $('addBox').value = '';
+            refreshAfterEdit(lang);
+        }
+
+        const checkedWords = () => [...$('manageList').querySelectorAll('input:checked')].map(x => x.value);
+
+        function deleteWords() {
+            const lang = state.manageLang, s = save[lang], words = checkedWords();
+            if (!words.length || !confirm(`ลบ ${words.length} คำ? (กู้คืนได้)`)) return;
+            words.forEach(w => {
+                if (!s.hidden.includes(w)) s.hidden.push(w);
+                delete s.learned[w];
+            });
+            refreshAfterEdit(lang);
+        }
+
+        function restoreWords() {
+            const lang = state.manageLang, words = checkedWords();
+            save[lang].hidden = save[lang].hidden.filter(w => !words.includes(w));
+            refreshAfterEdit(lang);
+        }
+
+        async function copyPrompt() {
+            const box = $('promptBox');
+            try {
+                await navigator.clipboard.writeText(box.value);
+            } catch (e) {
+                box.select();
+                if (!document.execCommand('copy')) return alert('คัดลอกอัตโนมัติไม่ได้ กรุณาเลือกข้อความแล้วคัดลอกเอง');
+            }
+            $('btnCopyPrompt').textContent = '✓ คัดลอกแล้ว';
+            setTimeout(() => $('btnCopyPrompt').textContent = '📋 คัดลอก prompt', 1500);
+        }
+
+        function exportData() {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' }));
+            a.download = 'wordlink-backup.json';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
+        function importData(file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const d = JSON.parse(reader.result);
+                    if (!d.en || !d.th) throw new Error('bad file');
+                    if (!confirm('ข้อมูลปัจจุบันจะถูกแทนที่ด้วยไฟล์นี้ ดำเนินการต่อ?')) return;
+                    mergeSave(d);
+                    applyTheme(save.theme);
+                    applyScale(save.scaleIdx);
+                    persist();
+                    startLanguage(save.lang);
+                    renderManage();
+                } catch (e) { alert('ไฟล์สำรองไม่ถูกต้อง'); }
+            };
+            reader.readAsText(file);
+        }
+
+        /* ========== 9. ตั้งค่าและปุ่มควบคุม ========== */
+        function applyTheme(theme) {
+            save.theme = theme === 'cafe' ? 'cafe' : 'arcade';
+            document.body.classList.toggle('theme-cafe', save.theme === 'cafe');
+            $('themeIcon').textContent = save.theme === 'cafe' ? '🏫' : '☕';
+        }
+
+        function applyScale(idx) {
+            save.scaleIdx = Math.max(0, Math.min(2, idx));
+            document.documentElement.style.setProperty('--scale', SCALES[save.scaleIdx]);
+            document.querySelectorAll('.scale-btn').forEach(b => b.className = 'scale-btn px-1.5 py-0.5 rounded-lg text-xs font-extrabold cursor-pointer ' +
+                (Number(b.dataset.scale) === save.scaleIdx ? 'bg-blue-600 text-white' : 'text-slate-600'));
+            if (state.currentLevel) renderWheel();
+        }
+
+        function updateTopCounters() {
+            $('coinsText').textContent = save.coins;
+            $('bonusChestText').textContent = `${save.chest}/3`;
+            $('hintCostLabel').textContent = save.coins >= 25 ? 'ใช้ 25 🪙' : 'เติมฟรี +50 🪙';
+        }
+
+        const MODALS = ['levelClearModal', 'bonusModal', 'curriculumModal', 'bankModal', 'manageModal'];
+        const openModal = () => MODALS.find(id => !$(id).classList.contains('hidden'));
+
         function setupEvents() {
+            const on = (id, fn, ev = 'click') => $(id).addEventListener(ev, fn);
             window.addEventListener('pointermove', onGlobalPointerMove);
             window.addEventListener('pointerup', onGlobalPointerUp);
+            window.addEventListener('pointercancel', clearSelection);
             window.addEventListener('resize', () => { if (state.currentLevel) renderWheel(); });
 
-            // สลับภาษา
-            document.getElementById('btnLangEN').addEventListener('click', () => {
-                if (state.lang === 'en') return;
-                state.lang = 'en';
-                document.getElementById('btnLangEN').className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-blue-600 text-white transition cursor-pointer';
-                document.getElementById('btnLangTH').className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-blue-900 transition cursor-pointer';
-                sfx.selectNote(1);
-                loadLevel(getLangLevels()[0]);
-            });
-            document.getElementById('btnLangTH').addEventListener('click', () => {
-                if (state.lang === 'th') return;
-                state.lang = 'th';
-                document.getElementById('btnLangTH').className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-blue-600 text-white transition cursor-pointer';
-                document.getElementById('btnLangEN').className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-blue-900 transition cursor-pointer';
-                sfx.selectNote(2);
-                loadLevel(getLangLevels()[0]);
-            });
-
-            // เลือกด่านจาก Dropdown
-            document.getElementById('levelSelect').addEventListener('change', (e) => {
+            on('btnLangEN', () => { if (state.lang !== 'en') { sfx.selectNote(1); startLanguage('en'); } });
+            on('btnLangTH', () => { if (state.lang !== 'th') { sfx.selectNote(2); startLanguage('th'); } });
+            on('levelSelect', e => {
                 const found = LEVELS_DB.find(l => l.id === e.target.value);
-                if (found) { sfx.selectNote(0); loadLevel(found); }
-            });
-
-            document.getElementById('btnRandomLevel').addEventListener('click', loadRandomLevel);
-            document.getElementById('btnCycleHint').addEventListener('click', () => {
-                const words = state.currentLevel.words;
-                const unsolved = words.map((w, i) => ({ w, i })).filter(x => !state.solvedWords.has(x.w.word));
-                if (unsolved.length === 0) return;
-                const curPos = unsolved.findIndex(x => x.i === state.focusedWordIndex);
-                state.focusedWordIndex = unsolved[(curPos + 1) % unsolved.length].i;
-                sfx.selectNote(0);
+                if (found) loadLevel(found);
+                else if (e.target.value === 'AUTO') {
+                    const t = newWords(state.lang);
+                    const level = buildLevel(state.lang, t.length ? t : activeWords(state.lang));
+                    if (level) loadLevel(level, { review: !t.length });
+                }
+                e.target.blur();
+            }, 'change');
+            on('btnRandomLevel', () => { sfx.shuffle(); goNext(true); });
+            on('btnModalRandom', () => goNext(true));
+            on('btnModalNext', () => goNext(false));
+            on('btnCycleHint', () => {
+                if (!state.currentLevel) return;
+                const open = state.currentLevel.words.map((w, i) => i).filter(i => !state.solvedWords.has(state.currentLevel.words[i].word));
+                if (!open.length) return;
+                state.focusedWordIndex = open[(open.indexOf(state.focusedWordIndex) + 1) % open.length];
                 updateActiveHintBanner();
                 renderCrossword();
             });
-
-            document.getElementById('btnSubmitClick').addEventListener('click', submitSelectedWord);
-            document.getElementById('btnClearClick').addEventListener('click', clearSelection);
-            document.getElementById('btnHintCell').addEventListener('click', useCellHint);
-            document.getElementById('btnShuffle').addEventListener('click', shuffleWheel);
-
-            document.getElementById('btnModalNext').addEventListener('click', loadNextSequentialLevel);
-            document.getElementById('btnModalRandom').addEventListener('click', loadRandomLevel);
-
-            // ปรับขนาดตัวอักษร
-            document.querySelectorAll('.scale-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    sfx.selectNote(0);
-                    applyScale(Number(btn.dataset.scale));
-                    saveProgress();
-                });
-            });
-
-            // สลับธีม
-            document.getElementById('btnThemeToggle').addEventListener('click', () => {
-                sfx.selectNote(1);
-                applyTheme(state.theme === 'arcade' ? 'cafe' : 'arcade');
-                saveProgress();
-            });
-
-            // เสียง & เต็มจอ
-            document.getElementById('btnSound').addEventListener('click', () => {
+            on('btnSubmitClick', submitSelectedWord);
+            on('btnClearClick', clearSelection);
+            on('btnHintCell', useCellHint);
+            on('btnShuffle', shuffleWheel);
+            document.querySelectorAll('.scale-btn').forEach(b => b.addEventListener('click', () => { applyScale(Number(b.dataset.scale)); persist(); }));
+            on('btnThemeToggle', () => { applyTheme(save.theme === 'arcade' ? 'cafe' : 'arcade'); persist(); });
+            on('btnSound', () => {
                 sfx.enabled = !sfx.enabled;
-                document.getElementById('soundIcon').textContent = sfx.enabled ? '🔊' : '🔇';
-                if (sfx.enabled) sfx.selectNote(0);
+                $('soundIcon').textContent = sfx.enabled ? '🔊' : '🔇';
             });
-            document.getElementById('btnFullscreen').addEventListener('click', () => {
+            on('btnFullscreen', () => {
                 try {
                     if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
                     else document.exitFullscreen().catch(() => {});
                 } catch (e) {}
             });
-
-            // Modals: หีบคำโบนัส & คู่มือตัวชี้วัด
-            document.getElementById('btnBonusChest').addEventListener('click', () => {
-                const list = document.getElementById('bonusWordsList');
+            on('btnBonusChest', () => {
+                const list = $('bonusWordsList');
                 list.innerHTML = '';
-                if (state.foundBonusWords.size === 0) {
-                    list.innerHTML = '<span class="text-xs text-slate-400">ยังไม่มีคำโบนัสในด่านนี้ ลองผสมคำพิเศษอื่นๆ ดูนะ!</span>';
-                } else {
-                    state.foundBonusWords.forEach(w => {
-                        const tag = document.createElement('span');
-                        tag.className = 'px-2.5 py-1 rounded-xl bg-white border border-purple-200 font-display font-extrabold text-purple-900 text-sm';
-                        tag.textContent = w;
-                        list.appendChild(tag);
-                    });
-                }
-                document.getElementById('bonusModal').classList.remove('hidden');
+                if (!P().bonusFound.length) list.appendChild(make('span', 'text-xs text-slate-400', 'ยังไม่มีคำโบนัส'));
+                P().bonusFound.forEach(w => list.appendChild(make('span', 'px-2.5 py-1 rounded-xl bg-white border border-purple-200 font-extrabold text-purple-900 text-sm', w)));
+                $('bonusModal').classList.remove('hidden');
             });
-            document.getElementById('closeBonusModal').addEventListener('click', () => document.getElementById('bonusModal').classList.add('hidden'));
+            on('btnCurriculum', () => {
+                $('statsSummaryText').textContent = `ภาษา${LANG_NAME[state.lang]}: ผ่าน ${P().cleared.length} ด่าน • คลังคำ ${Object.keys(P().learned).length} คำ`;
+                $('curriculumModal').classList.remove('hidden');
+            });
+            on('btnBank', openBank);
+            on('btnManage', () => {
+                state.manageLang = state.lang;
+                $('addResult').textContent = '';
+                $('searchBox').value = '';
+                renderManage();
+                $('manageModal').classList.remove('hidden');
+            });
+            [['closeBonusModal', 'bonusModal'], ['closeCurriculumModal', 'curriculumModal'], ['btnOkCurriculum', 'curriculumModal'],
+             ['closeBank', 'bankModal'], ['closeManage', 'manageModal']].forEach(([b, m]) => on(b, () => $(m).classList.add('hidden')));
+            on('tabEN', () => { state.manageLang = 'en'; $('addResult').textContent = ''; renderManage(); });
+            on('tabTH', () => { state.manageLang = 'th'; $('addResult').textContent = ''; renderManage(); });
+            on('promptTopic', () => $('promptBox').value = promptText(state.manageLang), 'input');
+            on('searchBox', renderManage, 'input');
+            on('btnCopyPrompt', copyPrompt);
+            on('btnAddWords', addWords);
+            on('btnDeleteWords', deleteWords);
+            on('btnRestoreWords', restoreWords);
+            on('btnExport', exportData);
+            on('importFile', e => { if (e.target.files[0]) importData(e.target.files[0]); e.target.value = ''; }, 'change');
+            on('btnResetStats', () => {
+                if (!confirm(`รีเซ็ตความก้าวหน้าภาษา${LANG_NAME[state.lang]}? คำที่เพิ่มเองจะยังอยู่`)) return;
+                Object.assign(P(), { learned: {}, cleared: [], bonusFound: [], current: null });
+                $('curriculumModal').classList.add('hidden');
+                state.currentLevel = null;
+                goNext();
+                persist();
+            });
 
-            document.getElementById('btnCurriculum').addEventListener('click', () => {
-                document.getElementById('statsSummaryText').textContent =
-                    `ผ่านแล้ว ${state.clearedLevelIds.size}/${LEVELS_DB.length} ด่าน • พิชิตคำศัพท์สะสม ${state.totalWordsMastered} คำ`;
-                document.getElementById('curriculumModal').classList.remove('hidden');
-            });
-            document.getElementById('closeCurriculumModal').addEventListener('click', () => document.getElementById('curriculumModal').classList.add('hidden'));
-            document.getElementById('btnOkCurriculum').addEventListener('click', () => document.getElementById('curriculumModal').classList.add('hidden'));
-            document.getElementById('btnResetStats').addEventListener('click', () => {
-                state.clearedLevelIds.clear();
-                state.totalWordsMastered = 0;
-                state.coins = 150;
-                state.bonusChestCount = 0;
-                saveProgress();
-                populateLevelDropdown();
-                document.getElementById('curriculumModal').classList.add('hidden');
-            });
-
-            // รองรับแป้นพิมพ์จริง (พิมพ์ตัวอักษร, Backspace, Enter, Space)
-            window.addEventListener('keydown', (e) => {
-                if (!document.getElementById('levelClearModal').classList.contains('hidden')) {
-                    if (e.key === 'Enter') loadNextSequentialLevel();
-                    return;
-                }
+            window.addEventListener('keydown', e => {
                 if (e.ctrlKey || e.metaKey || e.altKey) return;
+                const modal = openModal();
+                if (modal) {
+                    if (e.key === 'Escape' && modal !== 'levelClearModal') $(modal).classList.add('hidden');
+                    return;
+                }
+                if (!state.currentLevel || e.target.closest?.('input, textarea, select, button')) return;
                 if (e.key === 'Backspace') {
-                    if (state.selectedNodeIndices.length > 0) {
-                        state.selectedNodeIndices.pop();
-                        if (state.selectedNodeIndices.length === 0) state.clickModeActive = false;
-                        refreshWheelSelectionUI();
-                    }
-                    return;
+                    state.selectedNodeIndices.pop();
+                    if (!state.selectedNodeIndices.length) state.clickModeActive = false;
+                    return refreshWheelSelectionUI();
                 }
-                if (e.key === 'Enter') {
-                    if (state.selectedNodeIndices.length >= 2) submitSelectedWord();
-                    return;
-                }
-                if (e.key === ' ') {
-                    e.preventDefault();
-                    shuffleWheel();
-                    return;
-                }
+                if (e.key === 'Enter') return submitSelectedWord();
+                if (e.key === ' ') { e.preventDefault(); return shuffleWheel(); }
                 const key = state.lang === 'en' ? e.key.toUpperCase() : e.key;
-                const matchIdx = state.wheelLetters.findIndex((item, idx) => item.char === key && !state.selectedNodeIndices.includes(idx));
-                if (matchIdx !== -1) {
+                const i = state.wheelLetters.findIndex((x, n) => x.char === key && !state.selectedNodeIndices.includes(n));
+                if (i !== -1) {
                     state.clickModeActive = true;
-                    state.selectedNodeIndices.push(matchIdx);
+                    state.selectedNodeIndices.push(i);
                     sfx.selectNote(state.selectedNodeIndices.length - 1);
                     refreshWheelSelectionUI();
                 }
             });
         }
 
-        // เริ่มต้นเกมทันที
-        validateAllLevels();
+        // เริ่มเกม: กลับไปภาษาและด่านที่เล่นค้างไว้
         loadSave();
+        applyTheme(save.theme);
+        applyScale(save.scaleIdx);
         setupEvents();
-        loadLevel(getLangLevels()[0]);
+        updateTopCounters();
+        startLanguage(save.lang);
     </script>
 </body>
 </html>
